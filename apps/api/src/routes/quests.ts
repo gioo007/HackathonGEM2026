@@ -1,0 +1,236 @@
+import type { FastifyPluginAsync } from 'fastify';
+import {
+  SEED_ARTIFACTS,
+  SEED_GALLERIES,
+  SEED_POINT_RULES,
+  type CheckinRequest,
+  type CheckinResponse,
+  type LocationUpdateRequest,
+  type LocationUpdateResponse,
+} from '@gem/shared';
+import { sessionStore } from '../store/sessionStore.js';
+import { findNearbyArtifacts, resolveGalleryAtCoords } from '../services/fogOfWar.js';
+import { awardPointsIdempotent, getPointsSummary } from '../services/pointsLedger.js';
+import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
+
+/**
+ * OWNER: Backend Dev A (V4: Live Location Fog-of-War Unlock & QR/Photo/Quiz Check-in)
+ * Routes:
+ *   POST /v1/session/:id/location
+ *   POST /v1/session/:id/checkin
+ *   GET  /v1/artifacts
+ */
+export const questRoutes: FastifyPluginAsync = async (app) => {
+  app.get('/artifacts', async () => ({
+    artifacts: SEED_ARTIFACTS,
+    galleries: SEED_GALLERIES,
+  }));
+
+  // FR-17 & FR-19: Live indoor position update + Fog-of-War zone unlock check + dwell tracking
+  app.post<{
+    Params: { id: string };
+    Body: LocationUpdateRequest;
+  }>('/session/:id/location', async (req, reply) => {
+    const record = sessionStore.get(req.params.id);
+    if (!record) {
+      return reply.code(404).send({ error: 'Session not found' });
+    }
+
+    const { coords, dwell_seconds_delta = 15 } = req.body;
+    const { session } = record;
+    session.current_location = coords;
+
+    const activeGallery = resolveGalleryAtCoords(coords);
+    session.current_gallery_id = activeGallery.gallery_id;
+    session.gallery_dwell_seconds[activeGallery.gallery_id] =
+      (session.gallery_dwell_seconds[activeGallery.gallery_id] ?? 0) + dwell_seconds_delta;
+
+    // Check Fog-of-War unlock
+    const newlyUnlocked: string[] = [];
+    let pointsAwarded = 0;
+
+    if (
+      activeGallery.is_foggy_default &&
+      !session.unlocked_fog_gallery_ids.includes(activeGallery.gallery_id)
+    ) {
+      session.unlocked_fog_gallery_ids.push(activeGallery.gallery_id);
+      newlyUnlocked.push(activeGallery.gallery_id);
+
+      const grant = awardPointsIdempotent(record, {
+        idempotency_key: `fog:${activeGallery.gallery_id}`,
+        type: 'fog_clear',
+        target_id: activeGallery.gallery_id,
+        points: SEED_POINT_RULES.fog_unlock,
+      });
+      pointsAwarded += grant.awarded;
+    }
+
+    const nearbyArtifacts = findNearbyArtifacts(coords);
+    if (nearbyArtifacts[0]) {
+      const closestId = nearbyArtifacts[0].id;
+      session.artifact_dwell_seconds[closestId] =
+        (session.artifact_dwell_seconds[closestId] ?? 0) + dwell_seconds_delta;
+    }
+
+    // Check live crowd reading for active gallery
+    const crowdReading = crowdCameraAdapter.getGalleryDensity(activeGallery.gallery_id);
+    const crowdWarning =
+      crowdReading.density >= 0.78
+        ? {
+            gallery_id: activeGallery.gallery_id,
+            density: crowdReading.density,
+            message: {
+              en: `${activeGallery.name_en} is currently busy (${Math.round(crowdReading.density * 100)}%). Tap "Ask AI" or follow our scenic reroute!`,
+              ar: `${activeGallery.name_ar} مزدحمة حالياً (${Math.round(crowdReading.density * 100)}%). استخدم "اسأل الذكاء الاصطناعي" لتعديل المسار!`,
+            },
+          }
+        : undefined;
+
+    sessionStore.touch(record);
+
+    const response: LocationUpdateResponse = {
+      current_gallery_id: activeGallery.gallery_id,
+      newly_unlocked_fog_galleries: newlyUnlocked,
+      points_awarded: pointsAwarded,
+      total_points: getPointsSummary(record).availablePoints,
+      nearby_artifacts: nearbyArtifacts,
+      crowd_warning: crowdWarning,
+    };
+
+    return response;
+  });
+
+  // FR-18 & FR-20: Ramses II opening photo quest, QR pedestal fallback check-in, and artifact quiz redemption
+  app.post<{
+    Params: { id: string };
+    Body: CheckinRequest;
+  }>('/session/:id/checkin', async (req, reply) => {
+    const record = sessionStore.get(req.params.id);
+    if (!record) {
+      return reply.code(404).send({ error: 'Session not found' });
+    }
+
+    const body = req.body;
+    const { session } = record;
+
+    // Resolve artifact by ID or QR code
+    const artifact = SEED_ARTIFACTS.find(
+      (a) =>
+        (body.artifact_id && a.id === body.artifact_id) ||
+        (body.qr_code && a.qr_code.toUpperCase() === body.qr_code.trim().toUpperCase()),
+    );
+
+    if (!artifact && body.type !== 'fog_clear') {
+      return reply.code(404).send({ error: 'Artifact or QR code not found' });
+    }
+
+    // Handle Quiz Check-In
+    if (body.type === 'quiz' && artifact) {
+      if (!artifact.quiz_prompt) {
+        return reply.code(400).send({ error: 'This artifact does not have a quiz challenge' });
+      }
+      const isCorrect = body.quiz_option_id === artifact.quiz_prompt.correct_option_id;
+      if (!isCorrect) {
+        const wrongResp: CheckinResponse = {
+          accepted: false,
+          already_claimed: false,
+          quiz_correct: false,
+          points_awarded: 0,
+          total_points: getPointsSummary(record).availablePoints,
+          message: {
+            en: 'Not quite! Take a closer look at the artifact placard and try again.',
+            ar: 'ليست الإجابة الصحيحة! ألقِ نظرة أقرب على بطاقة الأثر وحاول مجدداً.',
+          },
+        };
+        return wrongResp;
+      }
+
+      const grant = awardPointsIdempotent(record, {
+        idempotency_key: body.idempotency_key ?? `quiz:${artifact.id}`,
+        type: 'quiz',
+        target_id: artifact.id,
+        points: artifact.quiz_prompt.bonus_points ?? SEED_POINT_RULES.quiz_correct,
+      });
+
+      if (!session.completed_artifact_ids.includes(artifact.id)) {
+        session.completed_artifact_ids.push(artifact.id);
+      }
+      sessionStore.touch(record);
+
+      return {
+        accepted: true,
+        already_claimed: grant.alreadyClaimed,
+        quiz_correct: true,
+        points_awarded: grant.awarded,
+        total_points: grant.totalAvailable,
+        message: {
+          en: grant.alreadyClaimed
+            ? 'Quiz already completed — points already in your wallet!'
+            : `Brilliant! You earned +${grant.awarded} discovery points!`,
+          ar: grant.alreadyClaimed
+            ? 'تم إكمال هذا التحدي مسبقاً ونقاطك محفوظة!'
+            : `رائع! لقد حصلت على +${grant.awarded} نقطة استكشاف!`,
+        },
+      } satisfies CheckinResponse;
+    }
+
+    // Handle QR Scan or Photo Quest Check-in (including Universal Ramses II Opening Quest)
+    if (artifact) {
+      // Snap visitor's location to the scanned artifact (QR fallback per FR-17 & NFR-06)
+      session.current_location = artifact.coords;
+      session.current_gallery_id = artifact.gallery_id;
+      session.artifact_dwell_seconds[artifact.id] =
+        (session.artifact_dwell_seconds[artifact.id] ?? 0) + 90;
+
+      // Also unlock fog if artifact is inside a foggy gallery (e.g. Four Caves)
+      const gallery = SEED_GALLERIES.find((g) => g.gallery_id === artifact.gallery_id);
+      if (gallery?.is_foggy_default && !session.unlocked_fog_gallery_ids.includes(gallery.gallery_id)) {
+        session.unlocked_fog_gallery_ids.push(gallery.gallery_id);
+        awardPointsIdempotent(record, {
+          idempotency_key: `fog:${gallery.gallery_id}`,
+          type: 'fog_clear',
+          target_id: gallery.gallery_id,
+          points: SEED_POINT_RULES.fog_unlock,
+        });
+      }
+
+      const isRamsesOpening = Boolean(artifact.is_ramses_opening_quest);
+      const pts = isRamsesOpening
+        ? SEED_POINT_RULES.ramses_opening_quest
+        : artifact.points || SEED_POINT_RULES.artifact_checkin;
+
+      const grant = awardPointsIdempotent(record, {
+        idempotency_key: body.idempotency_key ?? `checkin:${body.type}:${artifact.id}`,
+        type: body.type === 'photo_quest' ? 'photo_quest' : 'checkin',
+        target_id: artifact.id,
+        points: pts,
+      });
+
+      if (isRamsesOpening) {
+        session.ramses_quest_completed = true;
+      }
+      if (!session.completed_artifact_ids.includes(artifact.id)) {
+        session.completed_artifact_ids.push(artifact.id);
+      }
+      sessionStore.touch(record);
+
+      return {
+        accepted: true,
+        already_claimed: grant.alreadyClaimed,
+        points_awarded: grant.awarded,
+        total_points: getPointsSummary(record).availablePoints,
+        unlocked_main_route: isRamsesOpening,
+        message: {
+          en: isRamsesOpening
+            ? 'Ramses II Opening Quest complete! Your personalized scenic route is now unlocked.'
+            : `Checked in at ${artifact.name_en} (+${grant.awarded} pts)!`,
+          ar: isRamsesOpening
+            ? 'أتممت مهمة رمسيس الثاني الافتتاحية! تم فتح مسارك المخصص الآن.'
+            : `تم تسجيل الوصول عند ${artifact.name_ar} (+${grant.awarded} نقطة)!`,
+        },
+      } satisfies CheckinResponse;
+    }
+
+    return reply.code(400).send({ error: 'Invalid check-in payload' });
+  });
+};

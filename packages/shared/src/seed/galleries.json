@@ -1,0 +1,419 @@
+[
+  {
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "name_en": "Grand Hall (Atrium)",
+    "name_ar": "البهو العظيم",
+    "theme_tags": ["royal_icons", "living_egypt", "architecture", "photography"],
+    "curatorial_summary": {
+      "en": "The monumental glass-and-alabaster entrance atrium welcoming visitors with the Colossal Statue of Ramses II.",
+      "ar": "البهو الرئيسي المهيب المصنوع من الزجاج والألبستر، يستقبل الزوار بتمثال الملك رمسيس الثاني الضخم."
+    },
+    "estimated_duration_min": 15,
+    "center": { "x": 150, "y": 500 },
+    "polygon": [
+      { "x": 80, "y": 430 },
+      { "x": 220, "y": 430 },
+      { "x": 220, "y": 570 },
+      { "x": 80, "y": 570 }
+    ],
+    "base_crowd_density": 0.45,
+    "crowd_density": 0.45,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Fully step-free marble floor, wide automatic doors, panoramic lifts on the north side.",
+      "ar": "أرضية مستوية بالكامل بدون درجات، أبواب أوتوماتيكية واسعة، ومصاعد بانورامية في الجهة الشمالية."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-staircase", "distance_m": 60, "walk_minutes": 2, "scenic_weight": 0.98, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "childrens-hologram-wing", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.85, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "four-caves", "distance_m": 90, "walk_minutes": 3, "scenic_weight": 0.92, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "grand-staircase",
+    "floor": 1,
+    "name_en": "Grand Staircase",
+    "name_ar": "الدرج العظيم",
+    "theme_tags": ["royal_icons", "architecture", "photography", "sculptures"],
+    "curatorial_summary": {
+      "en": "A rising processional gallery lined with over 60 royal colossal statues culminating in a panoramic view of the Giza Pyramids.",
+      "ar": "ممر صاعد يضم أكثر من 60 تمثالاً ملكياً ضخماً ينتهي بإطلالة بانورامية ساحرة على أهرامات الجيزة."
+    },
+    "estimated_duration_min": 20,
+    "center": { "x": 320, "y": 500 },
+    "polygon": [
+      { "x": 230, "y": 440 },
+      { "x": 410, "y": 440 },
+      { "x": 410, "y": 560 },
+      { "x": 230, "y": 560 }
+    ],
+    "base_crowd_density": 0.55,
+    "crowd_density": 0.55,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Parallel step-free travelators and glass elevators run alongside every tier of the Grand Staircase.",
+      "ar": "تتوفر ممرات متحركة بدون درجات ومصاعد زجاجية موازية لكل مستوى من الدرج العظيم."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-hall", "distance_m": 60, "walk_minutes": 2, "scenic_weight": 0.95, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "tutankhamun-main", "distance_m": 80, "walk_minutes": 3, "scenic_weight": 0.92, "step_free": true, "has_seating": false },
+      { "to_gallery_id": "gallery-predynastic", "distance_m": 70, "walk_minutes": 2, "scenic_weight": 0.80, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-old-kingdom", "distance_m": 85, "walk_minutes": 3, "scenic_weight": 0.88, "step_free": false, "has_seating": false },
+      { "to_gallery_id": "pyramids-vista-corridor", "distance_m": 65, "walk_minutes": 2, "scenic_weight": 0.99, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "tutankhamun-main",
+    "floor": 2,
+    "name_en": "Tutankhamun Galleries",
+    "name_ar": "قاعات الملك توت عنخ آمون",
+    "theme_tags": ["royal_icons", "gold", "afterlife", "holograms"],
+    "curatorial_summary": {
+      "en": "For the first time in history, all 5,000+ treasures from Tutankhamun's tomb are displayed together in immersive thematic halls.",
+      "ar": "لأول مرة في التاريخ، تُعرض كافة كنوز مقبرة الملك توت عنخ آمون البالغ عددها أكثر من 5000 قطعة معاً في قاعات تفاعلية."
+    },
+    "estimated_duration_min": 30,
+    "center": { "x": 520, "y": 420 },
+    "polygon": [
+      { "x": 430, "y": 350 },
+      { "x": 620, "y": 350 },
+      { "x": 620, "y": 490 },
+      { "x": 430, "y": 490 }
+    ],
+    "base_crowd_density": 0.72,
+    "crowd_density": 0.72,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Step-free wide corridors with lowered display cases for wheelchair and child viewing.",
+      "ar": "ممرات واسعة بدون درجات مع فاترينات عرض منخفضة تناسب مستخدمي الكراسي المتحركة والأطفال."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-staircase", "distance_m": 80, "walk_minutes": 3, "scenic_weight": 0.90, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-new-kingdom", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.86, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "pyramids-vista-corridor", "distance_m": 55, "walk_minutes": 2, "scenic_weight": 0.97, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "four-caves",
+    "floor": 0,
+    "name_en": "The Four Caves (Hidden Alcoves)",
+    "name_ar": "الكهوف الأربعة (الممرات المخفية)",
+    "theme_tags": ["hidden_mysteries", "architecture", "low_sensory", "photography"],
+    "curatorial_summary": {
+      "en": "Four tranquil architectural limestone alcoves tucked off the main spine, featuring atmospheric light shafts and rarely seen funerary reliefs.",
+      "ar": "أربعة كهوف معمارية هادئة من الحجر الجيري تقع بعيداً عن الزحام، تتميز بفتحات إضاءة طبيعية ونقوش جنائزية نادرة."
+    },
+    "estimated_duration_min": 18,
+    "center": { "x": 180, "y": 280 },
+    "polygon": [
+      { "x": 100, "y": 210 },
+      { "x": 270, "y": 210 },
+      { "x": 270, "y": 350 },
+      { "x": 100, "y": 350 }
+    ],
+    "base_crowd_density": 0.15,
+    "crowd_density": 0.15,
+    "is_foggy_default": true,
+    "is_hidden_gem_zone": true,
+    "accessibility_notes": {
+      "en": "Low-sensory calm zone with acoustic dampening, gentle ramps, and stone bench seating.",
+      "ar": "منطقة هادئة قليلة المؤثرات الحسية، مزودة بمنحدرات مريحة ومقاعد حجرية للاستراحة."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-hall", "distance_m": 90, "walk_minutes": 3, "scenic_weight": 0.92, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-predynastic", "distance_m": 70, "walk_minutes": 2, "scenic_weight": 0.89, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "khufu-boat-hall", "distance_m": 110, "walk_minutes": 4, "scenic_weight": 0.94, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "childrens-hologram-wing",
+    "floor": 0,
+    "name_en": "Children's Museum & Hologram Pavilion",
+    "name_ar": "متحف الطفل وجناح الهولوجرام",
+    "theme_tags": ["living_egypt", "holograms", "family", "interactive"],
+    "curatorial_summary": {
+      "en": "Hands-on storytelling space with 3D holographic ancient workshops, AR hieroglyph translators, and family quests.",
+      "ar": "مساحة تفاعلية لسرد القصص تضم ورشاً قديمة بتقنية الهولوجرام ثلاثي الأبعاد وتجارب هيروغليفية للعائلات والأطفال."
+    },
+    "estimated_duration_min": 25,
+    "center": { "x": 180, "y": 720 },
+    "polygon": [
+      { "x": 100, "y": 650 },
+      { "x": 280, "y": 650 },
+      { "x": 280, "y": 790 },
+      { "x": 100, "y": 790 }
+    ],
+    "base_crowd_density": 0.35,
+    "crowd_density": 0.35,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Stroller parking, step-free interactive stations, family restrooms, and nearby café seating.",
+      "ar": "مواقف لعربات الأطفال، محطات تفاعلية بدون درجات، دورات مياه عائلية، ومقاعد مقهى قريبة."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-hall", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.85, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-middle-kingdom", "distance_m": 95, "walk_minutes": 4, "scenic_weight": 0.78, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "gallery-predynastic",
+    "floor": 1,
+    "name_en": "Gallery 1: Predynastic & Early Dynastic",
+    "name_ar": "القاعة 1: ما قبل الأسرات وبداية الأسرات",
+    "theme_tags": ["hidden_mysteries", "living_egypt", "origins"],
+    "curatorial_summary": {
+      "en": "Traces the dawn of Nile civilization, early stone palettes, and the unification of Upper and Lower Egypt.",
+      "ar": "تتبع فجر حضارة النيل وصلايات الحجر المبكرة وتوحيد مصر العليا والسفلى."
+    },
+    "estimated_duration_min": 15,
+    "center": { "x": 380, "y": 270 },
+    "polygon": [
+      { "x": 310, "y": 210 },
+      { "x": 460, "y": 210 },
+      { "x": 460, "y": 330 },
+      { "x": 310, "y": 330 }
+    ],
+    "base_crowd_density": 0.25,
+    "crowd_density": 0.25,
+    "is_foggy_default": true,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Step-free entry via north corridor ramp; quiet lighting and audio-guide loops.",
+      "ar": "دخول بدون درجات عبر منحدر الممر الشمالي مع إضاءة هادئة."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-staircase", "distance_m": 70, "walk_minutes": 2, "scenic_weight": 0.80, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "four-caves", "distance_m": 70, "walk_minutes": 2, "scenic_weight": 0.89, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-old-kingdom", "distance_m": 60, "walk_minutes": 2, "scenic_weight": 0.84, "step_free": true, "has_seating": false }
+    ]
+  },
+  {
+    "gallery_id": "gallery-old-kingdom",
+    "floor": 1,
+    "name_en": "Gallery 2: Old Kingdom (Age of Pyramids)",
+    "name_ar": "القاعة 2: الدولة القديمة (عصر بناة الأهرام)",
+    "theme_tags": ["royal_icons", "architecture", "pyramids"],
+    "curatorial_summary": {
+      "en": "Masterworks from the pyramid builders—royal statuary, tomb chapels, and architectural engineering models.",
+      "ar": "روائع عصر بناة الأهرام من تماثيل ملكية ومقاصير ونماذج هندسية معمارية."
+    },
+    "estimated_duration_min": 20,
+    "center": { "x": 540, "y": 250 },
+    "polygon": [
+      { "x": 470, "y": 190 },
+      { "x": 620, "y": 190 },
+      { "x": 620, "y": 320 },
+      { "x": 470, "y": 320 }
+    ],
+    "base_crowd_density": 0.42,
+    "crowd_density": 0.42,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Accessible via Gallery 1 ramp or Lift B (direct shortcut from Grand Staircase has stairs).",
+      "ar": "يمكن الوصول عبر منحدر القاعة 1 أو المصعد B (الممر المختصر من الدرج العظيم يحتوي على درجات)."
+    },
+    "edges": [
+      { "to_gallery_id": "gallery-predynastic", "distance_m": 60, "walk_minutes": 2, "scenic_weight": 0.84, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "grand-staircase", "distance_m": 85, "walk_minutes": 3, "scenic_weight": 0.88, "step_free": false, "has_seating": false },
+      { "to_gallery_id": "khufu-boat-hall", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.95, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-new-kingdom", "distance_m": 90, "walk_minutes": 3, "scenic_weight": 0.82, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "gallery-middle-kingdom",
+    "floor": 1,
+    "name_en": "Gallery 3: Middle Kingdom & Everyday Life",
+    "name_ar": "القاعة 3: الدولة الوسطى والحياة اليومية",
+    "theme_tags": ["living_egypt", "literature", "family"],
+    "curatorial_summary": {
+      "en": "Intimate painted wooden models of Nile boats, bakeries, jewelry, and classic Egyptian storytelling.",
+      "ar": "نماذج خشبية ملونة لقوارب النيل والمخابز والمجوهرات والأدب المصري الكلاسيكي."
+    },
+    "estimated_duration_min": 18,
+    "center": { "x": 420, "y": 710 },
+    "polygon": [
+      { "x": 340, "y": 640 },
+      { "x": 510, "y": 640 },
+      { "x": 510, "y": 780 },
+      { "x": 340, "y": 780 }
+    ],
+    "base_crowd_density": 0.28,
+    "crowd_density": 0.28,
+    "is_foggy_default": true,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Wide flat floor with bench clusters every 25 meters.",
+      "ar": "أرضية واسعة مستوية مع مقاعد استراحة كل 25 متراً."
+    },
+    "edges": [
+      { "to_gallery_id": "childrens-hologram-wing", "distance_m": 95, "walk_minutes": 4, "scenic_weight": 0.78, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-new-kingdom", "distance_m": 85, "walk_minutes": 3, "scenic_weight": 0.85, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-greco-roman", "distance_m": 90, "walk_minutes": 3, "scenic_weight": 0.80, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "gallery-new-kingdom",
+    "floor": 2,
+    "name_en": "Gallery 4: New Kingdom Splendor",
+    "name_ar": "القاعة 4: أوج الدولة الحديثة",
+    "theme_tags": ["royal_icons", "sculptures", "afterlife"],
+    "curatorial_summary": {
+      "en": "Golden-age monuments of Hatshepsut, Akhenaten, and Ramses II showcasing temple reliefs and royal diplomacy.",
+      "ar": "آثار العصر الذهبي لحتشبسوت وإخناتون ورمسيس الثاني بما في ذلك نقوش المعابد والدبلوماسية الملكية."
+    },
+    "estimated_duration_min": 22,
+    "center": { "x": 690, "y": 460 },
+    "polygon": [
+      { "x": 630, "y": 380 },
+      { "x": 770, "y": 380 },
+      { "x": 770, "y": 540 },
+      { "x": 630, "y": 540 }
+    ],
+    "base_crowd_density": 0.50,
+    "crowd_density": 0.50,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Full elevator connectivity to Floor 1 and Floor 2 rest terraces.",
+      "ar": "تتصل بالكامل بالمصاعد إلى الطابقين الأول والثاني وشرفات الاستراحة."
+    },
+    "edges": [
+      { "to_gallery_id": "tutankhamun-main", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.86, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-old-kingdom", "distance_m": 90, "walk_minutes": 3, "scenic_weight": 0.82, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-middle-kingdom", "distance_m": 85, "walk_minutes": 3, "scenic_weight": 0.85, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-late-period", "distance_m": 70, "walk_minutes": 2, "scenic_weight": 0.83, "step_free": true, "has_seating": false },
+      { "to_gallery_id": "pyramids-vista-corridor", "distance_m": 60, "walk_minutes": 2, "scenic_weight": 0.98, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "gallery-late-period",
+    "floor": 2,
+    "name_en": "Gallery 5: Third Intermediate & Late Period",
+    "name_ar": "القاعة 5: عصر الانتقال الثالث والعصر المتأخر",
+    "theme_tags": ["hidden_mysteries", "afterlife", "low_sensory"],
+    "curatorial_summary": {
+      "en": "Exquisite painted coffins, bronze deity figurines, and mystical Book of the Dead papyri in tranquil lighting.",
+      "ar": "توابيت خشبية مزخرفة وتماثيل برونزية وبرديات كتاب الموتى في إضاءة متحفية هادئة."
+    },
+    "estimated_duration_min": 16,
+    "center": { "x": 850, "y": 380 },
+    "polygon": [
+      { "x": 790, "y": 310 },
+      { "x": 920, "y": 310 },
+      { "x": 920, "y": 450 },
+      { "x": 790, "y": 450 }
+    ],
+    "base_crowd_density": 0.20,
+    "crowd_density": 0.20,
+    "is_foggy_default": true,
+    "is_hidden_gem_zone": true,
+    "accessibility_notes": {
+      "en": "Dimmed preservation lighting, step-free floor, low ambient noise.",
+      "ar": "إضاءة خافتة لحفظ البرديات، أرضية مستوية، وضوضاء منخفضة."
+    },
+    "edges": [
+      { "to_gallery_id": "gallery-new-kingdom", "distance_m": 70, "walk_minutes": 2, "scenic_weight": 0.83, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-greco-roman", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.81, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "gallery-greco-roman",
+    "floor": 1,
+    "name_en": "Gallery 6: Greco-Roman Egypt",
+    "name_ar": "القاعة 6: مصر اليونانية والرومانية",
+    "theme_tags": ["living_egypt", "photography", "hidden_mysteries"],
+    "curatorial_summary": {
+      "en": "Where Pharaonic and Mediterranean worlds meet—Fayum mummy portraits, mosaics, and Alexandrian sculpture.",
+      "ar": "ملتقى الحضارتين المصرية والمتوسطية، يضم بورتريهات الفيوم والفسيفساء ومنحوتات الإسكندرية."
+    },
+    "estimated_duration_min": 18,
+    "center": { "x": 780, "y": 680 },
+    "polygon": [
+      { "x": 690, "y": 610 },
+      { "x": 880, "y": 610 },
+      { "x": 880, "y": 750 },
+      { "x": 690, "y": 750 }
+    ],
+    "base_crowd_density": 0.24,
+    "crowd_density": 0.24,
+    "is_foggy_default": true,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Step-free with wide turning circles and audio descriptions.",
+      "ar": "مسار خالٍ من الدرجات مع مساحات دوران واسعة ووصف صوتي."
+    },
+    "edges": [
+      { "to_gallery_id": "gallery-middle-kingdom", "distance_m": 90, "walk_minutes": 3, "scenic_weight": 0.80, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-late-period", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.81, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "khufu-boat-hall",
+    "floor": 1,
+    "name_en": "Khufu Solar Boat Pavilion",
+    "name_ar": "متحف مركب الملك خوفو الشمسي",
+    "theme_tags": ["royal_icons", "architecture", "holograms", "pyramids"],
+    "curatorial_summary": {
+      "en": "Dedicated architectural hall housing the 4,600-year-old cedarwood Solar Boat of Pharaoh Khufu alongside an interactive holographic assembly display.",
+      "ar": "مبنى معماري مخصص لمركب الملك خوفو الشمسي المصنوع من خشب الأرز منذ 4600 عام مع عرض هولوجرام تفاعلي لطريقة تجميعه."
+    },
+    "estimated_duration_min": 20,
+    "center": { "x": 680, "y": 140 },
+    "polygon": [
+      { "x": 600, "y": 80 },
+      { "x": 780, "y": 80 },
+      { "x": 780, "y": 200 },
+      { "x": 600, "y": 200 }
+    ],
+    "base_crowd_density": 0.38,
+    "crowd_density": 0.38,
+    "is_foggy_default": false,
+    "is_hidden_gem_zone": false,
+    "accessibility_notes": {
+      "en": "Multi-level gentle viewing ramps allow unobstructed views from wheelchair height.",
+      "ar": "منحدرات مشاهدة متعددة المستويات تتيح رؤية واضحة بالكامل لمستخدمي الكراسي المتحركة."
+    },
+    "edges": [
+      { "to_gallery_id": "gallery-old-kingdom", "distance_m": 75, "walk_minutes": 3, "scenic_weight": 0.95, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "four-caves", "distance_m": 110, "walk_minutes": 4, "scenic_weight": 0.94, "step_free": true, "has_seating": true }
+    ]
+  },
+  {
+    "gallery_id": "pyramids-vista-corridor",
+    "floor": 2,
+    "name_en": "Pyramids Vista Quiet Corridor",
+    "name_ar": "ممر إطلالة الأهرامات الهادئ",
+    "theme_tags": ["hidden_mysteries", "photography", "architecture", "low_sensory"],
+    "curatorial_summary": {
+      "en": "An overlooked glass transition corridor framing all three Giza Pyramids with quiet alabaster seating niches.",
+      "ar": "ممر زجاجي هادئ يغفل عنه الكثيرون، يجمع أهرامات الجيزة الثلاثة في إطار واحد مع مقاعد ألبستر مريحة."
+    },
+    "estimated_duration_min": 10,
+    "center": { "x": 540, "y": 560 },
+    "polygon": [
+      { "x": 450, "y": 520 },
+      { "x": 620, "y": 520 },
+      { "x": 620, "y": 600 },
+      { "x": 450, "y": 600 }
+    ],
+    "base_crowd_density": 0.14,
+    "crowd_density": 0.14,
+    "is_foggy_default": true,
+    "is_hidden_gem_zone": true,
+    "accessibility_notes": {
+      "en": "Step-free rest corridor with shaded benches and water fountains.",
+      "ar": "ممر استراحة بدون درجات يضم مقاعد مظللة ومبردات مياه."
+    },
+    "edges": [
+      { "to_gallery_id": "grand-staircase", "distance_m": 65, "walk_minutes": 2, "scenic_weight": 0.99, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "tutankhamun-main", "distance_m": 55, "walk_minutes": 2, "scenic_weight": 0.97, "step_free": true, "has_seating": true },
+      { "to_gallery_id": "gallery-new-kingdom", "distance_m": 60, "walk_minutes": 2, "scenic_weight": 0.98, "step_free": true, "has_seating": true }
+    ]
+  }
+]

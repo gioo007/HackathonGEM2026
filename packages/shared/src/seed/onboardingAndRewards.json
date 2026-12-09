@@ -1,0 +1,197 @@
+{
+  "themes": [
+    {
+      "id": "royal_icons",
+      "name": { "en": "Royal Icons & Monumental Glory", "ar": "أيقونات الملوك والعظمة المعمارية" },
+      "description": { "en": "Ramses II, Grand Staircase, Tutankhamun, and Khufu's Solar Boat.", "ar": "رمسيس الثاني والدرج العظيم وتوت عنخ آمون ومركب خوفو الشمسي." }
+    },
+    {
+      "id": "hidden_mysteries",
+      "name": { "en": "Hidden Mysteries & Quiet Gems", "ar": "الأسرار الخفية والجواهر الهادئة" },
+      "description": { "en": "The Four Caves, Book of the Dead papyri, and serene architectural vistas.", "ar": "الكهوف الأربعة وبرديات كتاب الموتى والممرات المعمارية الهادئة." }
+    },
+    {
+      "id": "living_egypt",
+      "name": { "en": "Living Egypt & Interactive Stories", "ar": "مصر الحية والقصص التفاعلية" },
+      "description": { "en": "Holograms, daily life models, Senet games, and family discoveries.", "ar": "عروض الهولوجرام ونماذج الحياة اليومية وألعاب السنت واكتشافات العائلة." }
+    }
+  ],
+  "group_presets": {
+    "solo": {
+      "label": { "en": "Solo Explorer", "ar": "مستكشف منفرد" },
+      "auto_enable_holograms": false,
+      "assign_rally_point": false,
+      "pace_multiplier": 1.0
+    },
+    "family_kids": {
+      "label": { "en": "Family with Kids", "ar": "عائلة مع أطفال" },
+      "auto_enable_holograms": true,
+      "assign_rally_point": false,
+      "pace_multiplier": 0.85
+    },
+    "school": {
+      "label": { "en": "School Trip", "ar": "رحلة مدرسية" },
+      "auto_enable_holograms": true,
+      "assign_rally_point": true,
+      "pace_multiplier": 0.8
+    },
+    "orphanage": {
+      "label": { "en": "Orphanage / Charity Group", "ar": "دار رعاية / رحلة خيرية" },
+      "auto_enable_holograms": true,
+      "assign_rally_point": true,
+      "pace_multiplier": 0.8
+    },
+    "club": {
+      "label": { "en": "Social / Cultural Club", "ar": "نادي اجتماعي أو ثقافي" },
+      "auto_enable_holograms": false,
+      "assign_rally_point": true,
+      "pace_multiplier": 0.9
+    },
+    "sports_team": {
+      "label": { "en": "Sports Team", "ar": "فريق رياضي" },
+      "auto_enable_holograms": false,
+      "assign_rally_point": true,
+      "pace_multiplier": 1.05
+    },
+    "company": {
+      "label": { "en": "Corporate Delegation", "ar": "وفد شركة" },
+      "auto_enable_holograms": false,
+      "assign_rally_point": true,
+      "pace_multiplier": 0.95
+    }
+  },
+  "pharaoh_quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "en": "When you enter a grand new place, what draws you first?",
+        "ar": "عندما تدخل مكاناً عظيماً لأول مرة، ما الذي يجذبك أولاً؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "Towering monuments & bold scale", "ar": "المعالم الشاهقة والفخامة المعمارية" }, "scores": { "ramses_ii": 2, "hatshepsut": 1 } },
+        { "id": "b", "label": { "en": "Hidden doors & untold stories", "ar": "الأبواب المخفية والقصص غير المروية" }, "scores": { "akhenaten": 2, "tutankhamun": 1 } },
+        { "id": "c", "label": { "en": "Glittering craftsmanship & treasure", "ar": "الحرفية الذهبية والكنوز الدقيقة" }, "scores": { "tutankhamun": 2, "hatshepsut": 1 } }
+      ]
+    },
+    {
+      "id": "q2",
+      "question": {
+        "en": "Pick your ideal museum superpower:",
+        "ar": "اختر قوتك الخارقة المثالية داخل المتحف:"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "Commanding the best panoramic views", "ar": "اكتشاف أفضل الإطلالات البانورامية" }, "scores": { "hatshepsut": 2, "ramses_ii": 1 } },
+        { "id": "b", "label": { "en": "Seeing ancient rooms come alive in 3D", "ar": "رؤية القاعات القديمة تنبض بالحياة" }, "scores": { "tutankhamun": 2, "akhenaten": 1 } },
+        { "id": "c", "label": { "en": "Finding peaceful secret sanctuaries", "ar": "العثور على الملاذات السرية الهادئة" }, "scores": { "akhenaten": 2, "hatshepsut": 1 } }
+      ]
+    },
+    {
+      "id": "q3",
+      "question": {
+        "en": "How do you want your friends to remember this journey?",
+        "ar": "كيف تحب أن يتذكر أصدقاؤك هذه الرحلة؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "An unforgettable epic quest", "ar": "مغامرة ملحمية لا تُنسى" }, "scores": { "ramses_ii": 2, "tutankhamun": 1 } },
+        { "id": "b", "label": { "en": "A visionary art & architecture escape", "ar": "رحلة فنية ومعمارية ملهمة" }, "scores": { "hatshepsut": 2, "akhenaten": 1 } },
+        { "id": "c", "label": { "en": "Uncovering gems nobody else noticed", "ar": "اكتشاف جواهر لم ينتبه لها أحد" }, "scores": { "akhenaten": 2, "ramses_ii": 1 } }
+      ]
+    }
+  ],
+  "pharaoh_archetypes": {
+    "ramses_ii": {
+      "id": "ramses_ii",
+      "name": { "en": "Ramses II", "ar": "رمسيس الثاني" },
+      "title": { "en": "The Monumental Trailblazer", "ar": "الرائد العظيم" },
+      "description": {
+        "en": "Bold, iconic, and drawn to grand architecture and sweeping vistas.",
+        "ar": "جريء ومحب للأيقونات المعمارية الكبرى والإطلالات البانورامية المهيبة."
+      },
+      "route_bias_tags": ["royal_icons", "architecture", "sculptures"],
+      "badge_color": "#C88A2E"
+    },
+    "hatshepsut": {
+      "id": "hatshepsut",
+      "name": { "en": "Queen Hatshepsut", "ar": "الملكة حتشبسوت" },
+      "title": { "en": "The Visionary Voyaguer", "ar": "المستكشفة صاحبة الرؤية" },
+      "description": {
+        "en": "Curious, graceful, and energized by craftsmanship, trade stories, and sunlit sightlines.",
+        "ar": "شغوفة بالجمال والرحلات الاستكشافية وتصميم المساحات المضيئة."
+      },
+      "route_bias_tags": ["architecture", "living_egypt", "photography"],
+      "badge_color": "#1E6B7B"
+    },
+    "tutankhamun": {
+      "id": "tutankhamun",
+      "name": { "en": "Tutankhamun", "ar": "توت عنخ آمون" },
+      "title": { "en": "The Golden Seeker", "ar": "الباحث عن الكنوز الذهبية" },
+      "description": {
+        "en": "Captivated by shimmering detail, interactive holograms, and timeless royal treasures.",
+        "ar": "مفتون بالتفاصيل الذهبية وتقنيات الهولوجرام والكنوز الملكية الخالدة."
+      },
+      "route_bias_tags": ["gold", "holograms", "royal_icons"],
+      "badge_color": "#D4AF37"
+    },
+    "akhenaten": {
+      "id": "akhenaten",
+      "name": { "en": "Akhenaten", "ar": "إخناتون" },
+      "title": { "en": "The Hidden-Gem Philosopher", "ar": "فيلسوف الجواهر المخفية" },
+      "description": {
+        "en": "Drawn off the beaten path to quiet caves, poetic inscriptions, and soulful serenity.",
+        "ar": "يميل إلى المسارات الهادئة والكهوف السرية والنقوش الشاعرية بعيداً عن الزحام."
+      },
+      "route_bias_tags": ["hidden_mysteries", "low_sensory", "afterlife"],
+      "badge_color": "#6E4C9E"
+    }
+  },
+  "point_rules": {
+    "artifact_checkin": 10,
+    "fog_unlock": 20,
+    "ramses_opening_quest": 25,
+    "quiz_correct": 25,
+    "feedback_bonus": 15
+  },
+  "offers": [
+    {
+      "id": "offer-cafe-5",
+      "vendor_type": "cafe",
+      "title": { "en": "5% Off Khufu's Terrace Café", "ar": "خصم 5% في مقهى شرفة خوفو" },
+      "description": { "en": "Single-use instant voucher valid on all cold drinks, hibiscus iced tea, and pastries.", "ar": "قسيمة فورية صالحة للاستخدام مرة واحدة على المشروبات والحلويات." },
+      "points_cost": 30,
+      "discount_pct": 5
+    },
+    {
+      "id": "offer-shop-5",
+      "vendor_type": "souvenir_shop",
+      "title": { "en": "5% Off GEM Official Souvenir Shop", "ar": "خصم 5% في متجر هدايا المتحف المصري الكبير" },
+      "description": { "en": "Apply at checkout on replicas, books, and artisan gifts.", "ar": "يُستخدم عند الدفع على المستنسخات والكتب والهدايا التذكارية." },
+      "points_cost": 40,
+      "discount_pct": 5
+    },
+    {
+      "id": "offer-shop-10",
+      "vendor_type": "souvenir_shop",
+      "title": { "en": "10% Off GEM Explorer Souvenir Bundle", "ar": "خصم 10% لباقة المستكشف في متجر الهدايا" },
+      "description": { "en": "Unlocked by clearing fog zones and completing quests!", "ar": "يُفتح عند استكشاف المناطق الضبابية وإتمام المهام!" },
+      "points_cost": 80,
+      "discount_pct": 10
+    },
+    {
+      "id": "offer-restaurant-10",
+      "vendor_type": "restaurant",
+      "title": { "en": "10% Off Pyramids View Atrium Restaurant", "ar": "خصم 10% في مطعم إطلالة الأهرامات" },
+      "description": { "en": "Reward yourself with Egyptian cuisine overlooking Giza.", "ar": "كافئ نفسك بوجبة مصرية مع إطلالة على الأهرامات." },
+      "points_cost": 90,
+      "discount_pct": 10
+    }
+  ],
+  "demo_walk_trace": [
+    { "step": 1, "label": "Enter Grand Hall", "coords": { "x": 110, "y": 500 }, "gallery_id": "grand-hall", "dwell_seconds_delta": 30 },
+    { "step": 2, "label": "Arrive at Ramses II Statue (Opening Quest)", "coords": { "x": 150, "y": 500 }, "gallery_id": "grand-hall", "dwell_seconds_delta": 90 },
+    { "step": 3, "label": "Walk toward foggy North Wing", "coords": { "x": 165, "y": 400 }, "gallery_id": "grand-hall", "dwell_seconds_delta": 25 },
+    { "step": 4, "label": "Unlock Fog-of-War: Enter The Four Caves!", "coords": { "x": 180, "y": 295 }, "gallery_id": "four-caves", "dwell_seconds_delta": 120 },
+    { "step": 5, "label": "Discover Cave II Whispering Scribe", "coords": { "x": 220, "y": 245 }, "gallery_id": "four-caves", "dwell_seconds_delta": 85 },
+    { "step": 6, "label": "Ascend Grand Staircase", "coords": { "x": 345, "y": 510 }, "gallery_id": "grand-staircase", "dwell_seconds_delta": 75 },
+    { "step": 7, "label": "Discover Quiet Pyramids Vista Corridor", "coords": { "x": 540, "y": 560 }, "gallery_id": "pyramids-vista-corridor", "dwell_seconds_delta": 110 }
+  ]
+}

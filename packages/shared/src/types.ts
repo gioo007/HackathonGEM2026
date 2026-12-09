@@ -1,0 +1,465 @@
+// ============================================================================
+// Shared Domain Types & API Contracts — Your GEM, Your Way (Hack Team 298)
+// ============================================================================
+
+export type Language = 'en' | 'ar';
+
+export interface LocalizedText {
+  en: string;
+  ar: string;
+}
+
+export interface Point2D {
+  x: number;
+  y: number;
+}
+
+export interface GeoCoords {
+  lat: number;
+  lng: number;
+}
+
+// ----------------------------------------------------------------------------
+// M1: Pre-Visit, 3D Walkthrough, Gates & Programmes
+// ----------------------------------------------------------------------------
+
+export type TransportMode = 'taxi' | 'uber' | 'private_car' | 'school_bus';
+
+export interface PanoramaNode {
+  id: string;
+  gallery_id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  image_url: string;
+  fallback_image_url: string;
+  initial_yaw: number;
+  hotspots: Array<{
+    target_node_id: string;
+    label: LocalizedText;
+    yaw: number;
+    pitch: number;
+  }>;
+}
+
+export interface GateInfo {
+  id: string;
+  name: LocalizedText;
+  role: 'pedestrian_entry' | 'dropoff' | 'parking_entry' | 'bus_zone' | 'exit';
+  supported_modes: TransportMode[];
+  coords: GeoCoords;
+  indoor_coords: Point2D;
+  google_maps_url: string;
+  instructions: LocalizedText;
+}
+
+export interface ParkingFeeRule {
+  id: string;
+  vehicle_type: 'passenger_car' | 'tour_bus' | 'school_bus' | 'accessible_permit';
+  label: LocalizedText;
+  zone_name: LocalizedText;
+  operating_hours: string;
+  fee_egp: number;
+  notes: LocalizedText;
+}
+
+export interface ProgrammeEvent {
+  id: string;
+  title_en: string;
+  title_ar: string;
+  description_en: string;
+  description_ar: string;
+  date: string; // YYYY-MM-DD
+  start_time: string; // HH:mm
+  end_time: string; // HH:mm
+  location: LocalizedText;
+  gallery_id: string;
+  tags: string[];
+  family_friendly: boolean;
+}
+
+export interface PrevisitBundleResponse {
+  ticket_date: string;
+  transport_mode: TransportMode;
+  recommended_arrival: {
+    dropoff_or_parking_gate: GateInfo;
+    entry_gate: GateInfo;
+    exit_gate: GateInfo;
+  };
+  all_gates: GateInfo[];
+  parking_fees: ParkingFeeRule[];
+  panoramas: PanoramaNode[];
+  galleries: GalleryNode[];
+  programmes: ProgrammeEvent[];
+}
+
+// ----------------------------------------------------------------------------
+// M2: Onboarding, Group Profiles, Pharaoh Quiz & Avatar
+// ----------------------------------------------------------------------------
+
+export type JourneyTheme = 'royal_icons' | 'hidden_mysteries' | 'living_egypt';
+
+export type SpecialNeed =
+  | 'wheelchair_ramps'
+  | 'low_sensory'
+  | 'slower_pace'
+  | 'frequent_seating';
+
+export type GroupType =
+  | 'solo'
+  | 'family_kids'
+  | 'school'
+  | 'orphanage'
+  | 'club'
+  | 'sports_team'
+  | 'company';
+
+export type PharaohArchetypeId = 'ramses_ii' | 'hatshepsut' | 'tutankhamun' | 'akhenaten';
+
+export interface PharaohArchetype {
+  id: PharaohArchetypeId;
+  name: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  route_bias_tags: string[];
+  badge_color: string;
+}
+
+export interface AvatarConfig {
+  base_character: 'explorer' | 'scribe' | 'archaeologist' | 'guardian';
+  headwear: 'none' | 'nemes' | 'lotus_crown' | 'sun_hat';
+  badge_color: string;
+}
+
+export interface PharaohQuizAnswer {
+  question_id: string;
+  option_id: string;
+}
+
+export interface VisitorSession {
+  session_id: string;
+  ticket_ref?: string;
+  visit_date: string;
+  name: string;
+  age?: number;
+  theme: JourneyTheme;
+  interests: string[];
+  special_needs: SpecialNeed[];
+  group_type: GroupType;
+  group_rally_point_id?: string;
+  time_budget_min: number;
+  pharaoh_match: PharaohArchetypeId;
+  avatar_config: AvatarConfig;
+  language: Language;
+  onboarding_completed: boolean;
+  saved_programme_ids: string[];
+  unlocked_fog_gallery_ids: string[];
+  ramses_quest_completed: boolean;
+  completed_artifact_ids: string[];
+  current_location: Point2D;
+  current_gallery_id: string;
+  location_expires_at: string; // ISO timestamp (24h TTL per NFR-07)
+  gallery_dwell_seconds: Record<string, number>;
+  artifact_dwell_seconds: Record<string, number>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateSessionRequest {
+  ticket_ref?: string;
+  visit_date?: string;
+  language?: Language;
+}
+
+export interface UpdateOnboardingRequest {
+  name?: string;
+  age?: number;
+  theme?: JourneyTheme;
+  interests?: string[];
+  special_needs?: SpecialNeed[];
+  group_type?: GroupType;
+  time_budget_min?: number;
+  quiz_answers?: PharaohQuizAnswer[];
+  avatar_config?: Partial<AvatarConfig>;
+  language?: Language;
+  skip_to_defaults?: boolean;
+}
+
+// ----------------------------------------------------------------------------
+// M3: Indoor Graph, Crowd Cameras, Scenic Route & "Ask AI"
+// ----------------------------------------------------------------------------
+
+export interface GalleryEdge {
+  to_gallery_id: string;
+  distance_m: number;
+  walk_minutes: number;
+  scenic_weight: number; // 0.0 - 1.0 (higher = better architectural sightlines)
+  step_free: boolean; // false if stairs only
+  has_seating: boolean;
+}
+
+export interface GalleryNode {
+  gallery_id: string;
+  floor: number;
+  name_en: string;
+  name_ar: string;
+  theme_tags: string[];
+  curatorial_summary: LocalizedText;
+  estimated_duration_min: number;
+  center: Point2D;
+  polygon: Point2D[];
+  base_crowd_density: number; // 0.0 - 1.0
+  crowd_density: number; // live density 0.0 - 1.0
+  is_foggy_default: boolean;
+  is_hidden_gem_zone: boolean;
+  accessibility_notes: LocalizedText;
+  edges: GalleryEdge[];
+}
+
+export interface Artifact {
+  id: string;
+  name_en: string;
+  name_ar: string;
+  gallery_id: string;
+  coords: Point2D;
+  is_must_see: boolean;
+  is_hidden_gem: boolean;
+  is_visual_hologram: boolean;
+  is_ramses_opening_quest?: boolean;
+  points: number;
+  qr_code: string;
+  story_snippet: LocalizedText;
+  quiz_prompt?: {
+    question: LocalizedText;
+    options: Array<{ id: string; label: LocalizedText }>;
+    correct_option_id: string;
+    bonus_points: number;
+  };
+}
+
+export interface RouteStop {
+  order: number;
+  gallery_id: string;
+  gallery_name: LocalizedText;
+  featured_artifact_ids: string[];
+  estimated_duration_min: number;
+  walk_from_prev_min: number;
+  scenic_score: number;
+  crowd_level: 'low' | 'moderate' | 'high';
+  crowd_density: number;
+  step_free_verified: boolean;
+  deferred_due_to_crowd?: boolean;
+  rationale: LocalizedText;
+  status: 'pending' | 'active' | 'completed' | 'skipped';
+}
+
+export interface ScenicRoute {
+  route_id: string;
+  session_id: string;
+  generated_at: string;
+  total_estimated_min: number;
+  accessible_only: boolean;
+  stops: RouteStop[];
+  crowd_reroute_applied: boolean;
+  crowd_alert_message?: LocalizedText;
+  group_rally_point_id?: string;
+}
+
+export interface CrowdReading {
+  gallery_id: string;
+  density: number; // 0.0 - 1.0
+  level: 'low' | 'moderate' | 'high';
+  camera_source: 'simulated_gem_cctv' | 'live_gem_cctv';
+  updated_at: string;
+  is_spiked?: boolean;
+}
+
+export interface AskAiRequest {
+  prompt: string;
+  quick_intent?:
+    | 'compress_30m'
+    | 'tired_rest'
+    | 'kids_fun'
+    | 'avoid_crowds'
+    | 'step_free'
+    | 'hidden_gems';
+}
+
+export interface AskAiResponse {
+  intent_detected: string;
+  parser_mode: 'llm' | 'deterministic_fallback';
+  latency_ms: number;
+  explanation: LocalizedText;
+  diff_summary: {
+    removed_gallery_ids: string[];
+    added_gallery_ids: string[];
+    reordered: boolean;
+    rest_break_inserted: boolean;
+  };
+  updated_route: ScenicRoute;
+}
+
+// ----------------------------------------------------------------------------
+// M4 & M5: Location, Fog-of-War, Quests & Persistent Utility Dock
+// ----------------------------------------------------------------------------
+
+export type AmenityCategory =
+  | 'toilet_m'
+  | 'toilet_f'
+  | 'toilet_acc'
+  | 'seating'
+  | 'meeting_point'
+  | 'emergency_exit'
+  | 'clinic'
+  | 'security'
+  | 'restaurant'
+  | 'gate';
+
+export interface Amenity {
+  id: string;
+  category: AmenityCategory;
+  name: LocalizedText;
+  gallery_id: string;
+  floor: number;
+  coords: Point2D;
+  step_free: boolean;
+  notes?: LocalizedText;
+}
+
+export interface LocationUpdateRequest {
+  coords: Point2D;
+  source: 'indoor_ble_wifi' | 'simulated_walk' | 'qr_fallback';
+  dwell_seconds_delta?: number;
+}
+
+export interface LocationUpdateResponse {
+  current_gallery_id: string;
+  newly_unlocked_fog_galleries: string[];
+  points_awarded: number;
+  total_points: number;
+  nearby_artifacts: Artifact[];
+  crowd_warning?: {
+    gallery_id: string;
+    density: number;
+    message: LocalizedText;
+  };
+}
+
+export type CheckinType = 'qr_scan' | 'photo_quest' | 'quiz' | 'fog_clear';
+
+export interface CheckinRequest {
+  type: CheckinType;
+  artifact_id?: string;
+  gallery_id?: string;
+  qr_code?: string;
+  quiz_option_id?: string;
+  idempotency_key?: string;
+}
+
+export interface CheckinResponse {
+  accepted: boolean;
+  already_claimed: boolean;
+  quiz_correct?: boolean;
+  points_awarded: number;
+  total_points: number;
+  unlocked_main_route?: boolean;
+  message: LocalizedText;
+}
+
+export interface NearestAmenityResponse {
+  amenity: Amenity;
+  distance_m: number;
+  estimated_walk_min: number;
+  step_free_verified: boolean;
+  gallery_path: string[];
+  waypoints: Point2D[];
+}
+
+// ----------------------------------------------------------------------------
+// M6: Points Ledger, Offers, Vouchers, GEM Wrapped & Feedback
+// ----------------------------------------------------------------------------
+
+export interface VisitEvent {
+  event_id: string;
+  idempotency_key: string;
+  session_id: string;
+  type: 'checkin' | 'photo_quest' | 'quiz' | 'fog_clear' | 'redeem';
+  target_id: string;
+  points_delta: number;
+  timestamp: string;
+}
+
+export interface RewardOffer {
+  id: string;
+  vendor_type: 'restaurant' | 'cafe' | 'souvenir_shop';
+  title: LocalizedText;
+  description: LocalizedText;
+  points_cost: number;
+  discount_pct: number;
+}
+
+export interface Voucher {
+  voucher_code: string;
+  offer_id: string;
+  title: LocalizedText;
+  discount_pct: number;
+  issued_at: string;
+  redeemed: boolean;
+  auto_converted_post_visit?: boolean;
+}
+
+export interface WalletResponse {
+  session_id: string;
+  total_earned_points: number;
+  available_points: number;
+  ledger: VisitEvent[];
+  offers: RewardOffer[];
+  vouchers: Voucher[];
+  post_visit_projected_discount_pct: number;
+}
+
+export interface RedeemRequest {
+  offer_id: string;
+}
+
+export interface GemWrappedResponse {
+  session_id: string;
+  visitor_name: string;
+  visit_date: string;
+  pharaoh_match: PharaohArchetype;
+  avatar_config: AvatarConfig;
+  stats: {
+    galleries_visited_count: number;
+    total_galleries_count: number;
+    fog_cleared_pct: number;
+    total_points_earned: number;
+    quests_completed_count: number;
+    hidden_gems_discovered: number;
+  };
+  top_artifact: {
+    id: string;
+    name: LocalizedText;
+    dwell_seconds: number;
+  } | null;
+  post_visit_voucher: Voucher | null;
+  story_cards: Array<{
+    card_id: string;
+    headline: LocalizedText;
+    metric_value: string;
+    subtext: LocalizedText;
+    accent_color: string;
+  }>;
+  share_caption: LocalizedText;
+}
+
+export interface FeedbackRequest {
+  mood_rating: 1 | 2 | 3 | 4 | 5;
+  quick_tag?: 'loved_quests' | 'helpful_rerouting' | 'great_for_kids' | 'accessible_easy' | 'too_crowded';
+  comment?: string;
+}
+
+export interface FeedbackResponse {
+  saved: boolean;
+  wrapped_unlocked: boolean;
+  bonus_points_awarded: number;
+  total_points: number;
+}

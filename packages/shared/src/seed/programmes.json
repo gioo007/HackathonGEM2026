@@ -1,0 +1,72 @@
+[
+  {
+    "id": "prog-hololens-tut",
+    "title_en": "Tutankhamun Immersive HoloLens Session",
+    "title_ar": "جلسة هولولينز التفاعلية لتوت عنخ آمون",
+    "description_en": "Step inside a 3D volumetric recreation of KV62 guided by GEM digital curators.",
+    "description_ar": "ادخل محاكاة ثلاثية الأبعاد لمقبرة الملك توت عنخ آمون برفقة أمناء المتحف الرقميين.",
+    "date": "2026-12-10",
+    "start_time": "10:30",
+    "end_time": "11:15",
+    "location": { "en": "Tutankhamun Digital Studio, Floor 2", "ar": "استوديو توت عنخ آمون الرقمي، الطابق 2" },
+    "gallery_id": "tutankhamun-main",
+    "tags": ["holograms", "royal_icons", "family"],
+    "family_friendly": true
+  },
+  {
+    "id": "prog-family-hieroglyphs",
+    "title_en": "Write Your Name Like a Royal Scribe (Family Workshop)",
+    "title_ar": "اكتب اسمك ككاتب ملكي (ورشة عائلية)",
+    "description_en": "Hands-on papyrus & hologram workshop designed for kids aged 5–13 and families.",
+    "description_ar": "ورشة تفاعلية على ورق البردي والهولوجرام مخصصة للأطفال والعائلات.",
+    "date": "2026-12-10",
+    "start_time": "11:30",
+    "end_time": "12:15",
+    "location": { "en": "Children's Museum & Hologram Pavilion", "ar": "متحف الطفل وجناح الهولوجرام" },
+    "gallery_id": "childrens-hologram-wing",
+    "tags": ["family", "holograms", "living_egypt"],
+    "family_friendly": true
+  },
+  {
+    "id": "prog-curator-caves",
+    "title_en": "Curator Spotlight: Secrets of the Four Caves",
+    "title_ar": "جولة أمين المتحف: أسرار الكهوف الأربعة",
+    "description_en": "A 20-minute acoustic tour through GEM's hidden limestone alcoves and Deir el-Medina art.",
+    "description_ar": "جولة هادئة لمدة 20 دقيقة عبر الكهوف الجيرية المخفية وفنون دير المدينة.",
+    "date": "2026-12-10",
+    "start_time": "13:00",
+    "end_time": "13:20",
+    "location": { "en": "The Four Caves (North Wing, Floor 0)", "ar": "الكهوف الأربعة (الجناح الشمالي، الطابق الأرضي)" },
+    "gallery_id": "four-caves",
+    "tags": ["hidden_mysteries", "low_sensory", "architecture"],
+    "family_friendly": false
+  },
+  {
+    "id": "prog-solar-boat-talk",
+    "title_en": "Engineering Eternity: Khufu's Solar Boat Live Talk",
+    "title_ar": "هندسة الخلود: محاضرة حية حول مركب خوفو الشمسي",
+    "description_en": "Learn how conservationists transported and reassembled 1,224 ancient cedarwood planks.",
+    "description_ar": "تعرّف على قصة نقل وترميم 1224 قطعة من خشب الأرز القديم دون مسمار واحد.",
+    "date": "2026-12-10",
+    "start_time": "14:30",
+    "end_time": "15:00",
+    "location": { "en": "Khufu Solar Boat Pavilion", "ar": "متحف مركب خوفو الشمسي" },
+    "gallery_id": "khufu-boat-hall",
+    "tags": ["architecture", "royal_icons", "pyramids"],
+    "family_friendly": true
+  },
+  {
+    "id": "prog-golden-hour-photo",
+    "title_en": "Golden Hour Photography Walk: Grand Staircase & Pyramids",
+    "title_ar": "جولة التصوير في الساعة الذهبية: الدرج العظيم والأهرامات",
+    "description_en": "Guided framing tips at GEM's finest natural-light sightlines.",
+    "description_ar": "نصائح للتصوير من أجمل الزوايا المضيئة طبيعياً داخل المتحف وإطلالة الأهرامات.",
+    "date": "2026-12-10",
+    "start_time": "16:00",
+    "end_time": "16:40",
+    "location": { "en": "Pyramids Vista Corridor, Floor 2", "ar": "ممر إطلالة الأهرامات، الطابق 2" },
+    "gallery_id": "pyramids-vista-corridor",
+    "tags": ["photography", "architecture", "hidden_mysteries"],
+    "family_friendly": false
+  }
+]

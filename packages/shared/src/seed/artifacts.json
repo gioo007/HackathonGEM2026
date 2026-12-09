@@ -1,0 +1,593 @@
+[
+  {
+    "id": "art-ramses-ii",
+    "name_en": "Colossal Statue of Ramses II",
+    "name_ar": "التمثال الضخم للملك رمسيس الثاني",
+    "gallery_id": "grand-hall",
+    "coords": { "x": 150, "y": 500 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "is_ramses_opening_quest": true,
+    "points": 25,
+    "qr_code": "GEM-QR-RAMSES-01",
+    "story_snippet": {
+      "en": "Carved from 83 tons of Aswan red granite over 3,200 years ago, Ramses II greets every visitor under the sunlit roof of the Grand Hall.",
+      "ar": "نُحت من 83 طناً من الجرانيت الأحمر الأسواني قبل أكثر من 3200 عام، ويستقبل رمسيس الثاني كل زائر تحت سقف البهو العظيم."
+    },
+    "quiz_prompt": {
+      "question": {
+        "en": "What material was the Colossal Statue of Ramses II carved from?",
+        "ar": "من أي مادة نُحت التمثال الضخم للملك رمسيس الثاني؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "Aswan Red Granite", "ar": "الجرانيت الأحمر الأسواني" } },
+        { "id": "b", "label": { "en": "White Marble", "ar": "الرخام الأبيض" } },
+        { "id": "c", "label": { "en": "Cast Bronze", "ar": "البرونز المصبوب" } }
+      ],
+      "correct_option_id": "a",
+      "bonus_points": 15
+    }
+  },
+  {
+    "id": "art-merenptah-column",
+    "name_en": "Victory Column of Merenptah",
+    "name_ar": "عمود انتصار الملك مرنبتاح",
+    "gallery_id": "grand-hall",
+    "coords": { "x": 195, "y": 465 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-MERENPTAH-02",
+    "story_snippet": {
+      "en": "A towering granite victory column raised by Ramses II's thirteenth son and successor.",
+      "ar": "عمود انتصار شاهق من الجرانيت أقامه الابن الثالث عشر ووريث رمسيس الثاني."
+    }
+  },
+  {
+    "id": "art-ptolemaic-couple",
+    "name_en": "Royal Ptolemaic Statues",
+    "name_ar": "تمثالا الملك والملكة البطلميان",
+    "gallery_id": "grand-hall",
+    "coords": { "x": 120, "y": 540 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-PTOLEMY-03",
+    "story_snippet": {
+      "en": "Monumental submerged statues recovered from Alexandria's sunken royal harbor.",
+      "ar": "تمثالان ضخمان تم انتشالهما من الميناء الملكي الغارق في الإسكندرية."
+    }
+  },
+  {
+    "id": "art-senusret-pillars",
+    "name_en": "Ten Statues of Senusret I",
+    "name_ar": "تماثيل الملك سنوسرت الأول العشرة",
+    "gallery_id": "grand-staircase",
+    "coords": { "x": 280, "y": 495 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-SENUSRET-04",
+    "story_snippet": {
+      "en": "Fine limestone seated statues originally flanking the pyramid temple at Lisht.",
+      "ar": "تماثيل جالسة من الحجر الجيري كانت تزين معبد هرم اللشت."
+    }
+  },
+  {
+    "id": "art-hatshepsut-sphinx",
+    "name_en": "Sphinx of Queen Hatshepsut",
+    "name_ar": "أبو الهول للملكة حتشبسوت",
+    "gallery_id": "grand-staircase",
+    "coords": { "x": 345, "y": 510 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-HATSHEPSUT-05",
+    "story_snippet": {
+      "en": "Depicting Egypt's visionary female Pharaoh with the royal lion body symbolizing solar power.",
+      "ar": "يجسد الملكة حتشبسوت بجسد أسد ملكي يرمز للقوة الشمسية والحكمة."
+    },
+    "quiz_prompt": {
+      "question": {
+        "en": "What famous maritime expedition is Queen Hatshepsut celebrated for?",
+        "ar": "ما هي البعثة البحرية الشهيرة التي تُعرف بها الملكة حتشبسوت؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "The Land of Punt", "ar": "بلاد بونت" } },
+        { "id": "b", "label": { "en": "Carthage", "ar": "قرطاج" } },
+        { "id": "c", "label": { "en": "Babylon", "ar": "بابل" } }
+      ],
+      "correct_option_id": "a",
+      "bonus_points": 25
+    }
+  },
+  {
+    "id": "art-staircase-vista",
+    "name_en": "Top-Tier Giza Pyramids Window",
+    "name_ar": "نافذة إطلالة أهرامات الجيزة",
+    "gallery_id": "grand-staircase",
+    "coords": { "x": 395, "y": 500 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-VISTA-06",
+    "story_snippet": {
+      "en": "The architectural crescendo of the Grand Staircase, aligning ancient statuary directly with the Great Pyramids.",
+      "ar": "ذروة التصميم المعماري للدرج العظيم حيث تصطف التماثيل القديمة في خط مباشر مع أهرامات الجيزة."
+    }
+  },
+  {
+    "id": "art-tut-mask",
+    "name_en": "Golden Funerary Mask of Tutankhamun",
+    "name_ar": "القناع الذهبي للملك توت عنخ آمون",
+    "gallery_id": "tutankhamun-main",
+    "coords": { "x": 520, "y": 410 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-TUTMASK-07",
+    "story_snippet": {
+      "en": "Eleven kilograms of solid gold inlaid with lapis lazuli, quartz, and obsidian—the world's most iconic ancient portrait.",
+      "ar": "أحد عشر كيلوجراماً من الذهب الخالص المطعم باللازورد والكوارتز والأوبسيديان."
+    },
+    "quiz_prompt": {
+      "question": {
+        "en": "Which blue semi-precious stone forms the eyebrows and stripes on Tutankhamun's mask?",
+        "ar": "ما هو الحجر الأزرق شبه الكريم المستخدم في تطعيم قناع توت عنخ آمون؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "Lapis Lazuli", "ar": "اللازورد" } },
+        { "id": "b", "label": { "en": "Emerald", "ar": "الزمرد" } },
+        { "id": "c", "label": { "en": "Sapphire", "ar": "الياقوت" } }
+      ],
+      "correct_option_id": "a",
+      "bonus_points": 25
+    }
+  },
+  {
+    "id": "art-tut-throne",
+    "name_en": "Golden Throne of Tutankhamun",
+    "name_ar": "العرش الذهبي للملك توت عنخ آمون",
+    "gallery_id": "tutankhamun-main",
+    "coords": { "x": 475, "y": 385 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-TUTTHRONE-08",
+    "story_snippet": {
+      "en": "Inlaid with colored glass and silver showing Queen Ankhesenamun tenderly anointing the young king.",
+      "ar": "مطعم بالزجاج الملون والفضة ويصور الملكة عنخ إسن آمون برفقة الملك الشاب تحت أشعة آتون."
+    }
+  },
+  {
+    "id": "art-tut-chariot",
+    "name_en": "Ceremonial Gold Chariot",
+    "name_ar": "العجلة الحربية الذهبية",
+    "gallery_id": "tutankhamun-main",
+    "coords": { "x": 575, "y": 445 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-TUTCHARIOT-09",
+    "story_snippet": {
+      "en": "Lightweight bentwood engineering gilded in gold leaf—reconstructed from the tomb's antechamber.",
+      "ar": "تحفة هندسية خفيفة من الخشب المثني المغطى برقائق الذهب."
+    }
+  },
+  {
+    "id": "art-tut-hologram-tomb",
+    "name_en": "Holographic Tomb Discovery Chamber",
+    "name_ar": "عرض هولوجرام اكتشاف مقبرة توت عنخ آمون",
+    "gallery_id": "tutankhamun-main",
+    "coords": { "x": 555, "y": 380 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": true,
+    "points": 15,
+    "qr_code": "GEM-QR-TUTHOLO-10",
+    "story_snippet": {
+      "en": "Watch a 3D holographic reconstruction of Howard Carter peering into the sealed tomb in 1922.",
+      "ar": "شاهد محاكاة هولوجرام ثلاثية الأبعاد للحظة فتح المقبرة الملكية عام 1922."
+    }
+  },
+  {
+    "id": "art-cave-1-starlight",
+    "name_en": "Cave I: Starlight Ceiling Reliefs",
+    "name_ar": "الكهف الأول: نقوش سقف النجوم",
+    "gallery_id": "four-caves",
+    "coords": { "x": 145, "y": 245 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 20,
+    "qr_code": "GEM-QR-CAVE1-11",
+    "story_snippet": {
+      "en": "Hidden in the first limestone alcove: ancient astronomical star charts painted in Egyptian blue.",
+      "ar": "في الكهف الجيري الأول: خرائط فلكية قديمة للنجوم مرسومة باللون الأزرق المصري."
+    }
+  },
+  {
+    "id": "art-cave-2-whisper",
+    "name_en": "Cave II: Whispering Scribe Alcove",
+    "name_ar": "الكهف الثاني: ركن الكاتب الهمس",
+    "gallery_id": "four-caves",
+    "coords": { "x": 220, "y": 245 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 20,
+    "qr_code": "GEM-QR-CAVE2-12",
+    "story_snippet": {
+      "en": "Rare limestone ostraca showing playful sketches and daily poems written by Deir el-Medina artisans.",
+      "ar": "شقفات حجرية نادرة تحمل رسوماً طريفة وقصائد يومية خطها فنانو دير المدينة."
+    },
+    "quiz_prompt": {
+      "question": {
+        "en": "Who created the playful sketches and notes found on Deir el-Medina ostraca?",
+        "ar": "من الذي أبدع الرسوم والملاحظات اليومية على شقفات دير المدينة؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "Royal tomb artisans & builders", "ar": "حرفيو وبناة المقابر الملكية" } },
+        { "id": "b", "label": { "en": "Roman senators", "ar": "أعضاء مجلس الشيوخ الروماني" } },
+        { "id": "c", "label": { "en": "Sea merchants", "ar": "تجار البحر" } }
+      ],
+      "correct_option_id": "a",
+      "bonus_points": 25
+    }
+  },
+  {
+    "id": "art-cave-3-lotus",
+    "name_en": "Cave III: Sacred Lotus Sanctuary",
+    "name_ar": "الكهف الثالث: ملاذ زهرة اللوتس المقدسة",
+    "gallery_id": "four-caves",
+    "coords": { "x": 145, "y": 315 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 20,
+    "qr_code": "GEM-QR-CAVE3-13",
+    "story_snippet": {
+      "en": "Delicate faience chalices shaped like blooming blue lotus blossoms symbolizing daily rebirth.",
+      "ar": "كؤوس من القاشاني على هيئة زهور اللوتس الزرقاء المتفتحة رمزاً للتجدد."
+    }
+  },
+  {
+    "id": "art-cave-4-echo",
+    "name_en": "Cave IV: Shadow & Sunbeam Chamber",
+    "name_ar": "الكهف الرابع: غرفة الظل وشعاع الشمس",
+    "gallery_id": "four-caves",
+    "coords": { "x": 225, "y": 315 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 20,
+    "qr_code": "GEM-QR-CAVE4-14",
+    "story_snippet": {
+      "en": "An architectural jewel where angled skylights cast shifting geometric sunbeams across carved granite stelae.",
+      "ar": "تحفة معمارية تتسلل إليها أشعة الشمس بزاوية هندسية تنير لوحات الجرانيت المنقوشة."
+    }
+  },
+  {
+    "id": "art-holo-scribe",
+    "name_en": "Interactive Hologram: Meet the Royal Scribe",
+    "name_ar": "هولوجرام تفاعلي: قابل الكاتب الملكي",
+    "gallery_id": "childrens-hologram-wing",
+    "coords": { "x": 150, "y": 700 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": true,
+    "points": 15,
+    "qr_code": "GEM-QR-HOLOSCRIBE-15",
+    "story_snippet": {
+      "en": "A life-sized holographic scribe teaches kids how to spell their own names in royal cartouches.",
+      "ar": "كاتب ملكي بتقنية الهولوجرام بالحجم الطبيعي يعلم الأطفال كتابة أسمائهم بالهيروغليفية داخل خرطوش ملكي."
+    }
+  },
+  {
+    "id": "art-holo-pyramid-builder",
+    "name_en": "Hologram Table: Build a Pyramid",
+    "name_ar": "طاولة الهولوجرام: ابنِ هرماً",
+    "gallery_id": "childrens-hologram-wing",
+    "coords": { "x": 230, "y": 730 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": true,
+    "points": 15,
+    "qr_code": "GEM-QR-HOLOPYR-16",
+    "story_snippet": {
+      "en": "Interactive 3D projection where families move virtual limestone blocks using Nile sledges and ramps.",
+      "ar": "عرض ثلاثي الأبعاد تفاعلي يتيح للعائلات تحريك كتل الحجر الجيري الافتراضية وبناء هرم."
+    }
+  },
+  {
+    "id": "art-holo-nile-animals",
+    "name_en": "AR Safari: Sacred Animals of the Nile",
+    "name_ar": "سفاري الواقع المعزز: حيوانات النيل المقدسة",
+    "gallery_id": "childrens-hologram-wing",
+    "coords": { "x": 185, "y": 760 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": true,
+    "points": 10,
+    "qr_code": "GEM-QR-HOLONILE-17",
+    "story_snippet": {
+      "en": "Spot glowing holographic falcons, hippos, and scarabs leaping across the interactive Nile wall.",
+      "ar": "اكتشف الصقور وأفراس النهر والجعارين المضيئة بتقنية الهولوجرام على جدار النيل التفاعلي."
+    }
+  },
+  {
+    "id": "art-narmer-replica-study",
+    "name_en": "Predynastic Ceremonial Slate Palettes",
+    "name_ar": "صلايات ما قبل الأسرات الاحتفالية",
+    "gallery_id": "gallery-predynastic",
+    "coords": { "x": 360, "y": 265 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-PALETTE-18",
+    "story_snippet": {
+      "en": "Carved siltstone palettes revealing the earliest artistic symbols of Nile unity.",
+      "ar": "صلايات من حجر الشست تكشف أقدم الرموز الفنية لوحدة وادي النيل."
+    }
+  },
+  {
+    "id": "art-naqada-vessels",
+    "name_en": "Painted Naqada II Pottery",
+    "name_ar": "فخار نقادة الثانية المزخرف",
+    "gallery_id": "gallery-predynastic",
+    "coords": { "x": 420, "y": 285 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-NAQADA-19",
+    "story_snippet": {
+      "en": "5,500-year-old ochre jars painted with riverboats, flamingos, and desert hills.",
+      "ar": "أوانٍ فخارية عمرها 5500 عام مزينة برسوم القوارب النيلية وطيور النحام."
+    }
+  },
+  {
+    "id": "art-khafre-diorite",
+    "name_en": "Royal Diorite Bust of Khafre",
+    "name_ar": "تمثال الديوريت الملكي لخفرع",
+    "gallery_id": "gallery-old-kingdom",
+    "coords": { "x": 520, "y": 245 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-KHAFRE-20",
+    "story_snippet": {
+      "en": "Polished dark gneiss capturing timeless serenity—crafted from one of Earth's hardest stones.",
+      "ar": "تمثال مصقول من حجر الديوريت الداكن يجسد السكينة الملكية الخالدة."
+    }
+  },
+  {
+    "id": "art-hetepheres-canopy",
+    "name_en": "Gilded Bed Canopy of Queen Hetepheres",
+    "name_ar": "مظلة سرير الملكة حتب حرس المذهبة",
+    "gallery_id": "gallery-old-kingdom",
+    "coords": { "x": 575, "y": 270 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-HETEPHERES-21",
+    "story_snippet": {
+      "en": "Portable royal travel furniture belonging to the mother of Pharaoh Khufu.",
+      "ar": "أثاث ملكي متنقل يعود لوالدة الملك خوفو مطلي بالذهب."
+    }
+  },
+  {
+    "id": "art-meketre-models",
+    "name_en": "Wooden Models of Meketre's Estate",
+    "name_ar": "نماذج ضيعة مكت رع الخشبية",
+    "gallery_id": "gallery-middle-kingdom",
+    "coords": { "x": 395, "y": 700 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-MEKETRE-22",
+    "story_snippet": {
+      "en": "Miniature painted workshops showing spinning, weaving, cattle counting, and Nile sailing in vivid detail.",
+      "ar": "مجسمات مصغرة ملونة توثق الغزل والنسيج وإحصاء الماشية والإبحار في النيل بدقة مذهلة."
+    }
+  },
+  {
+    "id": "art-senet-board",
+    "name_en": "Ivory & Ebony Senet Game Board",
+    "name_ar": "لوحة لعبة السنت من العاج والأبنوس",
+    "gallery_id": "gallery-middle-kingdom",
+    "coords": { "x": 465, "y": 725 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-SENET-23",
+    "story_snippet": {
+      "en": "One of humanity's oldest board games—played both for leisure and as a symbolic journey through the afterlife.",
+      "ar": "واحدة من أقدم الألعاب اللوحية في تاريخ البشرية، لُعبت للترفيه وكرمز للرحلة إلى العالم الآخر."
+    },
+    "quiz_prompt": {
+      "question": {
+        "en": "How many squares are on a classic ancient Egyptian Senet board?",
+        "ar": "كم عدد المربعات على لوحة لعبة السنت المصرية القديمة؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "30 squares (3x10)", "ar": "30 مربعاً (3×10)" } },
+        { "id": "b", "label": { "en": "64 squares (8x8)", "ar": "64 مربعاً (8×8)" } },
+        { "id": "c", "label": { "en": "16 squares (4x4)", "ar": "16 مربعاً (4×4)" } }
+      ],
+      "correct_option_id": "a",
+      "bonus_points": 25
+    }
+  },
+  {
+    "id": "art-akhenaten-colossus",
+    "name_en": "Sandstone Colossus of Akhenaten",
+    "name_ar": "التمثال الضخم للملك إخناتون",
+    "gallery_id": "gallery-new-kingdom",
+    "coords": { "x": 670, "y": 430 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-AKHENATEN-24",
+    "story_snippet": {
+      "en": "Bold revolutionary Amarna art breaking 1,500 years of sculptural conventions.",
+      "ar": "فن العمارنة الثوري الجريء الذي كسر تقاليد النحت الكلاسيكية."
+    }
+  },
+  {
+    "id": "art-thutmose-stele",
+    "name_en": "Poetic Victory Stele of Thutmose III",
+    "name_ar": "لوحة النصر الشعرية لتحتمس الثالث",
+    "gallery_id": "gallery-new-kingdom",
+    "coords": { "x": 730, "y": 485 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 10,
+    "qr_code": "GEM-QR-THUTMOSE-25",
+    "story_snippet": {
+      "en": "Black granite hymn celebrating diplomatic alliances across the ancient Near East.",
+      "ar": "نشيد محفور على الجرانيت الأسود يحتفي بالتحالفات والانتصارات التاريخية."
+    }
+  },
+  {
+    "id": "art-book-of-dead",
+    "name_en": "Illuminated Book of the Dead Papyrus",
+    "name_ar": "بردية كتاب الموتى المصورة",
+    "gallery_id": "gallery-late-period",
+    "coords": { "x": 835, "y": 360 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-PAPYRUS-26",
+    "story_snippet": {
+      "en": "Vibrant pigments depicting the Weighing of the Heart against the feather of Ma'at.",
+      "ar": "ألوان زاهية تصور مشهد وزن القلب أمام ريشة ماعت رمز الحق والعدل."
+    },
+    "quiz_prompt": {
+      "question": {
+        "en": "In the Weighing of the Heart ceremony, what is the heart weighed against?",
+        "ar": "في مشهد وزن القلب، بماذا يُوزن القلب؟"
+      },
+      "options": [
+        { "id": "a", "label": { "en": "The Feather of Ma'at (Truth)", "ar": "ريشة ماعت (الحق والعدل)" } },
+        { "id": "b", "label": { "en": "A gold coin", "ar": "عملة ذهبية" } },
+        { "id": "c", "label": { "en": "A lotus flower", "ar": "زهرة لوتس" } }
+      ],
+      "correct_option_id": "a",
+      "bonus_points": 25
+    }
+  },
+  {
+    "id": "art-bastet-bronze",
+    "name_en": "Bronze Cat of Goddess Bastet",
+    "name_ar": "تمثال القطة البرونزية للإلهة باستت",
+    "gallery_id": "gallery-late-period",
+    "coords": { "x": 885, "y": 410 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-BASTET-27",
+    "story_snippet": {
+      "en": "Adorned with delicate gold ear rings, protector of homes, music, and joy.",
+      "ar": "مزينة بأقراط ذهبية رقيقة، رمز الحماية والموسيقى والبهجة في البيت المصري القديم."
+    }
+  },
+  {
+    "id": "art-fayum-portraits",
+    "name_en": "Fayum Encaustic Portraits",
+    "name_ar": "بورتريهات الفيوم الشمعية",
+    "gallery_id": "gallery-greco-roman",
+    "coords": { "x": 745, "y": 665 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-FAYUM-28",
+    "story_snippet": {
+      "en": "Startlingly lifelike beeswax portraits gazing directly across two millennia.",
+      "ar": "لوحات شمعية مدهشة الواقعية تنظر إلينا عبر ألفي عام من التاريخ."
+    }
+  },
+  {
+    "id": "art-alexandria-mosaic",
+    "name_en": "Nilotic Floor Mosaic",
+    "name_ar": "فسيفساء مشهد النيل",
+    "gallery_id": "gallery-greco-roman",
+    "coords": { "x": 830, "y": 710 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 15,
+    "qr_code": "GEM-QR-MOSAIC-29",
+    "story_snippet": {
+      "en": "Thousands of colored limestone tesserae portraying Nile wildlife in Hellenistic style.",
+      "ar": "آلاف القطع الملونة من الحجر الجيري تصور الحياة النيلية بأسلوب هلنستي رائع."
+    }
+  },
+  {
+    "id": "art-khufu-boat",
+    "name_en": "Khufu's 43-Meter Cedarwood Solar Boat",
+    "name_ar": "مركب خوفو الشمسي المصنوع من خشب الأرز",
+    "gallery_id": "khufu-boat-hall",
+    "coords": { "x": 690, "y": 140 },
+    "is_must_see": true,
+    "is_hidden_gem": false,
+    "is_visual_hologram": false,
+    "points": 20,
+    "qr_code": "GEM-QR-KHUFUBOAT-30",
+    "story_snippet": {
+      "en": "Assembled from 1,224 cedar planks without a single nail—built to sail the Pharaoh across the skies.",
+      "ar": "جُمّع من 1224 قطعة من خشب الأرز دون استخدام مسمار واحد ليبحر به الملك عبر السماء."
+    }
+  },
+  {
+    "id": "art-khufu-holo-assembly",
+    "name_en": "Hologram: How the Solar Boat Was Assembled",
+    "name_ar": "هولوجرام: كيف تم تجميع مركب خوفو",
+    "gallery_id": "khufu-boat-hall",
+    "coords": { "x": 635, "y": 165 },
+    "is_must_see": false,
+    "is_hidden_gem": false,
+    "is_visual_hologram": true,
+    "points": 15,
+    "qr_code": "GEM-QR-KHUFUHOLO-31",
+    "story_snippet": {
+      "en": "Watch ropes and mortise-and-tenon joints lock together in mid-air through 3D holographic animation.",
+      "ar": "شاهد تعشيق الأخشاب والحبال بتقنية الهولوجرام ثلاثي الأبعاد في الهواء."
+    }
+  },
+  {
+    "id": "art-vista-alabaster-niche",
+    "name_en": "Secret Alabaster Pyramids Frame",
+    "name_ar": "إطار الألبستر السري للأهرامات",
+    "gallery_id": "pyramids-vista-corridor",
+    "coords": { "x": 540, "y": 560 },
+    "is_must_see": false,
+    "is_hidden_gem": true,
+    "is_visual_hologram": false,
+    "points": 20,
+    "qr_code": "GEM-QR-VISTAFRAME-32",
+    "story_snippet": {
+      "en": "The quietest photography angle in the entire museum—translucent alabaster walls framing Khufu, Khafre, and Menkaure.",
+      "ar": "أهدأ زاوية تصوير في المتحف بالكامل حيث تؤطّر جدران الألبستر أهرامات خوفو وخفرع ومنقرع."
+    }
+  }
+]

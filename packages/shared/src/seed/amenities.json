@@ -1,0 +1,169 @@
+[
+  {
+    "id": "am-toilet-m-1",
+    "category": "toilet_m",
+    "name": { "en": "Men's Restroom — Grand Hall North", "ar": "دورة مياه رجال — شمال البهو العظيم" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 120, "y": 445 },
+    "step_free": true
+  },
+  {
+    "id": "am-toilet-f-1",
+    "category": "toilet_f",
+    "name": { "en": "Women's Restroom — Grand Hall North", "ar": "دورة مياه سيدات — شمال البهو العظيم" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 135, "y": 445 },
+    "step_free": true
+  },
+  {
+    "id": "am-toilet-acc-1",
+    "category": "toilet_acc",
+    "name": { "en": "Accessible Restroom — Grand Hall & Four Caves Junction", "ar": "دورة مياه مجهزة لذوي الهمم — تقاطع البهو والكهوف الأربعة" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 160, "y": 430 },
+    "step_free": true,
+    "notes": { "en": "Wide automatic door, grab rails, baby changing table.", "ar": "باب أوتوماتيكي واسع ومقابض أمان وطاولة تغيير للأطفال." }
+  },
+  {
+    "id": "am-toilet-acc-2",
+    "category": "toilet_acc",
+    "name": { "en": "Accessible Restroom — Floor 2 Vista Corridor", "ar": "دورة مياه مجهزة لذوي الهمم — الطابق 2 ممر الإطلالة" },
+    "gallery_id": "pyramids-vista-corridor",
+    "floor": 2,
+    "coords": { "x": 490, "y": 545 },
+    "step_free": true
+  },
+  {
+    "id": "am-toilet-m-2",
+    "category": "toilet_m",
+    "name": { "en": "Men's Restroom — East Gallery Hub", "ar": "دورة مياه رجال — محور القاعات الشرقية" },
+    "gallery_id": "gallery-new-kingdom",
+    "floor": 2,
+    "coords": { "x": 650, "y": 510 },
+    "step_free": true
+  },
+  {
+    "id": "am-toilet-f-2",
+    "category": "toilet_f",
+    "name": { "en": "Women's Restroom — East Gallery Hub", "ar": "دورة مياه سيدات — محور القاعات الشرقية" },
+    "gallery_id": "gallery-new-kingdom",
+    "floor": 2,
+    "coords": { "x": 665, "y": 510 },
+    "step_free": true
+  },
+  {
+    "id": "am-seating-1",
+    "category": "seating",
+    "name": { "en": "Quiet Alabaster Benches — The Four Caves", "ar": "مقاعد الألبستر الهادئة — الكهوف الأربعة" },
+    "gallery_id": "four-caves",
+    "floor": 0,
+    "coords": { "x": 185, "y": 290 },
+    "step_free": true,
+    "notes": { "en": "Shaded low-sensory rest zone.", "ar": "منطقة استراحة هادئة." }
+  },
+  {
+    "id": "am-seating-2",
+    "category": "seating",
+    "name": { "en": "Pyramids Vista Lounge Seating", "ar": "مقاعد استراحة إطلالة الأهرامات" },
+    "gallery_id": "pyramids-vista-corridor",
+    "floor": 2,
+    "coords": { "x": 560, "y": 565 },
+    "step_free": true
+  },
+  {
+    "id": "am-meeting-1",
+    "category": "meeting_point",
+    "name": { "en": "Group Rally Point A — Ramses Atrium Palm Court", "ar": "نقطة تجمع المجموعات A — ساحة نخيل رمسيس" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 195, "y": 535 },
+    "step_free": true,
+    "notes": { "en": "Official assembly beacon for schools, clubs, orphanages & delegations.", "ar": "نقطة التجمع الرسمية للمدارس والأندية والجمعيات والوفود." }
+  },
+  {
+    "id": "am-meeting-2",
+    "category": "meeting_point",
+    "name": { "en": "Group Rally Point B — Upper Vista Terrace", "ar": "نقطة تجمع المجموعات B — الشرفة العليا للإطلالة" },
+    "gallery_id": "grand-staircase",
+    "floor": 1,
+    "coords": { "x": 385, "y": 540 },
+    "step_free": true
+  },
+  {
+    "id": "am-emergency-1",
+    "category": "emergency_exit",
+    "name": { "en": "Emergency Exit North-1 (Grand Hall)", "ar": "مخرج طوارئ شمال-1 (البهو العظيم)" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 90, "y": 435 },
+    "step_free": true
+  },
+  {
+    "id": "am-emergency-2",
+    "category": "emergency_exit",
+    "name": { "en": "Emergency Exit East-2 (New Kingdom Wing)", "ar": "مخرج طوارئ شرق-2 (جناح الدولة الحديثة)" },
+    "gallery_id": "gallery-new-kingdom",
+    "floor": 2,
+    "coords": { "x": 765, "y": 460 },
+    "step_free": true
+  },
+  {
+    "id": "am-clinic-1",
+    "category": "clinic",
+    "name": { "en": "GEM First Aid Clinic & Ambulance Bay", "ar": "عيادة الإسعافات الأولية ونقطة الإسعاف" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 115, "y": 565 },
+    "step_free": true,
+    "notes": { "en": "24/7 paramedics, AED, wheelchair loan, and direct ambulance bay access.", "ar": "طاقم إسعاف متواجد دائماً، جهاز صدمات، كراسي متحركة، ووصول مباشر لسيارة الإسعاف." }
+  },
+  {
+    "id": "am-security-1",
+    "category": "security",
+    "name": { "en": "Main Security & Lost Child Desk", "ar": "مكتب الأمن الرئيسي وخدمة الأطفال التائهين" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 105, "y": 495 },
+    "step_free": true
+  },
+  {
+    "id": "am-security-2",
+    "category": "security",
+    "name": { "en": "Gallery Floor 2 Security Station", "ar": "نقطة أمن قاعات الطابق الثاني" },
+    "gallery_id": "tutankhamun-main",
+    "floor": 2,
+    "coords": { "x": 445, "y": 465 },
+    "step_free": true
+  },
+  {
+    "id": "am-restaurant-1",
+    "category": "restaurant",
+    "name": { "en": "Khufu's Terrace Café & Family Bistro", "ar": "مقهى شرفة خوفو ومطعم العائلات" },
+    "gallery_id": "childrens-hologram-wing",
+    "floor": 0,
+    "coords": { "x": 245, "y": 670 },
+    "step_free": true,
+    "notes": { "en": "Redeem your GEM discovery points for 5%–10% off drinks & snacks.", "ar": "استبدل نقاط الاستكشاف الخاصة بك للحصول على خصم 5%–10% على المشروبات والوجبات." }
+  },
+  {
+    "id": "am-restaurant-2",
+    "category": "restaurant",
+    "name": { "en": "Pyramids View Atrium Restaurant", "ar": "مطعم إطلالة الأهرامات" },
+    "gallery_id": "pyramids-vista-corridor",
+    "floor": 2,
+    "coords": { "x": 605, "y": 555 },
+    "step_free": true
+  },
+  {
+    "id": "am-gate-exit-1",
+    "category": "gate",
+    "name": { "en": "Nearest Exit & Souvenir Shop Gate 5", "ar": "أقرب مخرج وبوابة متجر الهدايا 5" },
+    "gallery_id": "grand-hall",
+    "floor": 0,
+    "coords": { "x": 115, "y": 580 },
+    "step_free": true
+  }
+]

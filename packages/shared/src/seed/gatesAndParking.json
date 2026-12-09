@@ -1,0 +1,228 @@
+{
+  "gates": [
+    {
+      "id": "gate-main-pedestrian",
+      "name": {
+        "en": "Gate 1 — Main Pedestrian Plaza & Obelisk Entrance",
+        "ar": "بوابة 1 — ساحة المشاة الرئيسية ومدخل المسلة المعلقة"
+      },
+      "role": "pedestrian_entry",
+      "supported_modes": ["taxi", "uber", "private_car", "school_bus"],
+      "coords": { "lat": 29.9949, "lng": 31.1194 },
+      "indoor_coords": { "x": 90, "y": 500 },
+      "google_maps_url": "https://www.google.com/maps/dir/?api=1&destination=29.9949,31.1194",
+      "instructions": {
+        "en": "Walk past the Hanging Obelisk square directly to Ticket Security & the Grand Hall.",
+        "ar": "اتجه مروراً بساحة المسلة المعلقة مباشرة إلى بوابة التذاكر والبهو العظيم."
+      }
+    },
+    {
+      "id": "gate-ridehail-dropoff",
+      "name": {
+        "en": "Gate 2 — Taxi & Uber / Ride-Hail Drop-Off Bay",
+        "ar": "بوابة 2 — ساحة إنزال التاكسي وأوبر وسيارات التوصيل"
+      },
+      "role": "dropoff",
+      "supported_modes": ["taxi", "uber"],
+      "coords": { "lat": 29.9956, "lng": 31.1206 },
+      "indoor_coords": { "x": 85, "y": 460 },
+      "google_maps_url": "https://www.google.com/maps/dir/?api=1&destination=29.9956,31.1206",
+      "instructions": {
+        "en": "Shaded express drop-off lane 90 meters from Main Pedestrian Gate 1. Step-free curb cuts available.",
+        "ar": "حارة إنزال سريعة مظللة على بُعد 90 متراً من البوابة الرئيسية 1 مع منحدرات مجهزة."
+      }
+    },
+    {
+      "id": "gate-car-parking",
+      "name": {
+        "en": "Gate 3 — Visitor Private Car Parking Entrance",
+        "ar": "بوابة 3 — مدخل ساحة انتظار السيارات الملاكي"
+      },
+      "role": "parking_entry",
+      "supported_modes": ["private_car"],
+      "coords": { "lat": 29.9964, "lng": 31.1219 },
+      "indoor_coords": { "x": 85, "y": 545 },
+      "google_maps_url": "https://www.google.com/maps/dir/?api=1&destination=29.9964,31.1219",
+      "instructions": {
+        "en": "Follow Alexandria Desert Rd slip lane to Zone P1/P2; electric shuttle & shaded walkway connect to Gate 1.",
+        "ar": "اتبع المسار الجانبي لطريق القاهرة الإسكندرية الصحراوي إلى ساحة P1/P2 مع ممر مظلل إلى البوابة 1."
+      }
+    },
+    {
+      "id": "gate-bus-zone",
+      "name": {
+        "en": "Gate 4 — School & Tour Bus Marshaling Gate",
+        "ar": "بوابة 4 — بوابة حافلات المدارس والأفواج السياحية"
+      },
+      "role": "bus_zone",
+      "supported_modes": ["school_bus"],
+      "coords": { "lat": 29.9935, "lng": 31.1225 },
+      "indoor_coords": { "x": 110, "y": 605 },
+      "google_maps_url": "https://www.google.com/maps/dir/?api=1&destination=29.9935,31.1225",
+      "instructions": {
+        "en": "Dedicated bus bays B1–B24 with direct group assembly plaza and supervisor check-in kiosk.",
+        "ar": "مواقف مخصصة للحافلات B1–B24 متصلة مباشرة بساحة تجمع المجموعات ومكتب المشرفين."
+      }
+    },
+    {
+      "id": "gate-south-exit",
+      "name": {
+        "en": "Gate 5 — South Souvenir Promenade & Ride Pick-Up Exit",
+        "ar": "بوابة 5 — مخرج ممر الهدايا الجنوبي ونقطة استقلال السيارات"
+      },
+      "role": "exit",
+      "supported_modes": ["taxi", "uber", "private_car", "school_bus"],
+      "coords": { "lat": 29.9939, "lng": 31.1190 },
+      "indoor_coords": { "x": 115, "y": 580 },
+      "google_maps_url": "https://www.google.com/maps/dir/?api=1&destination=29.9939,31.1190",
+      "instructions": {
+        "en": "Exit past the GEM Souvenir Shop & Gardens directly to the Ride-Hail Pick-up Bay and Parking Shuttle.",
+        "ar": "مخرج يمر بمتجر الهدايا التذكارية والحدائق مباشرة نحو منطقة انتظار السيارات والحافلات."
+      }
+    }
+  ],
+  "parking_fees": [
+    {
+      "id": "fee-car",
+      "vehicle_type": "passenger_car",
+      "label": { "en": "Private Passenger Car", "ar": "سيارة ملاكي" },
+      "zone_name": { "en": "Zones P1 & P2 (Shaded)", "ar": "الساحتان P1 و P2 (مظللتان)" },
+      "operating_hours": "08:00 – 21:00",
+      "fee_egp": 50,
+      "notes": {
+        "en": "Flat full-day entry; EV charging available in P1 Row A.",
+        "ar": "رسوم موحدة طوال اليوم، وتتوفر نقاط شحن للسيارات الكهربائية في P1 صف A."
+      }
+    },
+    {
+      "id": "fee-school-bus",
+      "vehicle_type": "school_bus",
+      "label": { "en": "School / Orphanage / Club Bus", "ar": "حافلة مدرسة / جمعية / نادي" },
+      "zone_name": { "en": "Bus Marshaling Bays B1–B12", "ar": "مواقف الحافلات B1–B12" },
+      "operating_hours": "08:00 – 19:00",
+      "fee_egp": 100,
+      "notes": {
+        "en": "Pre-registered school & orphanage delegations receive fee waiver at Gate 4 kiosk.",
+        "ar": "الرحلات المدرسية والجمعيات المسجلة مسبقاً تحصل على إعفاء من الرسوم في مكتب البوابة 4."
+      }
+    },
+    {
+      "id": "fee-tour-bus",
+      "vehicle_type": "tour_bus",
+      "label": { "en": "Coach / Tour Bus", "ar": "حافلة سياحية" },
+      "zone_name": { "en": "Coach Bays B13–B24", "ar": "مواقف الحافلات السياحية B13–B24" },
+      "operating_hours": "08:00 – 21:00",
+      "fee_egp": 150,
+      "notes": {
+        "en": "Direct access to Group Assembly Point #1.",
+        "ar": "دخول مباشر إلى نقطة تجمع المجموعات رقم 1."
+      }
+    },
+    {
+      "id": "fee-accessible",
+      "vehicle_type": "accessible_permit",
+      "label": { "en": "Accessible Parking Permit", "ar": "مواقف ذوي الهمم" },
+      "zone_name": { "en": "Priority Bay P0 (Beside Gate 1)", "ar": "ساحة الأولوية P0 (بجوار البوابة 1)" },
+      "operating_hours": "08:00 – 21:00",
+      "fee_egp": 0,
+      "notes": {
+        "en": "Complimentary step-free parking with wheelchairs available at Gate 1.",
+        "ar": "موقف مجاني بدون درجات مع توفر كراسي متحركة مجانية عند البوابة 1."
+      }
+    }
+  ],
+  "panoramas": [
+    {
+      "id": "pano-grand-hall",
+      "gallery_id": "grand-hall",
+      "title": { "en": "Grand Hall & Ramses II Atrium", "ar": "البهو العظيم وتمثال رمسيس الثاني" },
+      "description": {
+        "en": "360° preview from beneath the translucent stone ceiling facing Ramses II.",
+        "ar": "جولة بانورامية 360 درجة من أسفل السقف الحجري المضيء أمام تمثال رمسيس الثاني."
+      },
+      "image_url": "/panoramas/grand-hall-360.jpg",
+      "fallback_image_url": "/panoramas/grand-hall-preview.svg",
+      "initial_yaw": 0,
+      "hotspots": [
+        {
+          "target_node_id": "pano-grand-staircase",
+          "label": { "en": "Ascend to Grand Staircase", "ar": "اصعد إلى الدرج العظيم" },
+          "yaw": 35,
+          "pitch": 5
+        },
+        {
+          "target_node_id": "pano-four-caves",
+          "label": { "en": "Peek into The Four Caves", "ar": "اكتشف الكهوف الأربعة" },
+          "yaw": -70,
+          "pitch": -2
+        }
+      ]
+    },
+    {
+      "id": "pano-grand-staircase",
+      "gallery_id": "grand-staircase",
+      "title": { "en": "Grand Staircase & Pyramids Panorama", "ar": "الدرج العظيم وإطلالة الأهرامات" },
+      "description": {
+        "en": "Stand among colossal royal statues with the Great Pyramids of Giza on the horizon.",
+        "ar": "تجوّل بين التماثيل الملكية الضخمة مع إطلالة مباشرة على أهرامات الجيزة."
+      },
+      "image_url": "/panoramas/grand-staircase-360.jpg",
+      "fallback_image_url": "/panoramas/grand-staircase-preview.svg",
+      "initial_yaw": 10,
+      "hotspots": [
+        {
+          "target_node_id": "pano-grand-hall",
+          "label": { "en": "Return to Grand Hall", "ar": "العودة إلى البهو العظيم" },
+          "yaw": 180,
+          "pitch": -8
+        },
+        {
+          "target_node_id": "pano-tutankhamun-threshold",
+          "label": { "en": "Enter Tutankhamun Threshold", "ar": "ادخل عتبة قاعات توت عنخ آمون" },
+          "yaw": 15,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "pano-tutankhamun-threshold",
+      "gallery_id": "tutankhamun-main",
+      "title": { "en": "Tutankhamun Galleries Threshold", "ar": "عتبة قاعات توت عنخ آمون" },
+      "description": {
+        "en": "Preview the dramatic darkened golden atrium introducing Tutankhamun's complete collection.",
+        "ar": "معاينة المدخل الذهبي المضاء درامياً لمجموعة توت عنخ آمون الكاملة."
+      },
+      "image_url": "/panoramas/tutankhamun-360.jpg",
+      "fallback_image_url": "/panoramas/tutankhamun-preview.svg",
+      "initial_yaw": 0,
+      "hotspots": [
+        {
+          "target_node_id": "pano-grand-staircase",
+          "label": { "en": "Back to Grand Staircase", "ar": "العودة إلى الدرج العظيم" },
+          "yaw": 175,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "pano-four-caves",
+      "gallery_id": "four-caves",
+      "title": { "en": "The Four Caves (Hidden Alcoves)", "ar": "الكهوف الأربعة (الجواهر المخفية)" },
+      "description": {
+        "en": "Quiet limestone sanctuaries with dramatic natural light beams—often missed by rushed visitors.",
+        "ar": "ملاذات هادئة من الحجر الجيري بإضاءة طبيعية خلابة يغفل عنها الكثيرون."
+      },
+      "image_url": "/panoramas/four-caves-360.jpg",
+      "fallback_image_url": "/panoramas/four-caves-preview.svg",
+      "initial_yaw": -20,
+      "hotspots": [
+        {
+          "target_node_id": "pano-grand-hall",
+          "label": { "en": "Back to Grand Hall", "ar": "العودة إلى البهو العظيم" },
+          "yaw": 110,
+          "pitch": 0
+        }
+      ]
+    }
+  ]
+}
