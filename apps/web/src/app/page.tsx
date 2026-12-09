@@ -36,6 +36,8 @@ function LandingContent() {
         <img
           src="/images/ramses-ii.jpg"
           alt="Colossal red granite statue of Ramses II in the sunlit Grand Hall of the Grand Egyptian Museum"
+          fetchPriority="high"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         {(ticketDate || ticketTime) && (

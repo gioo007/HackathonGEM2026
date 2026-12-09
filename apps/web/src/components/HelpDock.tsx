@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   Armchair,
   FirstAid,
@@ -199,7 +200,7 @@ export function HelpDock({
 
               {openCategory === 'exits' && (
                 <li className="py-3 flex items-center justify-between gap-3">
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0">
                     <p className="text-body text-ink font-medium">
                       Nearest gate: {SEED_GATES[0]!.name}
                     </p>
@@ -207,7 +208,14 @@ export function HelpDock({
                       3 min walk past the souvenir promenade
                     </p>
                   </div>
-                  <MapPin size={18} weight="regular" className="text-ink-muted shrink-0" aria-hidden="true" />
+                  <Link
+                    href="/map/site"
+                    onClick={closeDock}
+                    className="min-h-[44px] px-3 rounded-control bg-surface border border-hairline text-label text-ink inline-flex items-center gap-1 shrink-0"
+                  >
+                    <MapPin size={15} weight="regular" aria-hidden="true" />
+                    <span>Gates</span>
+                  </Link>
                 </li>
               )}
             </ul>

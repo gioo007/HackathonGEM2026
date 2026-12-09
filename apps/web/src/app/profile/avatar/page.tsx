@@ -106,18 +106,25 @@ export default function ProfileAvatarPage() {
               const locked = points < item.unlockAt;
               const selected = headdress === item.id;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={locked}
-                  aria-pressed={selected}
-                  onClick={() => setHeaddress(item.id)}
-                  className={`min-h-[48px] px-3 rounded-control border text-left flex items-center justify-between gap-2 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${
-                    selected
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-surface text-ink border-hairline'
-                  }`}
-                >
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      if (locked) {
+                        router.push(`/in-development?feature=${encodeURIComponent(`${item.label} (unlocks at ${item.unlockAt.toLocaleString()} pts)`)}&from=/profile/avatar`);
+                        return;
+                      }
+                      setHeaddress(item.id);
+                    }}
+                    className={`min-h-[48px] px-3 rounded-control border text-left flex items-center justify-between gap-2 cursor-pointer ${
+                      locked
+                        ? 'opacity-65 bg-surface text-ink border-hairline'
+                        : selected
+                          ? 'bg-accent text-accent-ink border-accent'
+                          : 'bg-surface text-ink border-hairline'
+                    }`}
+                  >
                   <span className="text-label font-medium">{item.label}</span>
                   {locked && (
                     <span className="inline-flex items-center gap-1 text-[12px] text-ink-muted">
@@ -176,13 +183,20 @@ export default function ProfileAvatarPage() {
                 <button
                   key={item.id}
                   type="button"
-                  disabled={locked}
                   aria-pressed={selected}
-                  onClick={() => setAccessory(item.id)}
-                  className={`min-h-[48px] px-3 rounded-control border text-left flex items-center justify-between gap-2 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${
-                    selected
-                      ? 'bg-accent text-accent-ink border-accent'
-                      : 'bg-surface text-ink border-hairline'
+                  onClick={() => {
+                    if (locked) {
+                      router.push(`/in-development?feature=${encodeURIComponent(`${item.label} (unlocks at ${item.unlockAt.toLocaleString()} pts)`)}&from=/profile/avatar`);
+                      return;
+                    }
+                    setAccessory(item.id);
+                  }}
+                  className={`min-h-[48px] px-3 rounded-control border text-left flex items-center justify-between gap-2 cursor-pointer ${
+                    locked
+                      ? 'opacity-65 bg-surface text-ink border-hairline'
+                      : selected
+                        ? 'bg-accent text-accent-ink border-accent'
+                        : 'bg-surface text-ink border-hairline'
                   }`}
                 >
                   <span className="text-label font-medium">{item.label}</span>

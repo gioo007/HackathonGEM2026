@@ -116,11 +116,17 @@ function emptyDb(): MockDbState {
   };
 }
 
+let memCache: MockDbState | null = null;
+
 function loadDb(): MockDbState {
+  if (memCache) return memCache;
   if (typeof window === 'undefined') return emptyDb();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyDb();
+    if (!raw) {
+      memCache = emptyDb();
+      return memCache;
+    }
     const parsed = JSON.parse(raw) as Partial<MockDbState>;
     const base = emptyDb();
     const db: MockDbState = {
@@ -139,13 +145,16 @@ function loadDb(): MockDbState {
       db.visitor.points = bal;
       db.visitor.level = computeLevel(bal);
     }
+    memCache = db;
     return db;
   } catch {
-    return emptyDb();
+    memCache = emptyDb();
+    return memCache;
   }
 }
 
 function saveDb(db: MockDbState): void {
+  memCache = db;
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -155,11 +164,12 @@ function saveDb(db: MockDbState): void {
 }
 
 async function mockLatency(): Promise<void> {
-  const ms = 150 + Math.floor(Math.random() * 190);
-  await new Promise((r) => setTimeout(r, ms));
   if (devFlags.simulateNetworkFailure) {
+    await new Promise((r) => setTimeout(r, 80));
     throw new Error('Museum network temporarily unreachable. Showing your saved session.');
   }
+  // Snappy 20ms yield so phone interactions feel native-fast instead of sluggish
+  await new Promise((r) => setTimeout(r, 20));
 }
 
 async function networkJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -178,6 +188,7 @@ export function getCachedMockState(): MockDbState {
 }
 
 export function resetMockSession(): void {
+  memCache = null;
   if (typeof window !== 'undefined') {
     window.localStorage.removeItem(STORAGE_KEY);
   }

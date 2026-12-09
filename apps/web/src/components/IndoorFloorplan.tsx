@@ -7,6 +7,7 @@ import {
   ArrowsOutSimple,
   Camera,
   Check,
+  CrosshairSimple,
   List,
   MapTrifold,
   Minus,
@@ -18,6 +19,7 @@ import { FLOOR_META, GALLERY_POLYGONS, SIDE_AREAS } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_FACILITIES, SEED_GALLERIES } from '@/data/seed';
 import { getCrowdBand } from '@/lib/crowd';
 import { loadMapViewportState, saveMapViewportState } from '@/lib/mapState';
+import { buildCorridorWaypoints, getLegDirections } from '@/lib/navigation';
 import { getPanoramasForFloor } from '@/lib/panoramas';
 import type { FacilityType, Floor, Route } from '@/lib/types';
 
@@ -127,7 +129,15 @@ export function IndoorFloorplan({
     return nextUnchecked ?? route.stops[route.stops.length - 1]!;
   }, [route, checkedInArtifacts]);
 
+  const activeLeg = useMemo(
+    () => getLegDirections({ route, checkedInArtifacts, activeStop: currentStop }),
+    [route, checkedInArtifacts, currentStop],
+  );
+
   const youAreHerePoint = useMemo<[number, number] | null>(() => {
+    if (activeLeg && activeLeg.fromFloor === floor) {
+      return activeLeg.fromPoint;
+    }
     const anchorStop =
       (checkedInArtifacts.length > 0
         ? route?.stops.find(
@@ -138,17 +148,69 @@ export function IndoorFloorplan({
     const galGeo = GALLERY_POLYGONS[anchorStop.galleryId];
     if (!galGeo || galGeo.floor !== floor) return null;
     return [galGeo.center[0] - 0.04, galGeo.center[1] + 0.04];
-  }, [checkedInArtifacts, route, floor]);
+  }, [activeLeg, checkedInArtifacts, route, floor]);
 
-  const routePolylinePoints = useMemo(() => {
-    if (stopsOnFloor.length < 2) return '';
-    return stopsOnFloor
-      .map((s) => {
-        const c = GALLERY_POLYGONS[s.galleryId]?.center ?? [0.5, 0.5];
-        return `${(c[0] * VIEW_W).toFixed(1)},${(c[1] * VIEW_H).toFixed(1)}`;
-      })
-      .join(' ');
-  }, [stopsOnFloor]);
+  // Corridor-snapped upcoming & completed legs on this floor
+  const floorLegs = useMemo(() => {
+    const completed: string[] = [];
+    const upcoming: string[] = [];
+    for (let i = 0; i < stopsOnFloor.length - 1; i++) {
+      const a = stopsOnFloor[i]!;
+      const b = stopsOnFloor[i + 1]!;
+      const ca = GALLERY_POLYGONS[a.galleryId]?.center;
+      const cb = GALLERY_POLYGONS[b.galleryId]?.center;
+      if (!ca || !cb) continue;
+      const pts = buildCorridorWaypoints(ca, cb)
+        .map(([x, y]) => `${(x * VIEW_W).toFixed(1)},${(y * VIEW_H).toFixed(1)}`)
+        .join(' ');
+      if (checkedInArtifacts.includes(a.artifactId) && checkedInArtifacts.includes(b.artifactId)) {
+        completed.push(pts);
+      } else {
+        upcoming.push(pts);
+      }
+    }
+    return { completed, upcoming };
+  }, [stopsOnFloor, checkedInArtifacts]);
+
+  // Active next-leg corridor polyline + midpoint pill + heading angle
+  const activeCorridor = useMemo(() => {
+    if (!activeLeg || activeLeg.toFloor !== floor || activeLeg.corridorPath.length < 2) {
+      return null;
+    }
+    const pts = activeLeg.corridorPath.map(
+      ([x, y]) => [x * VIEW_W, y * VIEW_H] as [number, number],
+    );
+    const polyStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const pLast = pts[pts.length - 1]!;
+    const pPrev = pts[pts.length - 2]!;
+    const midX = (pPrev[0] + pLast[0]) / 2;
+    const midY = (pPrev[1] + pLast[1]) / 2;
+    const arrowDeg = (Math.atan2(pLast[1] - pPrev[1], pLast[0] - pPrev[0]) * 180) / Math.PI;
+    return {
+      polyStr,
+      midX,
+      midY,
+      arrowDeg,
+      pillText: `${activeLeg.walkMinutes}m · ${activeLeg.totalMetres}m`,
+    };
+  }, [activeLeg, floor]);
+
+  // Heading angle from You-Are-Here toward next waypoint (works even across floor changes!)
+  const youHeadingDeg = useMemo<number | null>(() => {
+    if (!youAreHerePoint || !activeLeg) return null;
+    const targetPt =
+      activeLeg.fromFloor === activeLeg.toFloor
+        ? activeLeg.toPoint
+        : ([0.46, 0.50] as [number, number]); // Panoramic lifts
+    return (
+      (Math.atan2(
+        (targetPt[1] - youAreHerePoint[1]) * VIEW_H,
+        (targetPt[0] - youAreHerePoint[0]) * VIEW_W,
+      ) *
+        180) /
+      Math.PI
+    );
+  }, [youAreHerePoint, activeLeg]);
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest('button, [role="button"]')) return;
@@ -513,16 +575,101 @@ export function IndoorFloorplan({
                   );
                 })}
 
-                {/* Scenic Route Line (lapis 3px) */}
-                {routePolylinePoints && (
+                {/* Completed Route Legs (subtle dashed trail) */}
+                {floorLegs.completed.map((pts, i) => (
                   <polyline
-                    points={routePolylinePoints}
+                    key={`done-${i}`}
+                    points={pts}
                     fill="none"
-                    stroke="var(--gem-map-route)"
-                    strokeWidth="3"
+                    stroke="#2E8B87"
+                    strokeWidth="2.5"
+                    strokeDasharray="4 4"
+                    strokeOpacity="0.65"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
+                ))}
+
+                {/* Upcoming Corridor Route Legs (Google Maps cased path) */}
+                {floorLegs.upcoming.map((pts, i) => (
+                  <g key={`up-${i}`}>
+                    <polyline
+                      points={pts}
+                      fill="none"
+                      stroke="var(--gem-map-ground)"
+                      strokeWidth="5.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeOpacity="0.85"
+                    />
+                    <polyline
+                      points={pts}
+                      fill="none"
+                      stroke="var(--gem-map-route)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeOpacity="0.72"
+                    />
+                  </g>
+                ))}
+
+                {/* Active Navigation Leg — Bold Google Maps cased corridor + chevron + ETA pill */}
+                {activeCorridor && (
+                  <g pointerEvents="none">
+                    <polyline
+                      points={activeCorridor.polyStr}
+                      fill="none"
+                      stroke="var(--gem-map-ground)"
+                      strokeWidth="7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <polyline
+                      points={activeCorridor.polyStr}
+                      fill="none"
+                      stroke="var(--gem-map-route)"
+                      strokeWidth="4.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Directional chevron along active leg */}
+                    <g
+                      transform={`translate(${activeCorridor.midX.toFixed(1)}, ${activeCorridor.midY.toFixed(1)}) rotate(${activeCorridor.arrowDeg.toFixed(1)})`}
+                    >
+                      <polygon
+                        points="-4,-4 5,0 -4,4 -1.5,0"
+                        fill="#C09A3E"
+                        stroke="#16171B"
+                        strokeWidth="0.7"
+                      />
+                    </g>
+                    {/* Floating Google Maps-style walking ETA pill (positioned cleanly below pins) */}
+                    <g
+                      transform={`translate(${activeCorridor.midX.toFixed(1)}, ${(activeCorridor.midY + 14).toFixed(1)})`}
+                    >
+                      <rect
+                        x="-28"
+                        y="-8"
+                        width="56"
+                        height="16"
+                        rx="8"
+                        fill="#16171B"
+                        stroke="#C09A3E"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="0"
+                        y="3"
+                        textAnchor="middle"
+                        fontSize="7.5"
+                        fontWeight="600"
+                        fill="#F4EDDD"
+                      >
+                        {activeCorridor.pillText}
+                      </text>
+                    </g>
+                  </g>
                 )}
 
                 {/* Numbered Route Stop Pins */}
@@ -581,13 +728,24 @@ export function IndoorFloorplan({
                   );
                 })}
 
-                {/* You-Are-Here marker with soft accuracy halo */}
+                {/* You-Are-Here marker with Google Maps directional heading cone + accuracy halo */}
                 {youAreHerePoint && (
                   <g pointerEvents="none" aria-label="You are here">
+                    {youHeadingDeg !== null && (
+                      <g
+                        transform={`translate(${(youAreHerePoint[0] * VIEW_W).toFixed(1)}, ${(youAreHerePoint[1] * VIEW_H).toFixed(1)}) rotate(${youHeadingDeg.toFixed(1)})`}
+                      >
+                        <path
+                          d="M0,0 L26,-11 A28,28 0 0,1 26,11 Z"
+                          fill="#2E8B87"
+                          fillOpacity="0.26"
+                        />
+                      </g>
+                    )}
                     <circle
                       cx={youAreHerePoint[0] * VIEW_W}
                       cy={youAreHerePoint[1] * VIEW_H}
-                      r="14"
+                      r="12"
                       fill="#2E8B87"
                       fillOpacity="0.22"
                     />
@@ -688,8 +846,22 @@ export function IndoorFloorplan({
               </g>
             </svg>
 
-            {/* Map Zoom Controls */}
+            {/* Map Zoom & Recenter Controls (Google Maps style) */}
             <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">
+              {currentStop && (
+                <button
+                  type="button"
+                  aria-label="Recenter on active navigation stop"
+                  onClick={() => {
+                    const targetFloor = GALLERY_POLYGONS[currentStop.galleryId]?.floor ?? 0;
+                    onFloorChange(targetFloor);
+                    resetView(targetFloor);
+                  }}
+                  className="w-10 h-10 rounded-control bg-bg/95 border border-gold text-ink flex items-center justify-center shadow-soft cursor-pointer"
+                >
+                  <CrosshairSimple size={18} weight="regular" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 aria-label="Zoom in"
