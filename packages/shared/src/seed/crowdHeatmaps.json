@@ -51,7 +51,7 @@
       "grand-staircase": { "density": 0.82, "level": "high" },
       "tutankhamun-main": { "density": 0.94, "level": "high" },
       "four-caves": { "density": 0.14, "level": "low" },
-      "childrens-hologram-wing": { "density": 0.36, "level": "low" },
+      "childrens-hologram-wing": { "density": 0.86, "level": "high" },
       "gallery-predynastic": { "density": 0.24, "level": "low" },
       "gallery-old-kingdom": { "density": 0.52, "level": "moderate" },
       "gallery-middle-kingdom": { "density": 0.28, "level": "low" },
@@ -69,7 +69,8 @@
       { "id": "hs-t5", "gallery_id": "grand-hall", "x": 150, "y": 500, "radius": 70, "intensity": 0.62 },
       { "id": "hs-t6", "gallery_id": "gallery-old-kingdom", "x": 540, "y": 250, "radius": 62, "intensity": 0.52 },
       { "id": "hs-t7", "gallery_id": "four-caves", "x": 180, "y": 280, "radius": 50, "intensity": 0.14 },
-      { "id": "hs-t8", "gallery_id": "pyramids-vista-corridor", "x": 540, "y": 560, "radius": 50, "intensity": 0.15 }
+      { "id": "hs-t8", "gallery_id": "pyramids-vista-corridor", "x": 540, "y": 560, "radius": 50, "intensity": 0.15 },
+      { "id": "hs-t9", "gallery_id": "childrens-hologram-wing", "x": 180, "y": 720, "radius": 78, "intensity": 0.86 }
     ]
   },
   {

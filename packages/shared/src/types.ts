@@ -248,7 +248,7 @@ export interface GalleryNode {
   center: Point2D;
   polygon: Point2D[];
   base_crowd_density: number; // 0.0 - 1.0
-  crowd_density: number; // live density 0.0 - 1.0
+  crowd_density: number; // demo heatmap density 0.0 - 1.0
   is_foggy_default: boolean;
   is_hidden_gem_zone: boolean;
   accessibility_notes: LocalizedText;
@@ -276,20 +276,36 @@ export interface Artifact {
   };
 }
 
+/** The vertical move between two floors, charged to the stop it arrives at. */
+export interface FloorTransfer {
+  type: 'lift' | 'stairs';
+  from_floor: number;
+  to_floor: number;
+  floors: number;
+  minutes: number;
+}
+
 export interface RouteStop {
   order: number;
   gallery_id: string;
   gallery_name: LocalizedText;
   featured_artifact_ids: string[];
   estimated_duration_min: number;
+  /** Walking minutes, including any floor transfer. */
   walk_from_prev_min: number;
   walk_distance_m?: number;
   transition_path?: string[];
+  /** Set when reaching this stop changes floor. */
+  floor_transfer?: FloorTransfer;
   slotted_programme_ids?: string[];
   scenic_score: number;
   crowd_level: 'low' | 'moderate' | 'high';
   crowd_density: number;
   step_free_verified: boolean;
+  /** Holds a must-see artifact, so the crowd heatmap never removes or defers it. */
+  must_see?: boolean;
+  /** The artifacts in this gallery that cannot be skipped. */
+  must_see_artifact_ids?: string[];
   deferred_due_to_crowd?: boolean;
   rationale: LocalizedText;
   status: 'pending' | 'active' | 'completed' | 'skipped';
@@ -300,6 +316,9 @@ export interface ScenicRoute {
   session_id: string;
   generated_at: string;
   total_estimated_min: number;
+  /** Sum of every walk leg, floor transfers included. */
+  total_walk_min?: number;
+  total_walk_distance_m?: number;
   accessible_only: boolean;
   stops: RouteStop[];
   crowd_reroute_applied: boolean;
@@ -365,7 +384,43 @@ export interface RouteReplanRequest {
   force_step_free?: boolean;
   boost_hidden_gems?: boolean;
   current_time_hhmm?: string; // Optional HH:mm override for closing-time guardrail testing
+  /** Galleries to leave out of the new plan (e.g. closed, or the visitor's own veto). */
+  exclude_gallery_ids?: string[];
+  /** Galleries the visitor has already finished; they stay in the route as completed. */
+  completed_gallery_ids?: string[];
+  /** Minutes the visit is running late; taken off the remaining budget. */
+  minutes_behind?: number;
+  /** Where the visitor is standing now. Defaults to the session's current gallery. */
+  current_gallery_id?: string;
 }
+
+export type RouteChangeKind = 'added' | 'dropped' | 'moved';
+
+/** One difference between the plan the visitor was following and the new one. */
+export interface RouteReplanChange {
+  gallery_id: string;
+  gallery_name: LocalizedText;
+  change: RouteChangeKind;
+  reason: LocalizedText;
+}
+
+export interface RouteReplanResult {
+  /** The gallery the new plan starts from. */
+  from_gallery_id: string;
+  minutes_behind: number;
+  requested_budget_min: number;
+  /** Budget after subtracting minutes_behind and the closing-time cap. */
+  effective_budget_min: number;
+  closing_time_capped: boolean;
+  preserved_completed_count: number;
+  changes: RouteReplanChange[];
+  summary: LocalizedText;
+}
+
+export type RouteReplanResponse = ScenicRoute & {
+  route_diff: RouteDiff;
+  replan: RouteReplanResult;
+};
 
 // ----------------------------------------------------------------------------
 // M4 & M5: Location, Fog-of-War, Quests & Persistent Utility Dock

@@ -57,7 +57,9 @@ export function findNearestAmenityPath(params: {
     );
     const totalDistanceM =
       graphResult.distanceM > 0 ? graphResult.distanceM : Math.max(10, directDist);
-    const walkMin = Math.max(1, Math.ceil(totalDistanceM / 55));
+    // One walking model: the graph pathfinder's own walk minutes, the same number the
+    // scenic route engine charges, instead of a second speed in metres per minute.
+    const walkMin = Math.max(1, graphResult.walkMinutes);
 
     const waypoints: Point2D[] = [params.fromCoords];
     for (const gid of graphResult.galleryPath.slice(1, -1)) {

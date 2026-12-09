@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import {
   SEED_ARTIFACTS,
   SEED_GALLERIES,
+  isMustSeeGallery,
   SEED_PHARAOH_ARCHETYPES,
   SEED_PROGRAMMES,
   type GalleryNode,
@@ -12,6 +13,7 @@ import {
 } from '@gem/shared';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 import { computeReachableGalleries, findShortestGalleryPath } from './graphPathfinder.js';
+import { computeFloorTransfer, floorTransferMinutes } from './walkLeg.js';
 
 export interface RouteGenerationOverrides {
   time_budget_min?: number;
@@ -34,7 +36,7 @@ const MAX_STOPS = 6;
  * Only caps the visitor's budget during active museum operating hours (08:00-20:55)
  * or when an explicit `current_time_hhmm` is supplied (so off-hours testing still works).
  */
-function resolveClosingTimeBudget(
+export function resolveClosingTimeBudget(
   requestedBudgetMin: number,
   currentTimeHhmm?: string,
 ): { effectiveBudgetMin: number; closingTimeCapped: boolean } {
@@ -140,6 +142,7 @@ export function generateScenicRoute(
       !completedGalleryIds.has(g.gallery_id),
   ).map((gallery) => {
     const crowd = crowdCameraAdapter.getGalleryDensity(gallery.gallery_id);
+    const mustSee = isMustSeeGallery(gallery.gallery_id);
     const galleryArtifacts = SEED_ARTIFACTS.filter((a) => a.gallery_id === gallery.gallery_id);
     const slottedProgrammes = savedProgrammesByGallery.get(gallery.gallery_id) ?? [];
 
@@ -177,11 +180,14 @@ export function generateScenicRoute(
       score += 14;
     }
 
-    // Crowd heatmap penalty
-    if (lowSensory) {
-      score -= crowd.density * 45;
-    } else if (crowd.density >= CONGESTION_THRESHOLD) {
-      score -= 22;
+    // Crowd heatmap penalty. The heatmap is demo data, and a must-see gallery is a
+    // fixed stop: it is never scored down, deferred or dropped because it looks busy.
+    if (!mustSee) {
+      if (lowSensory) {
+        score -= crowd.density * 45;
+      } else if (crowd.density >= CONGESTION_THRESHOLD) {
+        score -= 22;
+      }
     }
 
     const isOpeningAnchor =
@@ -194,7 +200,8 @@ export function generateScenicRoute(
       slottedProgrammes,
       score: Math.round(score),
       isOpeningAnchor,
-      isCongested: crowd.density >= CONGESTION_THRESHOLD,
+      mustSee,
+      isCongested: !mustSee && crowd.density >= CONGESTION_THRESHOLD,
     };
   });
 
@@ -209,6 +216,8 @@ export function generateScenicRoute(
   let remainingMinutesUsed = 0;
   let crowdRerouteApplied = false;
   let deferredGalleryName: { en: string; ar: string } | null = null;
+  const busyMustSeeNames: Array<{ en: string; ar: string }> = [];
+  let crowdSkippedName: { en: string; ar: string } | null = null;
   let prevGalleryId =
     stops.length > 0 ? stops[stops.length - 1]!.gallery_id : startGalleryId;
   let hasActiveStop = false;
@@ -223,8 +232,16 @@ export function generateScenicRoute(
     // Strictly skip if unreachable under step-free constraints
     if (!shortest) continue;
 
-    const walkMin = stops.length === 0 ? 0 : shortest.walkMinutes;
-    const walkDistM = stops.length === 0 ? 0 : shortest.distanceM;
+    // Measured from where the visitor is, or from the last stop: the opening stop is a
+    // 0-minute walk only when they are already standing in it. The floor change is
+    // charged here too, because edge walk_minutes only cover the corridors.
+    const floorTransfer = computeFloorTransfer(
+      prevGalleryId,
+      item.gallery.gallery_id,
+      shortest.usedOnlyStepFree,
+    );
+    const walkMin = shortest.walkMinutes + floorTransferMinutes(floorTransfer);
+    const walkDistM = shortest.distanceM;
     const stopDuration =
       overrides.prefer_rest_breaks || session.special_needs.includes('slower_pace')
         ? Math.min(16, item.gallery.estimated_duration_min)
@@ -238,6 +255,9 @@ export function generateScenicRoute(
     if (item.isCongested) {
       crowdRerouteApplied = true;
       deferredGalleryName = { en: item.gallery.name_en, ar: item.gallery.name_ar };
+    }
+    if (item.mustSee && item.crowd.density >= CONGESTION_THRESHOLD) {
+      busyMustSeeNames.push({ en: item.gallery.name_en, ar: item.gallery.name_ar });
     }
 
     const featuredArtifacts = item.galleryArtifacts
@@ -261,16 +281,22 @@ export function generateScenicRoute(
       walk_from_prev_min: walkMin,
       walk_distance_m: walkDistM,
       transition_path: shortest.galleryPath,
+      floor_transfer: floorTransfer,
       slotted_programme_ids:
         item.slottedProgrammes.length > 0 ? item.slottedProgrammes : undefined,
       scenic_score: item.score,
       crowd_level: item.crowd.level,
       crowd_density: item.crowd.density,
-      step_free_verified: accessibleOnly ? shortest.usedOnlyStepFree : shortest.usedOnlyStepFree,
+      step_free_verified: shortest.usedOnlyStepFree,
+      must_see: item.mustSee || undefined,
+      must_see_artifact_ids: item.mustSee
+        ? item.galleryArtifacts.filter((artifact) => artifact.is_must_see).map((artifact) => artifact.id)
+        : undefined,
       deferred_due_to_crowd: item.isCongested,
       rationale: buildStopRationale(
         item.gallery,
         item.isCongested,
+        item.mustSee,
         isFamilyOrYouth,
         accessibleOnly,
         item.slottedProgrammes.length > 0,
@@ -284,26 +310,44 @@ export function generateScenicRoute(
     if (stops.length >= MAX_STOPS) break;
   }
 
+  // A congested gallery the heatmap pushed to the back of the queue can end up out of
+  // the plan entirely, either because it no longer fits the budget or because the stop
+  // limit was reached first. Either way the crowd changed the plan, so say so.
+  if (!crowdRerouteApplied && !crowdSkippedName) {
+    const congestedAbsent = candidates.find(
+      (item) =>
+        item.isCongested && !stops.some((stop) => stop.gallery_id === item.gallery.gallery_id),
+    );
+    if (congestedAbsent) {
+      crowdSkippedName = {
+        en: congestedAbsent.gallery.name_en,
+        ar: congestedAbsent.gallery.name_ar,
+      };
+    }
+  }
+
   const totalEstimatedMin = stops.reduce(
     (sum, s) => sum + s.estimated_duration_min + s.walk_from_prev_min,
     0,
   );
+  const totalWalkMin = stops.reduce((sum, s) => sum + s.walk_from_prev_min, 0);
+  const totalWalkDistanceM = stops.reduce((sum, s) => sum + (s.walk_distance_m ?? 0), 0);
 
   return {
     route_id: `rt_${crypto.randomBytes(5).toString('hex')}`,
     session_id: session.session_id,
     generated_at: new Date().toISOString(),
     total_estimated_min: totalEstimatedMin,
+    total_walk_min: totalWalkMin,
+    total_walk_distance_m: totalWalkDistanceM,
     accessible_only: accessibleOnly,
     stops,
-    crowd_reroute_applied: crowdRerouteApplied,
-    crowd_alert_message:
-      crowdRerouteApplied && deferredGalleryName
-        ? {
-            en: `GEM crowd heatmap detected high density in ${deferredGalleryName.en} — moved to a later slot so you explore calm scenic galleries first.`,
-            ar: `رصدت خريطة الازدحام كثافة عالية في ${deferredGalleryName.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.`,
-          }
-        : undefined,
+    crowd_reroute_applied: crowdRerouteApplied || crowdSkippedName !== null,
+    crowd_alert_message: buildCrowdAlertMessage({
+      deferred: crowdRerouteApplied ? deferredGalleryName : null,
+      skipped: crowdSkippedName,
+      busyMustSee: busyMustSeeNames,
+    }),
     group_rally_point_id: session.group_rally_point_id,
     closing_time_capped: closingTimeCapped,
     preserved_completed_count: preservedCompleted.length,
@@ -375,9 +419,60 @@ export function computeRouteDiff(
   };
 }
 
+/**
+ * One honest crowd notice. A deferred gallery is reported as moved; a busy gallery that
+ * holds a must-see artifact is reported as busy but kept, because the heatmap is demo
+ * data and must-see stops are fixed.
+ */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function buildCrowdAlertMessage({
+  deferred,
+  skipped,
+  busyMustSee,
+}: {
+  deferred: { en: string; ar: string } | null;
+  skipped: { en: string; ar: string } | null;
+  busyMustSee: Array<{ en: string; ar: string }>;
+}): { en: string; ar: string } | undefined {
+  const mustSeeEn = joinNames(busyMustSee.map((item) => item.en));
+  const mustSeeAr = busyMustSee.map((item) => item.ar).join(' و');
+  const plural = busyMustSee.length > 1;
+  const keptNote = busyMustSee.length
+    ? {
+        en: ` ${mustSeeEn} ${plural ? 'are' : 'is'} busy too, but ${plural ? 'they hold' : 'it holds'} a must-see artifact, so ${plural ? 'they stay' : 'it stays'} in your plan.`,
+        ar: ` ${mustSeeAr} مزدحمة أيضاً، لكنها تحتوي على قطعة أثرية لا يمكن تفويتها، لذا تبقى في مسارك.`,
+      }
+    : null;
+
+  if (deferred) {
+    return {
+      en: `The GEM crowd heatmap has ${deferred.en} marked busy — moved to a later slot so you explore calm scenic galleries first.${keptNote?.en ?? ''}`,
+      ar: `خريطة الازدحام تُظهر ازدحاماً في ${deferred.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.${keptNote?.ar ?? ''}`,
+    };
+  }
+  if (skipped) {
+    return {
+      en: `The GEM crowd heatmap has ${skipped.en} marked busy, and it no longer fits the time you have left, so it is not in this plan.${keptNote?.en ?? ''}`,
+      ar: `خريطة الازدحام تُظهر ازدحاماً في ${skipped.ar}، ولم يعد يتسع له الوقت المتبقي، لذا ليس في هذا المسار.${keptNote?.ar ?? ''}`,
+    };
+  }
+  if (keptNote) {
+    return {
+      en: `The GEM crowd heatmap has${keptNote.en}`,
+      ar: `خريطة الازدحام:${keptNote.ar}`,
+    };
+  }
+  return undefined;
+}
+
 function buildStopRationale(
   gallery: GalleryNode,
   isCongested: boolean,
+  isMustSee: boolean,
   isFamilyOrYouth: boolean,
   accessibleOnly: boolean,
   hasSavedProgramme: boolean,
@@ -394,10 +489,16 @@ function buildStopRationale(
       ar: 'مجدولة خصيصاً لحضور فعاليتك المحفوظة من برنامج اليوم.',
     };
   }
+  if (isMustSee) {
+    return {
+      en: 'Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.',
+      ar: 'لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام.',
+    };
+  }
   if (isCongested) {
     return {
-      en: 'Scheduled later in your loop so live crowd heatmap congestion cools down.',
-      ar: 'مجدولة لاحقاً في مسارك حتى يهدأ الازدحام المرصود في خريطة الكثافة.',
+      en: 'Scheduled later in your loop so the busiest galleries come last.',
+      ar: 'مجدولة لاحقاً في مسارك حتى تأتي القاعات الأكثر ازدحاماً في النهاية.',
     };
   }
   if (gallery.is_hidden_gem_zone) {
