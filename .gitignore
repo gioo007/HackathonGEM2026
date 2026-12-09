@@ -7,4 +7,10 @@ build/
 *.log
 coverage/
 .vite/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 apps/api/data/
+.agents/
+files/
+research/

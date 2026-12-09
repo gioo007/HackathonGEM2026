@@ -13,7 +13,7 @@
 
 | Role | Scope | Owned Vertical Slices | Status | Documentation |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend Dev A** | Lifecycle, Personalization & Post-Visit Economy | **V1** (Pre-Visit), **V2** (Onboarding & Groups), **V5** (Points, Vouchers, GEM Wrapped, Feedback) | **Implemented & Verified** | — |
+| **Backend Dev A** | Lifecycle, Personalization & Post-Visit Economy | **V1** (Pre-Visit), **V2** (Onboarding & Groups), **V5** (Points, Vouchers, GEM Wrapped, Feedback) | **Implemented & Verified** | [DEV_A_IMPLEMENTATION.md](./DEV_A_IMPLEMENTATION.md) |
 | **Backend Dev B** | During-Visit Spatial Core: Routing, Crowd Heatmaps, Quests & Utilities | **V3** (Scenic Route & Crowd Heatmaps), **V4** (Indoor Map Location, Fog-of-War, Quests, 8 Utilities) | **Implemented & Verified** | [DEV_B_IMPLEMENTATION.md](./DEV_B_IMPLEMENTATION.md) |
 
 ---
@@ -53,7 +53,7 @@
   - Added Fastify request-body validation schemas on `POST /v1/session`, `PATCH /v1/session/:id/onboarding`, `POST /v1/session/:id/group-votes`, `POST /v1/session/:id/redeem`, `POST /v1/session/:id/feedback`, and `POST /v1/demo/seed-wrapped-session`.
   - Verified 24h raw-location coordinate expiry logic (NFR-07) while preserving aggregated Wrapped metrics.
 - [x] **2. Pre-Visit Bundle & Ticket Deep-Link**
-  - Enhanced `GET /v1/previsit/bundle` in `apps/api/src/routes/previsit.ts` to cleanly normalize ticket deep-link query params (`ticket_ref`, `date`, `transport` aliases) and include live gallery crowd densities from the active heatmap.
+  - Enhanced `GET /v1/previsit/bundle` in `apps/api/src/routes/previsit.ts` to cleanly normalize ticket deep-link query params (`ticket_ref`, `date`, `transport` aliases) and include live gallery crowd densities from the active heatmap for the interactive map's heat-signature toggle.
 - [x] **3. Group Onboarding & Demo Presets**
   - Added collective group preference blending (`POST /v1/session/:id/group-votes`) in `apps/api/src/routes/session.ts` and `apps/api/src/services/pharaohQuiz.ts` for organized groups (schools, orphanages, clubs, sports teams, companies).
   - Added `GET /v1/demo/presets` returning two contrasting presets for live switching: *"Full-Day Family with Kids"* vs. *"2-Hour Solo Photographer"*.
@@ -122,8 +122,8 @@
 
 1. **Shared Contracts:** `packages/shared/src/types.ts`
 2. **Dev A → Dev B:**
-   - `session.ts` calls `generateScenicRoute(session)` on onboarding completion.
-   - `previsit.ts` calls `crowdCameraAdapter.getAllLiveDensities()`.
+   - `session.ts` calls `generateScenicRoute(session)` on onboarding completion and group vote blending.
+   - `previsit.ts` calls `crowdCameraAdapter.getAllLiveDensities()` to supply live crowd levels for the interactive map heat-signature toggle.
 3. **Dev B → Dev A:**
    - `quests.ts` calls `awardPointsIdempotent(...)` and `getPointsSummary(...)` from `apps/api/src/services/pointsLedger.ts`.
 

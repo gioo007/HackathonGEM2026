@@ -76,7 +76,7 @@ export const previsitRoutes: FastifyPluginAsync = async (app) => {
     const matchingProgrammes = SEED_PROGRAMMES.filter((p) => p.date === ticketDate);
     const programmes = matchingProgrammes.length > 0 ? matchingProgrammes : SEED_PROGRAMMES;
 
-    // Enrich galleries with live simulated camera densities from active heatmap
+    // Enrich galleries with live simulated camera densities from active heatmap (used by the interactive map heat-signature toggle)
     const liveReadings = crowdCameraAdapter.getAllLiveDensities();
     const galleries = SEED_GALLERIES.map((g) => {
       const reading = liveReadings.find((r) => r.gallery_id === g.gallery_id);

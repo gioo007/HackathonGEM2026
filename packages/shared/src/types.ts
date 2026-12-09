@@ -492,6 +492,15 @@ export interface SideQuestPrompt {
   is_hidden_gem: boolean;
 }
 
+export interface CompletedDiscoveryHookSummary {
+  offer_id: string;
+  target_gallery_id: string;
+  target_gallery_name: LocalizedText;
+  arrival_reveal: LocalizedText;
+  bonus_points_awarded: number;
+  already_claimed: boolean;
+}
+
 export interface LocationUpdateResponse {
   current_gallery_id: string;
   newly_unlocked_fog_galleries: string[];
@@ -504,6 +513,8 @@ export interface LocationUpdateResponse {
     density: number;
     message: LocalizedText;
   };
+  crowd_redistribution_hook?: DiscoveryHookOffer;
+  completed_discovery_hook?: CompletedDiscoveryHookSummary;
 }
 
 export type CheckinType = 'qr_scan' | 'photo_quest' | 'quiz' | 'fog_clear';
@@ -526,6 +537,8 @@ export interface CheckinResponse {
   unlocked_main_route?: boolean;
   completed_route_gallery_id?: string;
   next_active_gallery_id?: string;
+  next_discovery_hook?: DiscoveryHookOffer;
+  completed_discovery_hook?: CompletedDiscoveryHookSummary;
   message: LocalizedText;
 }
 
@@ -571,7 +584,7 @@ export interface VisitEvent {
   event_id: string;
   idempotency_key: string;
   session_id: string;
-  type: 'checkin' | 'photo_quest' | 'quiz' | 'fog_clear' | 'redeem';
+  type: 'checkin' | 'photo_quest' | 'quiz' | 'fog_clear' | 'discovery_hook' | 'redeem';
   target_id: string;
   points_delta: number;
   timestamp: string;
@@ -670,4 +683,98 @@ export interface FeedbackResponse {
   wrapped_unlocked: boolean;
   bonus_points_awarded: number;
   total_points: number;
+}
+
+// ----------------------------------------------------------------------------
+// M7: Personalized Discovery Hooks & Curiosity-Driven Crowd Redistribution
+// ----------------------------------------------------------------------------
+
+export type DiscoveryHookTrigger =
+  | 'gallery_completed'
+  | 'crowd_redistribution'
+  | 'manual';
+
+export type DiscoveryHookStatus =
+  | 'offered'
+  | 'accepted'
+  | 'declined'
+  | 'completed'
+  | 'expired';
+
+export interface DiscoveryHookDefinition {
+  hook_id: string;
+  /** Gallery the visitor just finished, or '*' for general / crowd-relief hooks. */
+  source_gallery_id: string;
+  /** Destination gallery or cave this curiosity hook encourages the visitor to discover. */
+  target_gallery_id: string;
+  /** Optional specific artifact in the target gallery to spotlight upon arrival. */
+  target_artifact_id?: string;
+  /** Interest / theme / Pharaoh tags used to personalize this question angle. */
+  interest_tags: string[];
+  /** Authentic historical thread connecting the source and target galleries. */
+  historical_connection: LocalizedText;
+  /** Spoiler-free curiosity question shown to the visitor. */
+  question: LocalizedText;
+  /** Short enticing teaser that does not reveal the answer. */
+  teaser_hint: LocalizedText;
+  /** Historical payoff revealed only after the visitor reaches or completes the target. */
+  arrival_reveal: LocalizedText;
+  /** Whether this hook can be used for curiosity-driven crowd redistribution. */
+  crowd_relief_eligible: boolean;
+}
+
+export interface DiscoveryHookOffer {
+  offer_id: string;
+  hook_id: string;
+  trigger: DiscoveryHookTrigger;
+  source_gallery_id: string;
+  target_gallery_id: string;
+  target_gallery_name: LocalizedText;
+  target_artifact_id?: string;
+  /** Set when triggered because an upcoming gallery is marked busy on the heatmap. */
+  crowded_upcoming_gallery_id?: string;
+  matched_interest_tags: string[];
+  historical_connection: LocalizedText;
+  question: LocalizedText;
+  teaser_hint: LocalizedText;
+  /** Populated only once status === 'completed' so the answer is never spoiled early. */
+  arrival_reveal?: LocalizedText;
+  estimated_walk_min: number;
+  estimated_duration_min: number;
+  step_free_verified: boolean;
+  crowd_level: 'low' | 'moderate' | 'high';
+  /** Total bonus points awarded upon verified completion of the target gallery. */
+  bonus_points: number;
+  is_overlooked_gem: boolean;
+  status: DiscoveryHookStatus;
+  offered_at: string;
+  responded_at?: string;
+  completed_at?: string;
+  points_awarded?: number;
+}
+
+export interface DiscoveryHookNextResponse {
+  hook: DiscoveryHookOffer | null;
+  reason?: string;
+}
+
+export interface DiscoveryHookListResponse {
+  session_id: string;
+  offers: DiscoveryHookOffer[];
+  active_accepted: DiscoveryHookOffer | null;
+}
+
+export interface DiscoveryHookAcceptRequest {
+  current_time_hhmm?: string;
+}
+
+export interface DiscoveryHookAcceptResponse {
+  offer: DiscoveryHookOffer;
+  route: ScenicRoute;
+  route_diff: RouteDiff;
+}
+
+export interface DiscoveryHookDeclineResponse {
+  offer: DiscoveryHookOffer;
+  route: ScenicRoute | null;
 }

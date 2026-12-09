@@ -1,8 +1,17 @@
 import type { FastifyPluginAsync } from 'fastify';
-import type { CrowdHeatmapPresetId, RouteDiff, ScenicRoute } from '@gem/shared';
+import type {
+  CrowdHeatmapPresetId,
+  DiscoveryHookOffer,
+  RouteDiff,
+  ScenicRoute,
+} from '@gem/shared';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 import { sessionStore } from '../store/sessionStore.js';
 import { computeRouteDiff, generateScenicRoute } from '../engines/scenicRouteEngine.js';
+import {
+  findCrowdedUpcomingGallery,
+  suggestDiscoveryHook,
+} from '../services/discoveryHookEngine.js';
 
 /**
  * OWNER: Backend Dev B (V3: Ready-to-Use Hardcoded Crowd Camera Heatmaps & Demo Controls)
@@ -31,6 +40,7 @@ export const crowdRoutes: FastifyPluginAsync = async (app) => {
 
     let replannedRoute: ScenicRoute | null = null;
     let routeDiff: RouteDiff | null = null;
+    let redistributionHook: DiscoveryHookOffer | null = null;
 
     if (req.body?.session_id) {
       const record = sessionStore.get(req.body.session_id);
@@ -39,6 +49,16 @@ export const crowdRoutes: FastifyPluginAsync = async (app) => {
         replannedRoute = generateScenicRoute(record.session, {}, beforeRoute);
         routeDiff = computeRouteDiff(beforeRoute, replannedRoute);
         record.route = replannedRoute;
+
+        const crowdedUpcomingId = findCrowdedUpcomingGallery(record);
+        if (crowdedUpcomingId) {
+          redistributionHook = suggestDiscoveryHook(record, {
+            sourceGalleryId: record.session.current_gallery_id,
+            trigger: 'crowd_redistribution',
+            crowdedUpcomingGalleryId: crowdedUpcomingId,
+          }).hook;
+        }
+
         sessionStore.touch(record);
       }
     }
@@ -47,6 +67,7 @@ export const crowdRoutes: FastifyPluginAsync = async (app) => {
       heatmap,
       replanned_route: replannedRoute,
       route_diff: routeDiff,
+      redistribution_hook: redistributionHook,
     };
   });
 };

@@ -106,7 +106,11 @@ describe('Backend Dev A — Lifecycle, Personalization & Post-Visit Economy', as
     assert.equal(body.ticket_date, '2026-12-10');
     assert.equal(body.transport_mode, 'private_car');
     assert.equal(body.recommended_arrival.dropoff_or_parking_gate.role, 'parking_entry');
-    assert.ok(body.galleries.every((g: { crowd_density: number }) => typeof g.crowd_density === 'number'));
+    assert.ok(body.galleries.length >= 12);
+    assert.ok(
+      body.galleries.every((g: { crowd_density: number }) => typeof g.crowd_density === 'number'),
+      'Pre-visit bundle should include live gallery crowd densities for the interactive heatmap toggle',
+    );
   });
 
   it('scores Pharaoh quiz answers accurately and blends collective group votes', async () => {

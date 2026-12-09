@@ -1,0 +1,917 @@
+{
+  "version": 1,
+  "saved_at": "2026-12-09T22:24:34.505Z",
+  "records": [
+    {
+      "session": {
+        "session_id": "gem_8869a70cdf50",
+        "visit_date": "2026-12-10",
+        "name": "Demo Explorer",
+        "theme": "hidden_mysteries",
+        "interests": [
+          "architecture",
+          "photography",
+          "hidden_mysteries"
+        ],
+        "special_needs": [],
+        "group_type": "solo",
+        "time_budget_min": 180,
+        "pharaoh_match": "ramses_ii",
+        "avatar_config": {
+          "base_character": "explorer",
+          "headwear": "nemes",
+          "badge_color": "#C88A2E"
+        },
+        "language": "en",
+        "onboarding_completed": true,
+        "saved_programme_ids": [],
+        "unlocked_fog_gallery_ids": [],
+        "ramses_quest_completed": true,
+        "completed_artifact_ids": [
+          "art-ramses-ii"
+        ],
+        "current_location": {
+          "x": 150,
+          "y": 500
+        },
+        "current_gallery_id": "grand-hall",
+        "location_expires_at": "2026-12-10T22:07:43.115Z",
+        "gallery_dwell_seconds": {
+          "grand-hall": 30
+        },
+        "artifact_dwell_seconds": {
+          "art-ramses-ii": 90
+        },
+        "created_at": "2026-12-09T22:07:43.115Z",
+        "updated_at": "2026-12-09T22:07:43.149Z"
+      },
+      "route": {
+        "route_id": "rt_627224cea6",
+        "session_id": "gem_8869a70cdf50",
+        "generated_at": "2026-12-09T22:07:43.142Z",
+        "total_estimated_min": 141,
+        "total_walk_min": 42,
+        "total_walk_distance_m": 900,
+        "accessible_only": false,
+        "stops": [
+          {
+            "order": 1,
+            "gallery_id": "grand-hall",
+            "gallery_name": {
+              "en": "Grand Hall (Atrium)",
+              "ar": "البهو العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-ramses-ii",
+              "art-merenptah-column"
+            ],
+            "estimated_duration_min": 15,
+            "walk_from_prev_min": 0,
+            "walk_distance_m": 0,
+            "transition_path": [
+              "grand-hall"
+            ],
+            "scenic_score": 89,
+            "crowd_level": "low",
+            "crowd_density": 0.42,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-ramses-ii"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Universal Opening Quest: Snap a photo with Ramses II to unlock your full journey.",
+              "ar": "المهمة الافتتاحية: التقط صورة مع تمثال رمسيس الثاني لفتح مسارك الكامل."
+            },
+            "status": "completed"
+          },
+          {
+            "order": 2,
+            "gallery_id": "pyramids-vista-corridor",
+            "gallery_name": {
+              "en": "Pyramids Vista Quiet Corridor",
+              "ar": "ممر إطلالة الأهرامات الهادئ"
+            },
+            "featured_artifact_ids": [
+              "art-vista-alabaster-niche"
+            ],
+            "estimated_duration_min": 10,
+            "walk_from_prev_min": 8,
+            "walk_distance_m": 125,
+            "transition_path": [
+              "grand-hall",
+              "grand-staircase",
+              "pyramids-vista-corridor"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 0,
+              "to_floor": 2,
+              "floors": 2,
+              "minutes": 4
+            },
+            "scenic_score": 127,
+            "crowd_level": "low",
+            "crowd_density": 0.14,
+            "step_free_verified": true,
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Hidden Gem Discovery: Calm scenic space most visitors walk right past.",
+              "ar": "جوهرة مخفية: مساحة هادئة وساحرة يغفل عنها معظم الزوار."
+            },
+            "status": "active"
+          },
+          {
+            "order": 3,
+            "gallery_id": "four-caves",
+            "gallery_name": {
+              "en": "The Four Caves (Hidden Alcoves)",
+              "ar": "الكهوف الأربعة (الممرات المخفية)"
+            },
+            "featured_artifact_ids": [
+              "art-cave-1-starlight",
+              "art-cave-2-whisper"
+            ],
+            "estimated_duration_min": 18,
+            "walk_from_prev_min": 10,
+            "walk_distance_m": 205,
+            "transition_path": [
+              "pyramids-vista-corridor",
+              "grand-staircase",
+              "gallery-predynastic",
+              "four-caves"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 2,
+              "to_floor": 0,
+              "floors": 2,
+              "minutes": 4
+            },
+            "scenic_score": 125,
+            "crowd_level": "low",
+            "crowd_density": 0.12,
+            "step_free_verified": true,
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Hidden Gem Discovery: Calm scenic space most visitors walk right past.",
+              "ar": "جوهرة مخفية: مساحة هادئة وساحرة يغفل عنها معظم الزوار."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 4,
+            "gallery_id": "grand-staircase",
+            "gallery_name": {
+              "en": "Grand Staircase",
+              "ar": "الدرج العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 6,
+            "walk_distance_m": 140,
+            "transition_path": [
+              "four-caves",
+              "gallery-predynastic",
+              "grand-staircase"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 0,
+              "to_floor": 1,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 98,
+            "crowd_level": "moderate",
+            "crowd_density": 0.48,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx",
+              "art-staircase-vista"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 5,
+            "gallery_id": "gallery-late-period",
+            "gallery_name": {
+              "en": "Gallery 5: Third Intermediate & Late Period",
+              "ar": "القاعة 5: عصر الانتقال الثالث والعصر المتأخر"
+            },
+            "featured_artifact_ids": [
+              "art-book-of-dead",
+              "art-bastet-bronze"
+            ],
+            "estimated_duration_min": 16,
+            "walk_from_prev_min": 8,
+            "walk_distance_m": 195,
+            "transition_path": [
+              "grand-staircase",
+              "pyramids-vista-corridor",
+              "gallery-new-kingdom",
+              "gallery-late-period"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 1,
+              "to_floor": 2,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 79,
+            "crowd_level": "low",
+            "crowd_density": 0.18,
+            "step_free_verified": true,
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Hidden Gem Discovery: Calm scenic space most visitors walk right past.",
+              "ar": "جوهرة مخفية: مساحة هادئة وساحرة يغفل عنها معظم الزوار."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 6,
+            "gallery_id": "khufu-boat-hall",
+            "gallery_name": {
+              "en": "Khufu Solar Boat Pavilion",
+              "ar": "متحف مركب الملك خوفو الشمسي"
+            },
+            "featured_artifact_ids": [
+              "art-khufu-boat",
+              "art-khufu-holo-assembly"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 10,
+            "walk_distance_m": 235,
+            "transition_path": [
+              "gallery-late-period",
+              "gallery-new-kingdom",
+              "gallery-old-kingdom",
+              "khufu-boat-hall"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 2,
+              "to_floor": 1,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 74,
+            "crowd_level": "low",
+            "crowd_density": 0.35,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-khufu-boat"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          }
+        ],
+        "crowd_reroute_applied": false,
+        "closing_time_capped": false,
+        "preserved_completed_count": 0
+      },
+      "ledger": [
+        {
+          "event_id": "ev_b54dc48ea6",
+          "idempotency_key": "checkin:photo_quest:art-ramses-ii",
+          "session_id": "gem_8869a70cdf50",
+          "type": "photo_quest",
+          "target_id": "art-ramses-ii",
+          "points_delta": 25,
+          "timestamp": "2026-12-09T22:07:43.148Z"
+        }
+      ],
+      "vouchers": [],
+      "feedback": null,
+      "discovery_hooks": [
+        {
+          "offer_id": "dh_81b355cda3",
+          "hook_id": "hook-grandhall-fourcaves-architecture",
+          "trigger": "gallery_completed",
+          "source_gallery_id": "grand-hall",
+          "target_gallery_id": "four-caves",
+          "target_gallery_name": {
+            "en": "The Four Caves (Hidden Alcoves)",
+            "ar": "الكهوف الأربعة (الممرات المخفية)"
+          },
+          "target_artifact_id": "art-cave-4-echo",
+          "matched_interest_tags": [
+            "architecture",
+            "photography",
+            "hidden_mysteries"
+          ],
+          "historical_connection": {
+            "en": "From the sunlit glass-and-alabaster atrium of the Grand Hall to the ancient interplay of skylight, shadow, and Egyptian blue star charts in the Four Caves.",
+            "ar": "من السقف المضيء للبهو العظيم إلى التفاعل المعماري الساحر بين أشعة الشمس والظل وخرائط النجوم باللون الأزرق المصري في الكهوف الأربعة."
+          },
+          "question": {
+            "en": "Before modern spotlights, how did ancient sanctuaries turn shifting sunbeams and painted starlight ceilings into a quiet architectural theater?",
+            "ar": "قبل اختراع الإضاءة الحديثة، كيف حوّلت الملاذات القديمة أشعة الشمس المتبدلة وأسقف النجوم المرسومة إلى مسرح معماري هادئ؟"
+          },
+          "teaser_hint": {
+            "en": "Step into four serene limestone alcoves where angled skylights trace across carved stelae.",
+            "ar": "ادخل أربعة كهوف جيرية هادئة تتسلل إليها أشعة الشمس بزاوية هندسية عبر اللوحات المنقوشة."
+          },
+          "estimated_walk_min": 3,
+          "estimated_duration_min": 18,
+          "step_free_verified": true,
+          "crowd_level": "low",
+          "bonus_points": 25,
+          "is_overlooked_gem": true,
+          "status": "offered",
+          "offered_at": "2026-12-09T22:07:43.149Z"
+        }
+      ]
+    },
+    {
+      "session": {
+        "session_id": "gem_8c129b5f77c7",
+        "ticket_ref": "GEM-DEMO-298",
+        "visit_date": "2026-12-10",
+        "name": "Explorer",
+        "theme": "royal_icons",
+        "interests": [
+          "royal_icons",
+          "architecture"
+        ],
+        "special_needs": [],
+        "group_type": "solo",
+        "time_budget_min": 120,
+        "pharaoh_match": "ramses_ii",
+        "avatar_config": {
+          "base_character": "explorer",
+          "headwear": "nemes",
+          "badge_color": "#C88A2E"
+        },
+        "language": "en",
+        "onboarding_completed": false,
+        "saved_programme_ids": [],
+        "unlocked_fog_gallery_ids": [],
+        "ramses_quest_completed": false,
+        "completed_artifact_ids": [],
+        "current_location": {
+          "x": 110,
+          "y": 500
+        },
+        "current_gallery_id": "grand-hall",
+        "location_expires_at": "2026-12-10T22:15:18.696Z",
+        "gallery_dwell_seconds": {
+          "grand-hall": 30
+        },
+        "artifact_dwell_seconds": {},
+        "created_at": "2026-12-09T22:15:18.696Z",
+        "updated_at": "2026-12-09T22:15:18.696Z"
+      },
+      "route": null,
+      "ledger": [],
+      "vouchers": [],
+      "feedback": null,
+      "discovery_hooks": []
+    },
+    {
+      "session": {
+        "session_id": "gem_e59c58b78369",
+        "ticket_ref": "GEM-DEMO-298",
+        "visit_date": "2026-12-10",
+        "name": "Explorer",
+        "theme": "royal_icons",
+        "interests": [
+          "royal_icons",
+          "architecture"
+        ],
+        "special_needs": [],
+        "group_type": "solo",
+        "time_budget_min": 120,
+        "pharaoh_match": "ramses_ii",
+        "avatar_config": {
+          "base_character": "explorer",
+          "headwear": "nemes",
+          "badge_color": "#C88A2E"
+        },
+        "language": "en",
+        "onboarding_completed": false,
+        "saved_programme_ids": [],
+        "unlocked_fog_gallery_ids": [
+          "pyramids-vista-corridor"
+        ],
+        "ramses_quest_completed": true,
+        "completed_artifact_ids": [
+          "art-ramses-ii",
+          "art-senusret-pillars",
+          "art-khufu-boat",
+          "art-khafre-diorite",
+          "art-vista-alabaster-niche",
+          "art-akhenaten-colossus"
+        ],
+        "current_location": {
+          "x": 670,
+          "y": 430
+        },
+        "current_gallery_id": "gallery-new-kingdom",
+        "location_expires_at": "2026-12-10T22:15:18.703Z",
+        "gallery_dwell_seconds": {
+          "grand-hall": 30
+        },
+        "artifact_dwell_seconds": {
+          "art-ramses-ii": 90,
+          "art-senusret-pillars": 90,
+          "art-khufu-boat": 90,
+          "art-khafre-diorite": 90,
+          "art-vista-alabaster-niche": 90,
+          "art-akhenaten-colossus": 90
+        },
+        "created_at": "2026-12-09T22:15:18.703Z",
+        "updated_at": "2026-12-09T22:24:34.504Z"
+      },
+      "route": {
+        "route_id": "rt_1f3111d0e2",
+        "session_id": "gem_e59c58b78369",
+        "generated_at": "2026-12-09T22:24:29.340Z",
+        "total_estimated_min": 128,
+        "total_walk_min": 21,
+        "total_walk_distance_m": 505,
+        "accessible_only": false,
+        "stops": [
+          {
+            "order": 1,
+            "gallery_id": "grand-hall",
+            "gallery_name": {
+              "en": "Grand Hall (Atrium)",
+              "ar": "البهو العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-ramses-ii",
+              "art-merenptah-column"
+            ],
+            "estimated_duration_min": 15,
+            "walk_from_prev_min": 0,
+            "walk_distance_m": 0,
+            "transition_path": [
+              "grand-hall"
+            ],
+            "scenic_score": 89,
+            "crowd_level": "low",
+            "crowd_density": 0.42,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-ramses-ii"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Universal Opening Quest: Snap a photo with Ramses II to unlock your full journey.",
+              "ar": "المهمة الافتتاحية: التقط صورة مع تمثال رمسيس الثاني لفتح مسارك الكامل."
+            },
+            "status": "completed"
+          },
+          {
+            "order": 2,
+            "gallery_id": "grand-staircase",
+            "gallery_name": {
+              "en": "Grand Staircase",
+              "ar": "الدرج العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 4,
+            "walk_distance_m": 60,
+            "transition_path": [
+              "grand-hall",
+              "grand-staircase"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 0,
+              "to_floor": 1,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 98,
+            "crowd_level": "moderate",
+            "crowd_density": 0.48,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx",
+              "art-staircase-vista"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "completed"
+          },
+          {
+            "order": 3,
+            "gallery_id": "khufu-boat-hall",
+            "gallery_name": {
+              "en": "Khufu Solar Boat Pavilion",
+              "ar": "متحف مركب الملك خوفو الشمسي"
+            },
+            "featured_artifact_ids": [
+              "art-khufu-boat",
+              "art-khufu-holo-assembly"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 6,
+            "walk_distance_m": 160,
+            "transition_path": [
+              "grand-staircase",
+              "gallery-old-kingdom",
+              "khufu-boat-hall"
+            ],
+            "scenic_score": 90,
+            "crowd_level": "low",
+            "crowd_density": 0.35,
+            "step_free_verified": false,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-khufu-boat"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "completed"
+          },
+          {
+            "order": 4,
+            "gallery_id": "gallery-old-kingdom",
+            "gallery_name": {
+              "en": "Gallery 2: Old Kingdom (Age of Pyramids)",
+              "ar": "القاعة 2: الدولة القديمة (عصر بناة الأهرام)"
+            },
+            "featured_artifact_ids": [
+              "art-khafre-diorite",
+              "art-hetepheres-canopy"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 3,
+            "walk_distance_m": 75,
+            "transition_path": [
+              "khufu-boat-hall",
+              "gallery-old-kingdom"
+            ],
+            "scenic_score": 87,
+            "crowd_level": "low",
+            "crowd_density": 0.38,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-khafre-diorite",
+              "art-hetepheres-canopy"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "completed"
+          },
+          {
+            "order": 5,
+            "gallery_id": "pyramids-vista-corridor",
+            "gallery_name": {
+              "en": "Pyramids Vista Quiet Corridor",
+              "ar": "ممر إطلالة الأهرامات الهادئ"
+            },
+            "featured_artifact_ids": [
+              "art-vista-alabaster-niche"
+            ],
+            "estimated_duration_min": 10,
+            "walk_from_prev_min": 6,
+            "scenic_score": 95,
+            "crowd_level": "low",
+            "crowd_density": 0.14,
+            "step_free_verified": false,
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Curiosity Discovery Detour (+25 bonus pts on completion): A tranquil Floor 2 glass corridor sits just two minutes away.",
+              "ar": "جولة استكشاف فضولية (+25 نقطة إضافية عند الإتمام): يقع هذا الممر الزجاجي الهادئ في الطابق الثاني على بُعد دقيقتين فقط."
+            },
+            "status": "completed",
+            "walk_distance_m": 150,
+            "transition_path": [
+              "gallery-old-kingdom",
+              "grand-staircase",
+              "pyramids-vista-corridor"
+            ],
+            "floor_transfer": {
+              "type": "stairs",
+              "from_floor": 1,
+              "to_floor": 2,
+              "floors": 1,
+              "minutes": 1
+            }
+          },
+          {
+            "order": 6,
+            "gallery_id": "gallery-new-kingdom",
+            "gallery_name": {
+              "en": "Gallery 4: New Kingdom Splendor",
+              "ar": "القاعة 4: أوج الدولة الحديثة"
+            },
+            "featured_artifact_ids": [
+              "art-akhenaten-colossus",
+              "art-thutmose-stele"
+            ],
+            "estimated_duration_min": 22,
+            "walk_from_prev_min": 2,
+            "scenic_score": 95,
+            "crowd_level": "low",
+            "crowd_density": 0.44,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-akhenaten-colossus"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Curiosity Discovery Detour (+15 bonus pts on completion): Walk a few minutes east on Floor 2 into New Kingdom Splendor.",
+              "ar": "جولة استكشاف فضولية (+15 نقطة إضافية عند الإتمام): سر بضع دقائق شرقاً في الطابق الثاني نحو قاعة أوج الدولة الحديثة."
+            },
+            "status": "completed",
+            "walk_distance_m": 60,
+            "transition_path": [
+              "pyramids-vista-corridor",
+              "gallery-new-kingdom"
+            ]
+          }
+        ],
+        "crowd_reroute_applied": false,
+        "closing_time_capped": false,
+        "preserved_completed_count": 5
+      },
+      "ledger": [
+        {
+          "event_id": "ev_437bbd457e",
+          "idempotency_key": "checkin:photo_quest:art-ramses-ii",
+          "session_id": "gem_e59c58b78369",
+          "type": "photo_quest",
+          "target_id": "art-ramses-ii",
+          "points_delta": 25,
+          "timestamp": "2026-12-09T22:15:25.098Z"
+        },
+        {
+          "event_id": "ev_c269c8121d",
+          "idempotency_key": "checkin:qr_scan:art-senusret-pillars",
+          "session_id": "gem_e59c58b78369",
+          "type": "checkin",
+          "target_id": "art-senusret-pillars",
+          "points_delta": 10,
+          "timestamp": "2026-12-09T22:15:40.946Z"
+        },
+        {
+          "event_id": "ev_c3d6081bc6",
+          "idempotency_key": "checkin:qr_scan:art-khufu-boat",
+          "session_id": "gem_e59c58b78369",
+          "type": "checkin",
+          "target_id": "art-khufu-boat",
+          "points_delta": 20,
+          "timestamp": "2026-12-09T22:15:42.619Z"
+        },
+        {
+          "event_id": "ev_ae72fbfe53",
+          "idempotency_key": "checkin:qr_scan:art-khafre-diorite",
+          "session_id": "gem_e59c58b78369",
+          "type": "checkin",
+          "target_id": "art-khafre-diorite",
+          "points_delta": 10,
+          "timestamp": "2026-12-09T22:15:43.843Z"
+        },
+        {
+          "event_id": "ev_ed8ba9508c",
+          "idempotency_key": "fog:pyramids-vista-corridor",
+          "session_id": "gem_e59c58b78369",
+          "type": "fog_clear",
+          "target_id": "pyramids-vista-corridor",
+          "points_delta": 20,
+          "timestamp": "2026-12-09T22:17:53.241Z"
+        },
+        {
+          "event_id": "ev_afdef775ea",
+          "idempotency_key": "checkin:qr_scan:art-vista-alabaster-niche",
+          "session_id": "gem_e59c58b78369",
+          "type": "checkin",
+          "target_id": "art-vista-alabaster-niche",
+          "points_delta": 20,
+          "timestamp": "2026-12-09T22:17:53.241Z"
+        },
+        {
+          "event_id": "ev_67bd320ced",
+          "idempotency_key": "discovery-hook:pyramids-vista-corridor",
+          "session_id": "gem_e59c58b78369",
+          "type": "discovery_hook",
+          "target_id": "pyramids-vista-corridor",
+          "points_delta": 25,
+          "timestamp": "2026-12-09T22:17:53.242Z"
+        },
+        {
+          "event_id": "ev_6c55d28100",
+          "idempotency_key": "checkin:qr_scan:art-akhenaten-colossus",
+          "session_id": "gem_e59c58b78369",
+          "type": "checkin",
+          "target_id": "art-akhenaten-colossus",
+          "points_delta": 10,
+          "timestamp": "2026-12-09T22:24:34.498Z"
+        },
+        {
+          "event_id": "ev_8554b9eb90",
+          "idempotency_key": "discovery-hook:gallery-new-kingdom",
+          "session_id": "gem_e59c58b78369",
+          "type": "discovery_hook",
+          "target_id": "gallery-new-kingdom",
+          "points_delta": 15,
+          "timestamp": "2026-12-09T22:24:34.501Z"
+        }
+      ],
+      "vouchers": [],
+      "feedback": null,
+      "discovery_hooks": [
+        {
+          "offer_id": "dh_9fc8b75394",
+          "hook_id": "hook-staircase-vista-photo",
+          "trigger": "gallery_completed",
+          "source_gallery_id": "grand-hall",
+          "target_gallery_id": "pyramids-vista-corridor",
+          "target_gallery_name": {
+            "en": "Pyramids Vista Quiet Corridor",
+            "ar": "ممر إطلالة الأهرامات الهادئ"
+          },
+          "target_artifact_id": "art-vista-alabaster-niche",
+          "matched_interest_tags": [
+            "architecture",
+            "royal_icons"
+          ],
+          "historical_connection": {
+            "en": "Extending the Grand Staircase's alignment with the Giza Plateau to GEM's quietest alabaster-framed pyramid sightline.",
+            "ar": "امتداد لمحور الدرج العظيم المتجه نحو هضبة الجيزة وصولاً إلى أهدأ إطار من الألبستر يجمع أهرامات الجيزة الثلاثة."
+          },
+          "question": {
+            "en": "Loved the Grand Staircase's Giza window? There is an overlooked alabaster corridor nearby that frames all three pyramids in quiet light — can you find its secret angle?",
+            "ar": "أعجبتك نافذة الأهرامات في الدرج العظيم؟ يوجد ممر ألبستر هادئ قريب يجمع الأهرامات الثلاثة في إطار واحد بعيداً عن الزحام — هل يمكنك العثور على زاويته السرية؟"
+          },
+          "teaser_hint": {
+            "en": "A tranquil Floor 2 glass corridor sits just two minutes away.",
+            "ar": "يقع هذا الممر الزجاجي الهادئ في الطابق الثاني على بُعد دقيقتين فقط."
+          },
+          "estimated_walk_min": 8,
+          "estimated_duration_min": 10,
+          "step_free_verified": true,
+          "crowd_level": "low",
+          "bonus_points": 25,
+          "is_overlooked_gem": true,
+          "status": "offered",
+          "offered_at": "2026-12-09T22:15:25.099Z"
+        },
+        {
+          "offer_id": "dh_c1ed4b8637",
+          "hook_id": "hook-staircase-vista-photo",
+          "trigger": "gallery_completed",
+          "source_gallery_id": "grand-staircase",
+          "target_gallery_id": "pyramids-vista-corridor",
+          "target_gallery_name": {
+            "en": "Pyramids Vista Quiet Corridor",
+            "ar": "ممر إطلالة الأهرامات الهادئ"
+          },
+          "target_artifact_id": "art-vista-alabaster-niche",
+          "matched_interest_tags": [
+            "architecture",
+            "royal_icons"
+          ],
+          "historical_connection": {
+            "en": "Extending the Grand Staircase's alignment with the Giza Plateau to GEM's quietest alabaster-framed pyramid sightline.",
+            "ar": "امتداد لمحور الدرج العظيم المتجه نحو هضبة الجيزة وصولاً إلى أهدأ إطار من الألبستر يجمع أهرامات الجيزة الثلاثة."
+          },
+          "question": {
+            "en": "Loved the Grand Staircase's Giza window? There is an overlooked alabaster corridor nearby that frames all three pyramids in quiet light — can you find its secret angle?",
+            "ar": "أعجبتك نافذة الأهرامات في الدرج العظيم؟ يوجد ممر ألبستر هادئ قريب يجمع الأهرامات الثلاثة في إطار واحد بعيداً عن الزحام — هل يمكنك العثور على زاويته السرية؟"
+          },
+          "teaser_hint": {
+            "en": "A tranquil Floor 2 glass corridor sits just two minutes away.",
+            "ar": "يقع هذا الممر الزجاجي الهادئ في الطابق الثاني على بُعد دقيقتين فقط."
+          },
+          "estimated_walk_min": 4,
+          "estimated_duration_min": 10,
+          "step_free_verified": true,
+          "crowd_level": "low",
+          "bonus_points": 25,
+          "is_overlooked_gem": true,
+          "status": "offered",
+          "offered_at": "2026-12-09T22:15:40.952Z"
+        },
+        {
+          "offer_id": "dh_9aeceb306f",
+          "hook_id": "hook-tut-newkingdom-amarna",
+          "trigger": "gallery_completed",
+          "source_gallery_id": "khufu-boat-hall",
+          "target_gallery_id": "gallery-new-kingdom",
+          "target_gallery_name": {
+            "en": "Gallery 4: New Kingdom Splendor",
+            "ar": "القاعة 4: أوج الدولة الحديثة"
+          },
+          "target_artifact_id": "art-akhenaten-colossus",
+          "matched_interest_tags": [
+            "royal_icons",
+            "sculptures",
+            "architecture"
+          ],
+          "historical_connection": {
+            "en": "Tutankhamun's Golden Throne still bears the solar rays of the Aten — directly linking him to the revolutionary Amarna reign in Gallery 4.",
+            "ar": "لا يزال عرش توت عنخ آمون الذهبي يحمل أشعة قرص الشمس آتون، مما يربطه مباشرة بعصر العمارنة الثوري في القاعة 4."
+          },
+          "question": {
+            "en": "Tutankhamun's golden throne still glows beneath the rays of the Aten sun disk — which bold pharaoh broke 1,500 years of artistic rules just before him?",
+            "ar": "لا يزال عرش توت عنخ آمون الذهبي يتألق تحت أشعة قرص آتون — من هو الملك الجريء الذي كسر 1500 عام من تقاليد الفن قبله مباشرة؟"
+          },
+          "teaser_hint": {
+            "en": "Walk a few minutes east on Floor 2 into New Kingdom Splendor.",
+            "ar": "سر بضع دقائق شرقاً في الطابق الثاني نحو قاعة أوج الدولة الحديثة."
+          },
+          "estimated_walk_min": 8,
+          "estimated_duration_min": 22,
+          "step_free_verified": true,
+          "crowd_level": "low",
+          "bonus_points": 15,
+          "is_overlooked_gem": false,
+          "status": "completed",
+          "offered_at": "2026-12-09T22:15:42.620Z",
+          "responded_at": "2026-12-09T22:24:29.340Z",
+          "completed_at": "2026-12-09T22:24:34.501Z",
+          "arrival_reveal": {
+            "en": "Akhenaten's Sandstone Colossus reveals the revolutionary Amarna art style that reshaped Egypt just before Tutankhamun's reign.",
+            "ar": "يكشف التمثال الضخم لإخناتون عن فن العمارنة الثوري الذي غيّر ملامح الفن المصري قبيل عهد توت عنخ آمون."
+          },
+          "points_awarded": 15
+        },
+        {
+          "offer_id": "dh_43e829011c",
+          "hook_id": "hook-staircase-vista-photo",
+          "trigger": "gallery_completed",
+          "source_gallery_id": "gallery-old-kingdom",
+          "target_gallery_id": "pyramids-vista-corridor",
+          "target_gallery_name": {
+            "en": "Pyramids Vista Quiet Corridor",
+            "ar": "ممر إطلالة الأهرامات الهادئ"
+          },
+          "target_artifact_id": "art-vista-alabaster-niche",
+          "matched_interest_tags": [
+            "architecture",
+            "royal_icons"
+          ],
+          "historical_connection": {
+            "en": "Extending the Grand Staircase's alignment with the Giza Plateau to GEM's quietest alabaster-framed pyramid sightline.",
+            "ar": "امتداد لمحور الدرج العظيم المتجه نحو هضبة الجيزة وصولاً إلى أهدأ إطار من الألبستر يجمع أهرامات الجيزة الثلاثة."
+          },
+          "question": {
+            "en": "Loved the Grand Staircase's Giza window? There is an overlooked alabaster corridor nearby that frames all three pyramids in quiet light — can you find its secret angle?",
+            "ar": "أعجبتك نافذة الأهرامات في الدرج العظيم؟ يوجد ممر ألبستر هادئ قريب يجمع الأهرامات الثلاثة في إطار واحد بعيداً عن الزحام — هل يمكنك العثور على زاويته السرية؟"
+          },
+          "teaser_hint": {
+            "en": "A tranquil Floor 2 glass corridor sits just two minutes away.",
+            "ar": "يقع هذا الممر الزجاجي الهادئ في الطابق الثاني على بُعد دقيقتين فقط."
+          },
+          "estimated_walk_min": 6,
+          "estimated_duration_min": 10,
+          "step_free_verified": false,
+          "crowd_level": "low",
+          "bonus_points": 25,
+          "is_overlooked_gem": true,
+          "status": "completed",
+          "offered_at": "2026-12-09T22:15:43.844Z",
+          "responded_at": "2026-12-09T22:17:11.328Z",
+          "completed_at": "2026-12-09T22:17:53.242Z",
+          "arrival_reveal": {
+            "en": "You discovered the Secret Alabaster Pyramids Frame: translucent stone niches frame Khufu, Khafre, and Menkaure without the main staircase crowds.",
+            "ar": "لقد اكتشفت إطار الألبستر السري للأهرامات: تؤطّر جدران الألبستر الشفافة أهرامات خوفو وخفرع ومنقرع في هدوء تام."
+          },
+          "points_awarded": 25
+        }
+      ]
+    }
+  ]
+}

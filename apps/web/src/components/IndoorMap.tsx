@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CheckinResponse, VisitorSession } from '@gem/shared';
-import { apiClient } from '../api/client.js';
-import { useI18n } from '../i18n.js';
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useJourney } from '@/context/JourneyContext';
 import {
   BASE_HALL_HEIGHT_M,
   BASE_HALL_WIDTH_M,
@@ -22,20 +22,19 @@ import {
   type MeterPoint,
   type RoomScalePreset,
   type VirtualArtifactSpot,
-} from '../map/indoorPdr.js';
+} from '@/map/indoorPdr';
 
 type SensorState = 'idle' | 'active' | 'denied' | 'unsupported';
 type ControlMode = 'sensors' | 'sim';
 
 interface IndoorMapProps {
-  session: VisitorSession | null;
-  onPointsUpdated?: (totalPoints: number) => void;
+  onSelectArtifact?: (artifactId: string) => void;
 }
 
 const PX_PER_METER = 34;
 
-export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
-  const { lang, t } = useI18n();
+export function IndoorMap({ onSelectArtifact }: IndoorMapProps) {
+  const { checkedInArtifacts, performCheckIn } = useJourney();
 
   // Room scale & layout state
   const [scalePreset, setScalePreset] = useState<RoomScalePreset>('compact');
@@ -47,7 +46,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     [scaleMultiplier],
   );
 
-  // Editable artifact positions in base coordinates (automatically scaled with room preset)
+  // Editable artifact positions in base coordinates
   const [artifactSpots, setArtifactSpots] = useState<VirtualArtifactSpot[]>(
     DEFAULT_VIRTUAL_ARTIFACTS,
   );
@@ -64,7 +63,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
   const [playerPos, setPlayerPos] = useState<MeterPoint>(() =>
     scalePoint(START_ANCHOR_BASE, ROOM_SCALE_CONFIG.compact.multiplier),
   );
-  const [headingDeg, setHeadingDeg] = useState<number>(0); // 0° = Straight ahead (Up on map)
+  const [headingDeg, setHeadingDeg] = useState<number>(0);
   const [stepCount, setStepCount] = useState<number>(0);
   const [distanceWalkedM, setDistanceWalkedM] = useState<number>(0);
   const [trail, setTrail] = useState<MeterPoint[]>(() => [
@@ -77,26 +76,22 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
   const [cameraCenter, setCameraCenter] = useState<MeterPoint>(() =>
     scalePoint(START_ANCHOR_BASE, ROOM_SCALE_CONFIG.compact.multiplier),
   );
-  const [zoomScale, setZoomScale] = useState<number>(1.35);
+  const [zoomScale, setZoomScale] = useState<number>(1.25);
   const [tilt3D, setTilt3D] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [movingSlot, setMovingSlot] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>({
     width: 390,
-    height: 520,
+    height: 480,
   });
 
-  // Discovery / Check-in / Quiz State
-  const [discoveredIds, setDiscoveredIds] = useState<string[]>(
-    session?.completed_artifact_ids ?? [],
-  );
+  // Discovery / Check-in State
   const [dismissedId, setDismissedId] = useState<string | null>(null);
-  const [checkinFeedback, setCheckinFeedback] = useState<CheckinResponse | null>(null);
+  const [checkinMsg, setCheckinMsg] = useState<string | null>(null);
   const [checkingIn, setCheckingIn] = useState<boolean>(false);
-  const [quizOpenFor, setQuizOpenFor] = useState<string | null>(null);
 
-  // Mutable refs for zero-lag 60Hz IMU event listeners
+  // Mutable refs for zero-lag 60Hz IMU listeners
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stepDetectorRef = useRef(new StepDetector());
   const rawCompassRef = useRef<number | null>(null);
@@ -125,16 +120,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     window.setTimeout(() => setToast(null), 2400);
   }, []);
 
-  // Sync discovered IDs from session
-  useEffect(() => {
-    if (session?.completed_artifact_ids?.length) {
-      setDiscoveredIds((prev) =>
-        Array.from(new Set([...prev, ...session.completed_artifact_ids])),
-      );
-    }
-  }, [session?.completed_artifact_ids]);
-
-  // Measure viewport cleanly
+  // Measure viewport
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -150,7 +136,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     return () => ro.disconnect();
   }, []);
 
-  // Keep camera following explorer when followPlayer is enabled
+  // Keep camera following explorer
   useEffect(() => {
     if (followPlayer) {
       setCameraCenter(playerPos);
@@ -171,15 +157,11 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     setFollowPlayer(true);
   }, []);
 
-  // Reset to Start Anchor & calibrate current phone direction as "Forward (0°)"
+  // Reset to Start Anchor & calibrate current phone direction as Forward (0°)
   const handleResetToStartAnchor = useCallback(() => {
     const anchor = scalePoint(START_ANCHOR_BASE, scaleMultiplier);
     stepDetectorRef.current.reset();
-    if (rawCompassRef.current !== null) {
-      compassOffsetRef.current = rawCompassRef.current;
-    } else {
-      compassOffsetRef.current = null;
-    }
+    compassOffsetRef.current = rawCompassRef.current;
     setHeadingDeg(0);
     setPlayerPos(anchor);
     setCameraCenter(anchor);
@@ -188,14 +170,9 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     setDistanceWalkedM(0);
     setFollowPlayer(true);
     setDismissedId(null);
-    flashToast(
-      lang === 'ar'
-        ? 'تمت المعايرة عند نقطة البداية (الأمام = اتجاهك الحالي)'
-        : 'Anchored at Start! Your current facing direction is now straight ahead.',
-    );
-  }, [scaleMultiplier, lang, flashToast]);
+    flashToast('Anchored at Start! Your current facing direction is straight ahead.');
+  }, [scaleMultiplier, flashToast]);
 
-  // Switch between Small Room (3-5m) and Hall (5-10m)
   const handleScaleChange = useCallback(
     (nextPreset: RoomScalePreset) => {
       const cfg = ROOM_SCALE_CONFIG[nextPreset];
@@ -208,37 +185,28 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
       setStepCount(0);
       setDistanceWalkedM(0);
       setFollowPlayer(true);
-      flashToast(
-        lang === 'ar'
-          ? `تم التبديل إلى: ${cfg.label.ar}`
-          : `Switched floor scale: ${cfg.label.en}`,
-      );
+      flashToast(`Switched floor scale: ${cfg.label}`);
     },
-    [lang, flashToast],
+    [flashToast],
   );
 
-  // Re-anchor player cleanly at a specific artifact (eliminates step drift)
   const handleReAnchorAt = useCallback(
     (pt: MeterPoint, name: string) => {
       setPlayerPos(pt);
       setCameraCenter(pt);
       setTrail((prev) => [...prev.slice(-59), pt]);
       setFollowPlayer(true);
-      flashToast(
-        lang === 'ar' ? `تم تثبيت موقعك عند ${name}` : `Re-anchored at ${name}`,
-      );
+      flashToast(`Re-anchored at ${name}`);
     },
-    [lang, flashToast],
+    [flashToast],
   );
 
-  // Request iOS Safari / Android Chrome Motion & Compass sensors inside a single user tap
+  // Enable iOS Safari / Android Chrome Motion & Compass sensors inside a single user tap
   const handleEnableSensors = useCallback(async () => {
     if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
       setSensorState('unsupported');
       setSensorMsg(
-        lang === 'ar'
-          ? 'هذا الجهاز لا يدعم مستشعر الخطوات. استخدم وضع المحاكاة أو زر "+1 خطوة".'
-          : 'Motion sensors unavailable on this device. Use Sim mode or the +1 Step button.',
+        'Motion sensors unavailable on this device. Use Sim mode or the +1 Step button.',
       );
       return;
     }
@@ -249,11 +217,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
       location.hostname !== '127.0.0.1'
     ) {
       setSensorState('denied');
-      setSensorMsg(
-        lang === 'ar'
-          ? 'مستشعرات الهاتف تتطلب رابط HTTPS.'
-          : 'Phone motion sensors require HTTPS.',
-      );
+      setSensorMsg('Phone motion sensors require HTTPS.');
       return;
     }
 
@@ -269,11 +233,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         const res = await MotionCtor.requestPermission();
         if (res !== 'granted') {
           setSensorState('denied');
-          setSensorMsg(
-            lang === 'ar'
-              ? 'تم رفض إذن مستشعر الحركة. أعد تحميل الصفحة للمحاولة مجدداً.'
-              : 'Motion permission denied. Reload the page to try again.',
-          );
+          setSensorMsg('Motion permission denied. Reload the page to try again.');
           return;
         }
       }
@@ -282,36 +242,24 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         const res = await OrientCtor.requestPermission();
         if (res !== 'granted') {
           setSensorState('denied');
-          setSensorMsg(
-            lang === 'ar'
-              ? 'تم رفض إذن البوصلة.'
-              : 'Compass orientation permission denied.',
-          );
+          setSensorMsg('Compass orientation permission denied.');
           return;
         }
       }
 
       stepDetectorRef.current.reset();
-      compassOffsetRef.current = rawCompassRef.current; // Calibrate current facing direction as 0° Forward
+      compassOffsetRef.current = rawCompassRef.current;
       setSensorMsg(null);
       setSensorState('active');
       setControlMode('sensors');
-      flashToast(
-        lang === 'ar'
-          ? 'البوصلة وعداد الخطوات قيد العمل! ابدأ المشي للأمام.'
-          : 'Compass & step counter active! Walk forward toward Ramses II.',
-      );
+      flashToast('Compass & step counter active! Walk forward toward Ramses II.');
     } catch {
       setSensorState('denied');
-      setSensorMsg(
-        lang === 'ar'
-          ? 'تعذر تفعيل المستشعرات على هذا المتصفح.'
-          : 'Could not enable motion/compass sensors on this browser.',
-      );
+      setSensorMsg('Could not enable motion/compass sensors on this browser.');
     }
-  }, [lang, flashToast]);
+  }, [flashToast]);
 
-  // Attach real-time 60Hz accelerometer + compass listeners when sensors are active
+  // Real-time 60Hz accelerometer + compass listeners
   useEffect(() => {
     if (sensorState !== 'active' || controlMode !== 'sensors') return;
 
@@ -348,7 +296,6 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         360,
       );
 
-      // Update lightweight motion meter at ~10Hz (zero React overhead)
       if (now - lastPulseUpdateRef.current > 100) {
         lastPulseUpdateRef.current = now;
         setMotionPulse(Math.min(1, Math.max(0, Math.abs(dynamicMag) / 2.5)));
@@ -359,7 +306,6 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
       }
     };
 
-    // Android Chrome prefers deviceorientationabsolute when available
     const useAbsolute = 'ondeviceorientationabsolute' in window;
     if (useAbsolute) {
       window.addEventListener(
@@ -384,7 +330,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     };
   }, [sensorState, controlMode, takeStep]);
 
-  // Compute live scaled positions & distances for all 4 virtual artifacts
+  // Enrich the 4 virtual artifacts with live meter distances & directional hints
   const enrichedArtifacts = useMemo(() => {
     return artifactSpots.map((spot) => {
       const artifact = resolveArtifactById(spot.artifact_id);
@@ -392,19 +338,19 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
       const distanceM = distMeters(playerPos, pos);
       const bearing = bearingInHall(playerPos, pos);
       const inRange = distanceM <= detectionRadiusM;
-      const discovered = discoveredIds.includes(artifact.id);
+      const discovered = checkedInArtifacts.includes(artifact.id);
       return {
         spot,
         artifact,
         pos,
         distanceM,
         bearing,
-        hint: relativeDirectionHint(headingDeg, bearing, lang),
+        hint: relativeDirectionHint(headingDeg, bearing),
         inRange,
         discovered,
       };
     });
-  }, [artifactSpots, scaleMultiplier, playerPos, detectionRadiusM, discoveredIds, headingDeg, lang]);
+  }, [artifactSpots, scaleMultiplier, playerPos, detectionRadiusM, checkedInArtifacts, headingDeg]);
 
   const closestItem = useMemo(() => {
     if (enrichedArtifacts.length === 0) return null;
@@ -418,7 +364,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     return inside[0] ?? null;
   }, [enrichedArtifacts]);
 
-  // Trigger subtle haptic vibration + backend location sync when stepping near an artifact
+  // Subtle haptic pulse whenever entering a new artifact's proximity ring
   useEffect(() => {
     const detectedId = nearbyItem?.artifact.id ?? null;
     if (detectedId && detectedId !== lastDetectedIdRef.current) {
@@ -426,29 +372,13 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         navigator.vibrate([50, 35, 70]);
       }
       setDismissedId(null);
-      setCheckinFeedback(null);
-      setQuizOpenFor(null);
-
-      const sid = session?.session_id ?? localStorage.getItem('gem_session_id');
-      if (sid && nearbyItem) {
-        apiClient
-          .updateLocation(sid, {
-            coords: nearbyItem.artifact.coords,
-            source: controlMode === 'sensors' ? 'indoor_ble_wifi' : 'simulated_walk',
-            dwell_seconds_delta: 20,
-          })
-          .then((res) => {
-            if (onPointsUpdated) onPointsUpdated(res.total_points);
-          })
-          .catch(() => undefined);
-      }
+      setCheckinMsg(null);
     } else if (!detectedId) {
       setDismissedId(null);
     }
     lastDetectedIdRef.current = detectedId;
-  }, [nearbyItem, session?.session_id, controlMode, onPointsUpdated]);
+  }, [nearbyItem]);
 
-  // Convert screen tap on viewport -> virtual hall meter point
   const clientToHallMeters = useCallback(
     (clientX: number, clientY: number): MeterPoint | null => {
       const el = viewportRef.current;
@@ -500,7 +430,6 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     const pt = clientToHallMeters(e.clientX, e.clientY);
     if (!pt) return;
 
-    // Relocate an artifact spot if in placement mode
     if (movingSlot !== null) {
       const basePt: MeterPoint = {
         x: Number((pt.x / scaleMultiplier).toFixed(2)),
@@ -509,16 +438,11 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
       setArtifactSpots((prev) =>
         prev.map((s) => (s.slot === movingSlot ? { ...s, pos: basePt } : s)),
       );
-      flashToast(
-        lang === 'ar'
-          ? `تم نقل الأثر #${movingSlot} على الخريطة!`
-          : `Moved Artifact #${movingSlot} on the floor plan!`,
-      );
+      flashToast(`Moved Artifact #${movingSlot} on the floor plan!`);
       setMovingSlot(null);
       return;
     }
 
-    // In Sim mode, tapping anywhere on the floor plan walks the avatar directly there
     if (controlMode === 'sim') {
       const b = bearingInHall(playerPos, pt);
       const d = distMeters(playerPos, pt);
@@ -530,52 +454,20 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     }
   };
 
-  const handleCheckin = async (artifactId: string, isRamses?: boolean) => {
-    const sid = session?.session_id ?? localStorage.getItem('gem_session_id');
+  const handleCheckin = async (artifactId: string, name: string) => {
     setCheckingIn(true);
     try {
-      if (sid) {
-        const res = await apiClient.checkin(sid, {
-          type: isRamses ? 'photo_quest' : 'qr_scan',
-          artifact_id: artifactId,
-        });
-        setCheckinFeedback(res);
-        setDiscoveredIds((prev) => Array.from(new Set([...prev, artifactId])));
-        if (onPointsUpdated) onPointsUpdated(res.total_points);
+      const res = await performCheckIn({ artifactId, method: 'gps' });
+      if (res) {
+        setCheckinMsg(`Checked in at ${name} (+${res.pointsAwarded} pts)!`);
       } else {
-        setDiscoveredIds((prev) => Array.from(new Set([...prev, artifactId])));
+        setCheckinMsg(`Discovered ${name}!`);
       }
-    } catch {
-      setDiscoveredIds((prev) => Array.from(new Set([...prev, artifactId])));
     } finally {
       setCheckingIn(false);
     }
   };
 
-  const handleQuizAnswer = async (artifactId: string, optionId: string) => {
-    const sid = session?.session_id ?? localStorage.getItem('gem_session_id');
-    if (!sid) return;
-    setCheckingIn(true);
-    try {
-      const res = await apiClient.checkin(sid, {
-        type: 'quiz',
-        artifact_id: artifactId,
-        quiz_option_id: optionId,
-      });
-      setCheckinFeedback(res);
-      if (res.accepted) {
-        setDiscoveredIds((prev) => Array.from(new Set([...prev, artifactId])));
-        setQuizOpenFor(null);
-        if (onPointsUpdated) onPointsUpdated(res.total_points);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setCheckingIn(false);
-    }
-  };
-
-  // Compute SVG map camera transform (pure GPU translate3d — locked 60fps!)
   const mapWidthPx = hallWidthM * PX_PER_METER;
   const mapHeightPx = hallHeightM * PX_PER_METER;
   const offsetX = viewportSize.width / 2 - cameraCenter.x * PX_PER_METER * zoomScale;
@@ -589,8 +481,11 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
     .join(' ');
 
   return (
-    <section className={`pdr-stage ${movingSlot !== null ? 'placing-mode' : ''}`}>
-      {/* Ultra-Fast 60fps Virtual Museum Floor Plan Viewport */}
+    <section
+      aria-label="Live indoor museum floorplan"
+      className={`pdr-stage ${movingSlot !== null ? 'placing-mode' : ''}`}
+    >
+      {/* 60fps Virtual Museum Floor Plan Viewport */}
       <div
         ref={viewportRef}
         className={`pdr-viewport ${tilt3D && movingSlot === null ? 'tilt-3d' : ''}`}
@@ -616,7 +511,6 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
             className="pdr-floor-svg"
           >
             <defs>
-              {/* Crisp 1-meter floor tile grid so every step is visually tangible */}
               <pattern
                 id="gem-meter-grid"
                 width={PX_PER_METER}
@@ -680,7 +574,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                     fontWeight="700"
                     letterSpacing="0.04em"
                   >
-                    {t(z.label)}
+                    {z.label}
                   </text>
                 </g>
               );
@@ -700,7 +594,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               strokeWidth="1.5"
             />
 
-            {/* Architectural Entrance Columns */}
+            {/* Entrance Columns */}
             {[6.2, 11.8].map((cx) =>
               [15.8, 17.8].map((cy) => (
                 <circle
@@ -735,7 +629,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                 fontSize="10"
                 fontWeight="800"
               >
-                {t({ en: 'START ANCHOR', ar: 'نقطة البداية' })}
+                START ANCHOR
               </text>
             </g>
 
@@ -771,16 +665,10 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               const cx = item.pos.x * PX_PER_METER;
               const cy = item.pos.y * PX_PER_METER;
               const rPx = detectionRadiusM * PX_PER_METER;
-              const shortName = (
-                lang === 'ar' ? item.artifact.name_ar : item.artifact.name_en
-              )
-                .split(' ')
-                .slice(0, 2)
-                .join(' ');
+              const shortName = item.artifact.name.split(' ').slice(0, 2).join(' ');
 
               return (
                 <g key={item.spot.slot} transform={`translate(${cx}, ${cy})`}>
-                  {/* Exact Meter Proximity Circle */}
                   <circle
                     r={rPx}
                     fill={item.inRange ? '#10b981' : item.spot.accent}
@@ -789,21 +677,15 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                     strokeWidth={item.inRange ? 3 : 2}
                     strokeDasharray={item.inRange ? undefined : '6 4'}
                   />
-                  {/* Pedestal Base */}
                   <circle
                     r={19}
                     fill={item.inRange ? '#059669' : item.spot.accent}
                     stroke="#ffffff"
                     strokeWidth="3"
                   />
-                  <text
-                    y={6}
-                    textAnchor="middle"
-                    fontSize="18"
-                  >
+                  <text y={6} textAnchor="middle" fontSize="18">
                     {item.spot.icon}
                   </text>
-                  {/* Distance Pill Label */}
                   <rect
                     x={-54}
                     y={23}
@@ -820,10 +702,17 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                     fontSize="10"
                     fontWeight="700"
                   >
-                    {shortName} · {formatShortMeters(item.distanceM, lang)}
+                    {shortName} · {formatShortMeters(item.distanceM)}
                   </text>
                   {item.discovered && (
-                    <circle cx={15} cy={-15} r={8} fill="#10b981" stroke="#ffffff" strokeWidth="2" />
+                    <circle
+                      cx={15}
+                      cy={-15}
+                      r={8}
+                      fill="#10b981"
+                      stroke="#ffffff"
+                      strokeWidth="2"
+                    />
                   )}
                 </g>
               );
@@ -834,7 +723,6 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               transform={`translate(${playerPos.x * PX_PER_METER}, ${playerPos.y * PX_PER_METER})`}
               className="pdr-player-group"
             >
-              {/* Rotating Directional View Cone */}
               <g transform={`rotate(${headingDeg.toFixed(1)})`}>
                 <path
                   d="M 0 0 L -24 -52 A 57 57 0 0 1 24 -52 Z"
@@ -843,16 +731,20 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                 />
                 <polygon points="0,-24 -6,-13 6,-13" fill="#0284c7" />
               </g>
-              {/* Pulsing Radar Ring */}
-              <circle r={24} fill="none" stroke="#0ea5e9" strokeWidth="2" className="pdr-radar-svg" />
-              {/* Explorer Dot */}
+              <circle
+                r={24}
+                fill="none"
+                stroke="#0ea5e9"
+                strokeWidth="2"
+                className="pdr-radar-svg"
+              />
               <circle r={13} fill="#0284c7" stroke="#ffffff" strokeWidth="3.5" />
               <circle r={4} fill="#ffffff" />
             </g>
           </svg>
         </div>
 
-        {/* Scale Bar Legend */}
+        {/* Scale Bar */}
         <div className="pdr-scale-bar" aria-hidden="true">
           <span
             className="pdr-scale-line"
@@ -862,7 +754,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         </div>
       </div>
 
-      {/* Top Crisp HUD (Solid surfaces — zero backdrop-filter lag on iPhone!) */}
+      {/* Top Crisp HUD */}
       <div className="pdr-top-hud">
         <div className="pdr-status-row">
           <div
@@ -872,13 +764,10 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
             <span className="pdr-dot" />
             <span>
               {controlMode === 'sim'
-                ? t({ en: `Sim · ${stepCount} steps`, ar: `محاكاة · ${stepCount} خطوة` })
+                ? `Sim · ${stepCount} steps`
                 : sensorState === 'active'
-                  ? t({
-                      en: `Walking · ${stepCount} steps · ${Math.round(headingDeg)}°`,
-                      ar: `مشي · ${stepCount} خطوة · ${Math.round(headingDeg)}°`,
-                    })
-                  : t({ en: 'Ready at Start Anchor', ar: 'جاهز عند نقطة البداية' })}
+                  ? `Walking · ${stepCount} steps · ${Math.round(headingDeg)}°`
+                  : 'Ready at Start Anchor'}
             </span>
           </div>
 
@@ -888,14 +777,14 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               className={controlMode === 'sensors' ? 'active' : ''}
               onClick={() => setControlMode('sensors')}
             >
-              {t({ en: 'Walk', ar: 'مشي' })}
+              Walk
             </button>
             <button
               type="button"
               className={controlMode === 'sim' ? 'active' : ''}
               onClick={() => setControlMode('sim')}
             >
-              {t({ en: 'Sim', ar: 'تجربة' })}
+              Sim
             </button>
           </div>
         </div>
@@ -918,28 +807,18 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               >
                 <span className="pdr-chip-icon">{item.spot.icon}</span>
                 <div className="pdr-chip-text">
-                  <span className="pdr-chip-name">
-                    {lang === 'ar' ? item.artifact.name_ar : item.artifact.name_en}
-                  </span>
+                  <span className="pdr-chip-name">{item.artifact.name}</span>
                   <span className="pdr-chip-meta">
-                    <strong>{formatShortMeters(item.distanceM, lang)}</strong> · {item.hint}
+                    <strong>{formatShortMeters(item.distanceM)}</strong> · {item.hint}
                   </span>
                 </div>
               </button>
             ))}
         </div>
 
-        {/* 1-Tap Sensor Activation CTA */}
         {controlMode === 'sensors' && sensorState === 'idle' && (
-          <button
-            type="button"
-            className="pdr-cta-btn"
-            onClick={handleEnableSensors}
-          >
-            {t({
-              en: '🧭 Start Walking (Enable Compass & Step Counter)',
-              ar: '🧭 ابدأ المشي (تفعيل البوصلة وعداد الخطوات)',
-            })}
+          <button type="button" className="pdr-cta-btn" onClick={handleEnableSensors}>
+            🧭 Start Walking (Enable Compass &amp; Step Counter)
           </button>
         )}
 
@@ -947,21 +826,16 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
           <div className="pdr-warn-banner">
             <span>{sensorMsg}</span>
             <button type="button" onClick={() => setControlMode('sim')}>
-              {t({ en: 'Use Sim', ar: 'استخدم المحاكاة' })}
+              Use Sim
             </button>
           </div>
         )}
 
         {movingSlot !== null && (
           <div className="pdr-placing-banner">
-            <span>
-              {t({
-                en: `Tap anywhere on the floor plan to place Artifact #${movingSlot}`,
-                ar: `اضغط على الخريطة لوضع الأثر #${movingSlot}`,
-              })}
-            </span>
+            <span>Tap anywhere on the floor plan to place Artifact #{movingSlot}</span>
             <button type="button" onClick={() => setMovingSlot(null)}>
-              {t({ en: 'Cancel', ar: 'إلغاء' })}
+              Cancel
             </button>
           </div>
         )}
@@ -1025,7 +899,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         </button>
       </div>
 
-      {/* Left-Side Quick Action: Manual +1 Step (for Sensors test) OR Sim D-Pad */}
+      {/* Left-Side +1 Step / Sim D-Pad */}
       {!showEncounterSheet && !settingsOpen && (
         <div className="pdr-left-controls">
           {controlMode === 'sim' ? (
@@ -1080,7 +954,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               onClick={() => takeStep()}
               title="Tap to manually advance 1 step along your compass heading"
             >
-              <span>+1 {t({ en: 'Step', ar: 'خطوة' })}</span>
+              <span>+1 Step</span>
               {sensorState === 'active' && (
                 <span className="pdr-motion-bar">
                   <span style={{ width: `${Math.round(motionPulse * 100)}%` }} />
@@ -1109,18 +983,13 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
               <>
                 <span className="pdr-pulse-dot" />
                 <span>
-                  {t({
-                    en: `Near ${nearbyItem.artifact.name_en} (${formatShortMeters(nearbyItem.distanceM, lang)}) — Tap`,
-                    ar: `بالقرب من ${nearbyItem.artifact.name_ar} (${formatShortMeters(nearbyItem.distanceM, lang)}) — اضغط`,
-                  })}
+                  Near {nearbyItem.artifact.name} ({formatShortMeters(nearbyItem.distanceM)}) — Tap
                 </span>
               </>
             ) : closestItem ? (
               <span>
-                {t({
-                  en: `${formatShortMeters(closestItem.distanceM, lang)} ${closestItem.hint} → ${closestItem.artifact.name_en}`,
-                  ar: `${formatShortMeters(closestItem.distanceM, lang)} ${closestItem.hint} ← ${closestItem.artifact.name_ar}`,
-                })}
+                {formatShortMeters(closestItem.distanceM)} {closestItem.hint} →{' '}
+                {closestItem.artifact.name}
               </span>
             ) : null}
           </button>
@@ -1132,11 +1001,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
         <div className="pdr-sheet encounter" aria-live="polite">
           <div className="pdr-sheet-head">
             <span className="pdr-sheet-badge">
-              {nearbyItem.spot.icon}{' '}
-              {t({
-                en: `NEARBY · ${formatShortMeters(nearbyItem.distanceM, lang)}`,
-                ar: `قريب منك · ${formatShortMeters(nearbyItem.distanceM, lang)}`,
-              })}
+              {nearbyItem.spot.icon} NEARBY · {formatShortMeters(nearbyItem.distanceM)}
             </span>
             <button
               type="button"
@@ -1148,86 +1013,44 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
             </button>
           </div>
 
-          <h3>{lang === 'ar' ? nearbyItem.artifact.name_ar : nearbyItem.artifact.name_en}</h3>
-          <p>{t(nearbyItem.artifact.story_snippet)}</p>
+          <h3>{nearbyItem.artifact.name}</h3>
+          <p>{nearbyItem.artifact.shortNote}</p>
 
           <div className="pdr-sheet-actions">
             <button
               type="button"
-              className="primary-btn"
+              className="pdr-primary-btn"
               disabled={checkingIn}
-              onClick={() =>
-                handleCheckin(
-                  nearbyItem.artifact.id,
-                  nearbyItem.artifact.is_ramses_opening_quest,
-                )
-              }
+              onClick={() => handleCheckin(nearbyItem.artifact.id, nearbyItem.artifact.name)}
             >
               {nearbyItem.discovered
-                ? t({ en: 'Discovered ✓', ar: 'تم الاكتشاف ✓' })
+                ? 'Discovered ✓'
                 : checkingIn
-                  ? t({ en: 'Checking in...', ar: 'جاري التسجيل...' })
-                  : t({
-                      en: `Check In (+${nearbyItem.artifact.points} pts)`,
-                      ar: `سجّل الوصول (+${nearbyItem.artifact.points} نقطة)`,
-                    })}
+                  ? 'Checking in...'
+                  : 'Check In Here'}
             </button>
 
             <button
               type="button"
               className="pdr-ghost-btn"
-              onClick={() =>
-                handleReAnchorAt(
-                  nearbyItem.pos,
-                  lang === 'ar' ? nearbyItem.artifact.name_ar : nearbyItem.artifact.name_en,
-                )
-              }
+              onClick={() => handleReAnchorAt(nearbyItem.pos, nearbyItem.artifact.name)}
               title="Snap your indoor position to this artifact to clear drift"
             >
-              {t({ en: '📍 Re-Anchor', ar: '📍 معايرة هنا' })}
+              📍 Re-Anchor
             </button>
 
-            {nearbyItem.artifact.quiz_prompt && (
+            {onSelectArtifact && (
               <button
                 type="button"
                 className="pdr-ghost-btn"
-                onClick={() =>
-                  setQuizOpenFor((cur) =>
-                    cur === nearbyItem.artifact.id ? null : nearbyItem.artifact.id,
-                  )
-                }
+                onClick={() => onSelectArtifact(nearbyItem.artifact.id)}
               >
-                {t({
-                  en: `Quiz +${nearbyItem.artifact.quiz_prompt.bonus_points}`,
-                  ar: `لغز +${nearbyItem.artifact.quiz_prompt.bonus_points}`,
-                })}
+                Open Story
               </button>
             )}
           </div>
 
-          {quizOpenFor === nearbyItem.artifact.id && nearbyItem.artifact.quiz_prompt && (
-            <div className="pdr-quiz-box">
-              <div className="pdr-quiz-q">{t(nearbyItem.artifact.quiz_prompt.question)}</div>
-              <div className="pdr-quiz-opts">
-                {nearbyItem.artifact.quiz_prompt.options.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={checkingIn}
-                    onClick={() => handleQuizAnswer(nearbyItem.artifact.id, opt.id)}
-                  >
-                    {t(opt.label)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {checkinFeedback && (
-            <div className={`pdr-feedback ${checkinFeedback.accepted ? 'ok' : 'retry'}`}>
-              {t(checkinFeedback.message)}
-            </div>
-          )}
+          {checkinMsg && <div className="pdr-feedback ok">{checkinMsg}</div>}
         </div>
       )}
 
@@ -1235,9 +1058,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
       {settingsOpen && (
         <div className="pdr-sheet setup">
           <div className="pdr-sheet-head">
-            <strong>
-              {t({ en: '⚙️ Indoor Walk Calibration', ar: '⚙️ معايرة المشي الداخلي' })}
-            </strong>
+            <strong>⚙️ Indoor Walk Calibration</strong>
             <button
               type="button"
               className="pdr-sheet-close"
@@ -1250,14 +1071,13 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
 
           <div className="pdr-stat-bar">
             <span>
-              {t({ en: 'Steps:', ar: 'الخطوات:' })} <strong>{stepCount}</strong>
+              Steps: <strong>{stepCount}</strong>
             </span>
             <span>
-              {t({ en: 'Walked:', ar: 'المسافة:' })}{' '}
-              <strong>{formatShortMeters(distanceWalkedM, lang)}</strong>
+              Walked: <strong>{formatShortMeters(distanceWalkedM)}</strong>
             </span>
             <span>
-              {t({ en: 'Heading:', ar: 'الاتجاه:' })} <strong>{Math.round(headingDeg)}°</strong>
+              Heading: <strong>{Math.round(headingDeg)}°</strong>
             </span>
           </div>
 
@@ -1269,30 +1089,26 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                 className={`pdr-preset-btn ${scalePreset === key ? 'active' : ''}`}
                 onClick={() => handleScaleChange(key)}
               >
-                {t(ROOM_SCALE_CONFIG[key].label)}
+                {ROOM_SCALE_CONFIG[key].label}
               </button>
             ))}
           </div>
 
           <button
             type="button"
-            className="primary-btn"
+            className="pdr-primary-btn"
             style={{ width: '100%' }}
             onClick={() => {
               handleResetToStartAnchor();
               setSettingsOpen(false);
             }}
           >
-            {t({
-              en: '🎯 Reset to Start Anchor & Calibrate Forward',
-              ar: '🎯 العودة لنقطة البداية ومعايرة الاتجاه',
-            })}
+            🎯 Reset to Start Anchor &amp; Calibrate Forward
           </button>
 
           <label className="pdr-slider-row">
             <span>
-              {t({ en: 'Step Length:', ar: 'طول الخطوة:' })}{' '}
-              <strong>{stepLengthM.toFixed(2)}m</strong>
+              Step Length: <strong>{stepLengthM.toFixed(2)}m</strong>
             </span>
             <input
               type="range"
@@ -1306,8 +1122,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
 
           <label className="pdr-slider-row">
             <span>
-              {t({ en: 'Detection Radius:', ar: 'نطاق الاكتشاف:' })}{' '}
-              <strong>{detectionRadiusM.toFixed(1)}m</strong>
+              Detection Radius: <strong>{detectionRadiusM.toFixed(1)}m</strong>
             </span>
             <input
               type="range"
@@ -1321,7 +1136,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
 
           <label className="pdr-slider-row">
             <span>
-              {t({ en: 'Step Sensitivity (lower = more sensitive):', ar: 'حساسية الخطوة:' })}{' '}
+              Step Sensitivity (lower = more sensitive):{' '}
               <strong>{stepThreshold.toFixed(2)}</strong>
             </span>
             <input
@@ -1335,9 +1150,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
           </label>
 
           <div className="pdr-relocate-list">
-            <div className="pdr-relocate-title">
-              {t({ en: 'Move an artifact on the floor plan:', ar: 'انقل أثراً على الخريطة:' })}
-            </div>
+            <div className="pdr-relocate-title">Move an artifact on the floor plan:</div>
             <div className="pdr-relocate-grid">
               {enrichedArtifacts.map((item) => (
                 <button
@@ -1348,11 +1161,7 @@ export function IndoorMap({ session, onPointsUpdated }: IndoorMapProps) {
                     setSettingsOpen(false);
                   }}
                 >
-                  {item.spot.icon}{' '}
-                  {(lang === 'ar' ? item.artifact.name_ar : item.artifact.name_en)
-                    .split(' ')
-                    .slice(0, 2)
-                    .join(' ')}
+                  {item.spot.icon} {item.artifact.name.split(' ').slice(0, 2).join(' ')}
                 </button>
               ))}
             </div>
