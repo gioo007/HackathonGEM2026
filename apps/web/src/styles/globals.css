@@ -246,6 +246,7 @@ textarea,
 /* Pannellum custom Street-View hotspot pill (Section 4 & 5) */
 .gem-pano-hotspot {
   min-height: 44px;
+  max-width: 220px;
   padding: 8px 14px;
   border-radius: 9999px;
   background-color: rgba(22, 23, 27, 0.92);
@@ -256,6 +257,9 @@ textarea,
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
   box-shadow: 0 4px 16px rgba(22, 23, 27, 0.28);
   cursor: pointer;
 }

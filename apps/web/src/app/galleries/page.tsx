@@ -126,6 +126,8 @@ export default function GalleriesPage() {
                         <img
                           src={coverArt.photoUrl}
                           alt={gal.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       </div>

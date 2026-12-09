@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, CheckCircle, Compass, Sparkle } from '@phosphor-icons/react';
 import { HelpDock } from '@/components/HelpDock';
 import { IndoorFloorplan } from '@/components/IndoorFloorplan';
+import { NavBanner } from '@/components/NavBanner';
 import { OfferCard } from '@/components/OfferCard';
 import { VisitHeader } from '@/components/VisitHeader';
 import {
@@ -19,6 +20,7 @@ import { useJourney } from '@/context/JourneyContext';
 import { GALLERY_POLYGONS, SIDE_AREAS } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_GALLERIES } from '@/data/seed';
 import { loadMapViewportState } from '@/lib/mapState';
+import { getLegDirections, getRemainingRouteStats } from '@/lib/navigation';
 import type { FacilityType, Floor } from '@/lib/types';
 
 /**
@@ -74,6 +76,15 @@ export default function VisitMapPage() {
     ? quests.find((q) => q.id === currentStop.questId)
     : null;
 
+  const legDirections = useMemo(
+    () => getLegDirections({ route, checkedInArtifacts, activeStop: currentStop }),
+    [route, checkedInArtifacts, currentStop],
+  );
+  const remainingStats = useMemo(
+    () => getRemainingRouteStats(route, checkedInArtifacts),
+    [route, checkedInArtifacts],
+  );
+
   const selectedSideArea = selectedSideAreaId
     ? SIDE_AREAS.find((s) => s.id === selectedSideAreaId)
     : null;
@@ -127,6 +138,11 @@ export default function VisitMapPage() {
           <LevelUpCard level={levelUpBanner} onDismiss={dismissLevelUp} />
         </div>
 
+        {/* Google Maps-style Turn-by-Turn Indoor Navigation Banner */}
+        {route && legDirections && (
+          <NavBanner directions={legDirections} onJumpToFloor={setFloor} />
+        )}
+
         {/* Hand-built 3-floor SVG Floorplan */}
         {!route ? (
           <div className="px-gutter">
@@ -141,6 +157,20 @@ export default function VisitMapPage() {
             onSelectArtifact={(artifactId) => router.push(`/visit/stop/${artifactId}`)}
             onSelectSideArea={(areaId) => setSelectedSideAreaId(areaId)}
           />
+        )}
+
+        {/* Google Maps-style Live Trip ETA Summary Strip */}
+        {route && remainingStats.stopsLeft > 0 && (
+          <div className="px-gutter">
+            <div className="rounded-control bg-surface border border-hairline px-4 py-2.5 flex items-center justify-between gap-2 text-label">
+              <span className="font-semibold text-ink">
+                {remainingStats.remainingMinutes} min left
+              </span>
+              <span className="text-ink-muted">
+                {(remainingStats.remainingMetres / 1000).toFixed(1)} km · {remainingStats.stopsLeft} stops · Ends ~{remainingStats.finishTime}
+              </span>
+            </div>
+          </div>
         )}
 
         {/* Selected Side Area (Four Caves) preview card */}

@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import {
   Clock,
+  Elevator,
   Footprints,
   Info,
   MapPin,
@@ -207,24 +208,60 @@ export default function RouteRevealPage() {
             </div>
           </div>
 
-          {/* Stops Preview List */}
+          {/* Stops Preview — Google Maps-style Indoor Navigation Timeline */}
           <div className="space-y-3 pt-2">
-            <h2 className="font-display text-subhead text-ink">
-              {engagementConfig.showQuestLayer ? 'Quest chain' : 'Your stops'}
-            </h2>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-display text-subhead text-ink">
+                {engagementConfig.showQuestLayer ? 'Quest route & legs' : 'Turn-by-turn stops'}
+              </h2>
+              <span className="text-label text-ink-muted">
+                Ground → Level 1 → Level 2
+              </span>
+            </div>
 
-            <ol className="space-y-3">
-              {route.stops.map((stop) => {
+            <ol className="space-y-1">
+              {route.stops.map((stop, idx) => {
                 const artifact = SEED_ARTIFACTS.find((a) => a.id === stop.artifactId);
                 const gallery = SEED_GALLERIES.find((g) => g.id === stop.galleryId);
+                const prevStop = idx > 0 ? route.stops[idx - 1] : null;
+                const prevGallery = prevStop
+                  ? SEED_GALLERIES.find((g) => g.id === prevStop.galleryId)
+                  : null;
+                const floorChanged =
+                  prevGallery && gallery && prevGallery.floor !== gallery.floor;
                 const quest = quests.find((q) => q.id === stop.questId);
                 const crowdBand = getCrowdBand(stop.crowdAtArrival);
+                const walkMetres = Math.max(45, stop.walkingMinutesFromPrevious * 65);
 
                 return (
-                  <li key={stop.id}>
+                  <li key={stop.id} className="space-y-1">
+                    {/* Walking-leg connector between stops (Google Maps transit style) */}
+                    {idx > 0 && (
+                      <div className="flex items-center gap-3 pl-5 py-1.5">
+                        <span
+                          className="w-0.5 h-6 border-l-2 border-dotted border-gold shrink-0"
+                          aria-hidden="true"
+                        />
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-muted">
+                          {floorChanged ? (
+                            <span className="inline-flex items-center gap-1 font-medium text-ink">
+                              <Elevator size={13} weight="regular" aria-hidden="true" />
+                              Panoramic Lift to Floor {gallery.floor === 0 ? 'Ground' : gallery.floor}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1">
+                              <Footprints size={13} weight="regular" aria-hidden="true" />
+                              Walk {walkMetres} m ({stop.walkingMinutesFromPrevious} min)
+                            </span>
+                          )}
+                          <span>· Step-free</span>
+                        </div>
+                      </div>
+                    )}
+
                     <Link
                       href={`/visit/stop/${stop.artifactId}`}
-                      className="block rounded-card bg-surface border border-hairline p-4 hover:bg-surface-alt transition-colors duration-quiet"
+                      className="block rounded-card bg-surface border border-hairline p-4 hover:border-gold transition-colors duration-quiet"
                     >
                       <div className="flex items-start gap-3">
                         <span className="w-7 h-7 rounded-full bg-accent text-accent-ink text-label font-semibold flex items-center justify-center shrink-0 mt-0.5">
@@ -235,16 +272,13 @@ export default function RouteRevealPage() {
                             <span className="font-display text-body text-ink font-medium">
                               {artifact?.name ?? stop.artifactId}
                             </span>
-                            <span className="text-label text-ink-muted shrink-0">
+                            <span className="text-label text-ink-muted shrink-0 tabular-nums">
                               {stop.startTime}
                             </span>
                           </div>
 
                           <p className="text-label text-ink-muted">
-                            {gallery?.name} · {stop.minutes} min
-                            {stop.walkingMinutesFromPrevious > 0
-                              ? ` · ${stop.walkingMinutesFromPrevious} min walk`
-                              : ' · At entrance'}
+                            {gallery?.name} · Floor {gallery?.floor === 0 ? 'Ground' : gallery?.floor} · {stop.minutes} min
                             {crowdBand.isBusy ? ' · Busy' : ''}
                           </p>
 
