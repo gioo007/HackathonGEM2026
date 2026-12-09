@@ -340,7 +340,43 @@ export interface RouteReplanRequest {
   force_step_free?: boolean;
   boost_hidden_gems?: boolean;
   current_time_hhmm?: string; // Optional HH:mm override for closing-time guardrail testing
+  /** Galleries to leave out of the new plan (e.g. closed, or the visitor's own veto). */
+  exclude_gallery_ids?: string[];
+  /** Galleries the visitor has already finished; they stay in the route as completed. */
+  completed_gallery_ids?: string[];
+  /** Minutes the visit is running late; taken off the remaining budget. */
+  minutes_behind?: number;
+  /** Where the visitor is standing now. Defaults to the session's current gallery. */
+  current_gallery_id?: string;
 }
+
+export type RouteChangeKind = 'added' | 'dropped' | 'moved';
+
+/** One difference between the plan the visitor was following and the new one. */
+export interface RouteReplanChange {
+  gallery_id: string;
+  gallery_name: LocalizedText;
+  change: RouteChangeKind;
+  reason: LocalizedText;
+}
+
+export interface RouteReplanResult {
+  /** The gallery the new plan starts from. */
+  from_gallery_id: string;
+  minutes_behind: number;
+  requested_budget_min: number;
+  /** Budget after subtracting minutes_behind and the closing-time cap. */
+  effective_budget_min: number;
+  closing_time_capped: boolean;
+  preserved_completed_count: number;
+  changes: RouteReplanChange[];
+  summary: LocalizedText;
+}
+
+export type RouteReplanResponse = ScenicRoute & {
+  route_diff: RouteDiff;
+  replan: RouteReplanResult;
+};
 
 // ----------------------------------------------------------------------------
 // M4 & M5: Location, Fog-of-War, Quests & Persistent Utility Dock

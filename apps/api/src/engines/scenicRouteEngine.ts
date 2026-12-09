@@ -35,7 +35,7 @@ const MAX_STOPS = 6;
  * Only caps the visitor's budget during active museum operating hours (08:00-20:55)
  * or when an explicit `current_time_hhmm` is supplied (so off-hours testing still works).
  */
-function resolveClosingTimeBudget(
+export function resolveClosingTimeBudget(
   requestedBudgetMin: number,
   currentTimeHhmm?: string,
 ): { effectiveBudgetMin: number; closingTimeCapped: boolean } {

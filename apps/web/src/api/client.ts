@@ -12,6 +12,7 @@ import type {
   NearestAmenityResponse,
   PrevisitBundleResponse,
   RouteDiff,
+  RouteReplanResponse,
   RouteReplanRequest,
   ScenicRoute,
   TransportMode,
@@ -57,7 +58,7 @@ export const apiClient = {
   getRoute: (sessionId: string) => requestJson<ScenicRoute>(`/v1/session/${sessionId}/route`),
 
   replanRoute: (sessionId: string, payload: RouteReplanRequest) =>
-    requestJson<ScenicRoute & { route_diff: RouteDiff }>(`/v1/session/${sessionId}/route/replan`, {
+    requestJson<RouteReplanResponse>(`/v1/session/${sessionId}/route/replan`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
