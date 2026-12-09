@@ -185,7 +185,7 @@ export interface UpdateOnboardingRequest {
 }
 
 // ----------------------------------------------------------------------------
-// M3: Indoor Graph, Crowd Cameras, Scenic Route & "Ask AI"
+// M3: Indoor Graph, Crowd Camera Heatmaps & Scenic Route Engine
 // ----------------------------------------------------------------------------
 
 export interface GalleryEdge {
@@ -264,38 +264,52 @@ export interface ScenicRoute {
   group_rally_point_id?: string;
 }
 
+export type CrowdHeatmapPresetId =
+  | 'normal_morning'
+  | 'tutankhamun_spike'
+  | 'afternoon_school_rush';
+
+export interface CrowdHeatmapHotspot {
+  id: string;
+  gallery_id: string;
+  x: number;
+  y: number;
+  radius: number;
+  intensity: number; // 0.0 - 1.0
+}
+
+export interface CrowdHeatmapPreset {
+  preset_id: CrowdHeatmapPresetId;
+  label: LocalizedText;
+  description: LocalizedText;
+  galleries: Record<string, { density: number; level: 'low' | 'moderate' | 'high' }>;
+  hotspots: CrowdHeatmapHotspot[];
+}
+
+export interface CrowdHeatmapSnapshot {
+  preset_id: CrowdHeatmapPresetId;
+  label: LocalizedText;
+  camera_source: 'hardcoded_gem_heatmap' | 'live_gem_cctv_heatmap';
+  updated_at: string;
+  galleries: Record<string, { density: number; level: 'low' | 'moderate' | 'high' }>;
+  hotspots: CrowdHeatmapHotspot[];
+}
+
 export interface CrowdReading {
   gallery_id: string;
   density: number; // 0.0 - 1.0
   level: 'low' | 'moderate' | 'high';
-  camera_source: 'simulated_gem_cctv' | 'live_gem_cctv';
+  camera_source: 'hardcoded_gem_heatmap' | 'live_gem_cctv_heatmap';
   updated_at: string;
-  is_spiked?: boolean;
 }
 
-export interface AskAiRequest {
-  prompt: string;
-  quick_intent?:
-    | 'compress_30m'
-    | 'tired_rest'
-    | 'kids_fun'
-    | 'avoid_crowds'
-    | 'step_free'
-    | 'hidden_gems';
-}
-
-export interface AskAiResponse {
-  intent_detected: string;
-  parser_mode: 'llm' | 'deterministic_fallback';
-  latency_ms: number;
-  explanation: LocalizedText;
-  diff_summary: {
-    removed_gallery_ids: string[];
-    added_gallery_ids: string[];
-    reordered: boolean;
-    rest_break_inserted: boolean;
-  };
-  updated_route: ScenicRoute;
+export interface RouteReplanRequest {
+  time_budget_min?: number;
+  prefer_rest_breaks?: boolean;
+  boost_kids_holograms?: boolean;
+  strict_avoid_crowds?: boolean;
+  force_step_free?: boolean;
+  boost_hidden_gems?: boolean;
 }
 
 // ----------------------------------------------------------------------------

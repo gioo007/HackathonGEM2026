@@ -1,28 +1,33 @@
 import type { FastifyPluginAsync } from 'fastify';
+import type { CrowdHeatmapPresetId } from '@gem/shared';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 import { sessionStore } from '../store/sessionStore.js';
 import { generateScenicRoute } from '../engines/scenicRouteEngine.js';
 
 /**
- * OWNER: Backend Dev B (V3: GEM Traffic Camera Feed & Live Demo Crowd-Spike Controls)
+ * OWNER: Backend Dev B (V3: Ready-to-Use Hardcoded Crowd Camera Heatmaps & Demo Controls)
  * Routes:
- *   GET  /v1/crowd/live
- *   POST /v1/demo/crowd-spike
- *   POST /v1/demo/crowd-reset
+ *   GET  /v1/crowd/heatmap
+ *   GET  /v1/crowd/presets
+ *   POST /v1/demo/heatmap-preset
  */
 export const crowdRoutes: FastifyPluginAsync = async (app) => {
-  app.get('/crowd/live', async () => ({
-    camera_feed: 'simulated_gem_cctv',
-    readings: crowdCameraAdapter.getAllLiveDensities(),
+  // Returns the active ready-to-use indoor heatmap (per-gallery density + x/y hotspot blobs)
+  app.get('/crowd/heatmap', async () => crowdCameraAdapter.getActiveHeatmap());
+
+  // Lists all hardcoded heatmap scenarios available for testing & live demo
+  app.get('/crowd/presets', async () => ({
+    active_preset_id: crowdCameraAdapter.getActiveHeatmap().preset_id,
+    presets: crowdCameraAdapter.listPresets(),
   }));
 
-  // V3 H5 Presenter Control: Spike crowd density (e.g., tutankhamun-main -> 0.94) & optionally auto-replan a session
+  // Presenter control: switch active hardcoded heatmap preset (e.g. 'tutankhamun_spike')
+  // and optionally auto-replan the visitor's active scenic route
   app.post<{
-    Body: { gallery_id?: string; density?: number; session_id?: string };
-  }>('/demo/crowd-spike', async (req) => {
-    const galleryId = req.body?.gallery_id ?? 'tutankhamun-main';
-    const density = req.body?.density ?? 0.94;
-    const reading = crowdCameraAdapter.spikeGalleryCrowd(galleryId, density);
+    Body: { preset_id?: CrowdHeatmapPresetId; session_id?: string };
+  }>('/demo/heatmap-preset', async (req) => {
+    const presetId: CrowdHeatmapPresetId = req.body?.preset_id ?? 'tutankhamun_spike';
+    const heatmap = crowdCameraAdapter.setActivePreset(presetId);
 
     let replannedRoute = null;
     if (req.body?.session_id) {
@@ -35,16 +40,8 @@ export const crowdRoutes: FastifyPluginAsync = async (app) => {
     }
 
     return {
-      reading,
+      heatmap,
       replanned_route: replannedRoute,
-    };
-  });
-
-  app.post('/demo/crowd-reset', async () => {
-    crowdCameraAdapter.resetOverrides();
-    return {
-      reset: true,
-      readings: crowdCameraAdapter.getAllLiveDensities(),
     };
   });
 };

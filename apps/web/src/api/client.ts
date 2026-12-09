@@ -1,15 +1,16 @@
 import type {
   AmenityCategory,
-  AskAiRequest,
-  AskAiResponse,
   CheckinRequest,
   CheckinResponse,
   CreateSessionRequest,
+  CrowdHeatmapPresetId,
+  CrowdHeatmapSnapshot,
   GemWrappedResponse,
   LocationUpdateRequest,
   LocationUpdateResponse,
   NearestAmenityResponse,
   PrevisitBundleResponse,
+  RouteReplanRequest,
   ScenicRoute,
   TransportMode,
   UpdateOnboardingRequest,
@@ -53,11 +54,22 @@ export const apiClient = {
 
   getRoute: (sessionId: string) => requestJson<ScenicRoute>(`/v1/session/${sessionId}/route`),
 
-  askAi: (sessionId: string, payload: AskAiRequest) =>
-    requestJson<AskAiResponse>(`/v1/session/${sessionId}/ask-ai`, {
+  replanRoute: (sessionId: string, payload: RouteReplanRequest) =>
+    requestJson<ScenicRoute>(`/v1/session/${sessionId}/route/replan`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  getCrowdHeatmap: () => requestJson<CrowdHeatmapSnapshot>('/v1/crowd/heatmap'),
+
+  switchHeatmapPreset: (presetId: CrowdHeatmapPresetId, sessionId?: string) =>
+    requestJson<{ heatmap: CrowdHeatmapSnapshot; replanned_route: ScenicRoute | null }>(
+      '/v1/demo/heatmap-preset',
+      {
+        method: 'POST',
+        body: JSON.stringify({ preset_id: presetId, session_id: sessionId }),
+      },
+    ),
 
   updateLocation: (sessionId: string, payload: LocationUpdateRequest) =>
     requestJson<LocationUpdateResponse>(`/v1/session/${sessionId}/location`, {

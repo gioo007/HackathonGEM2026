@@ -28,15 +28,15 @@ export async function buildApp(): Promise<FastifyInstance> {
     timestamp: new Date().toISOString(),
   }));
 
-  // ---- Backend Dev A Routes (Pre-Visit, Onboarding/Sessions, Quests/Fog, Rewards/Wrapped) ----
+  // ---- Backend Dev A Routes (Pre-Visit, Onboarding/Sessions, Rewards/Wrapped: V1 + V2 + V5) ----
   await app.register(previsitRoutes, { prefix: '/v1' });
   await app.register(sessionRoutes, { prefix: '/v1' });
-  await app.register(questRoutes, { prefix: '/v1' });
   await app.register(rewardRoutes, { prefix: '/v1' });
 
-  // ---- Backend Dev B Routes (Scenic Route Engine, Crowd Cameras, Ask AI, Utility Pathfinder) ----
+  // ---- Backend Dev B Routes (Scenic Routing, Hardcoded Crowd Heatmaps, Fog/Quests, Utilities: V3 + V4) ----
   await app.register(routeRoutes, { prefix: '/v1' });
   await app.register(crowdRoutes, { prefix: '/v1' });
+  await app.register(questRoutes, { prefix: '/v1' });
   await app.register(utilityRoutes, { prefix: '/v1' });
 
   return app;

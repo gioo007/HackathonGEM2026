@@ -30,10 +30,11 @@ npm run dev
 
 See the module ownership markers in `apps/api/src/`:
 
-- **Backend Dev A (Core Sessions, Content, Quests & Economy)**:
-  - `src/routes/previsit.ts`, `src/routes/session.ts`, `src/routes/quests.ts`, `src/routes/rewards.ts`
-  - `src/services/pharaohQuiz.ts`, `src/services/fogOfWar.ts`, `src/services/pointsLedger.ts`, `src/services/wrappedGenerator.ts`
-- **Backend Dev B (Routing Engine, Crowd Cameras, Ask AI & Spatial Pathfinding)**:
-  - `src/routes/route.ts`, `src/routes/crowd.ts`, `src/routes/utilities.ts`
-  - `src/adapters/crowdCameraAdapter.ts`, `src/adapters/locationAdapter.ts`
-  - `src/engines/scenicRouteEngine.ts`, `src/engines/askAiEngine.ts`, `src/engines/amenityPathfinder.ts`
+- **Backend Dev A — Lifecycle, Personalization & Post-Visit Economy (V1 + V2 + V5)**:
+  - `src/routes/previsit.ts`, `src/routes/session.ts`, `src/routes/rewards.ts`
+  - `src/services/pharaohQuiz.ts`, `src/services/pointsLedger.ts`, `src/services/wrappedGenerator.ts`
+  - `src/store/sessionStore.ts`
+- **Backend Dev B — During-Visit Spatial Core: Scenic Routing, Hardcoded Crowd Heatmaps, Fog/Quests & Utilities (V3 + V4)**:
+  - `src/routes/route.ts`, `src/routes/crowd.ts`, `src/routes/quests.ts`, `src/routes/utilities.ts`
+  - `src/adapters/crowdCameraAdapter.ts` (ready-to-use hardcoded heatmaps), `src/adapters/locationAdapter.ts`
+  - `src/engines/scenicRouteEngine.ts`, `src/engines/amenityPathfinder.ts`, `src/services/fogOfWar.ts`

@@ -1,72 +1,86 @@
-import { SEED_GALLERIES, type CrowdReading } from '@gem/shared';
+import {
+  SEED_CROWD_HEATMAPS,
+  SEED_GALLERIES,
+  type CrowdHeatmapPreset,
+  type CrowdHeatmapPresetId,
+  type CrowdHeatmapSnapshot,
+  type CrowdReading,
+} from '@gem/shared';
 
 /**
- * Clean production integration contract (Section 3 & 6.1):
- * Hackathon MVP runs on simulated GEM camera curves + live presenter spike override;
- * production swaps in GEM's CCTV/computer-vision crowd density API without touching routing logic.
+ * Production integration contract (Section 3 & 6.1):
+ * GEM's traffic camera system supplies ready-to-use indoor heatmaps.
+ * For the hackathon MVP we serve hardcoded heatmap snapshots (no live camera connection);
+ * production swaps this provider for GEM's CCTV heatmap endpoint with zero route-engine changes.
  */
 export interface CrowdCameraProvider {
+  getActiveHeatmap(): CrowdHeatmapSnapshot;
+  listPresets(): Array<Pick<CrowdHeatmapPreset, 'preset_id' | 'label' | 'description'>>;
+  setActivePreset(presetId: CrowdHeatmapPresetId): CrowdHeatmapSnapshot;
   getGalleryDensity(galleryId: string): CrowdReading;
   getAllLiveDensities(): CrowdReading[];
-  spikeGalleryCrowd(galleryId: string, density?: number): CrowdReading;
-  resetOverrides(): void;
-}
-
-function classifyDensity(density: number): 'low' | 'moderate' | 'high' {
-  if (density >= 0.75) return 'high';
-  if (density >= 0.45) return 'moderate';
-  return 'low';
 }
 
 /**
- * OWNER: Backend Dev B (V3: GEM Traffic Camera Crowd Integration)
- * TODO (Dev B): Refine hourly curve simulation (morning calm -> midday peak -> sunset wave)
- * and expose optional webhook/polling hook for live GEM CCTV JSON feed.
+ * OWNER: Backend Dev B (V3: Hardcoded Ready-to-Use Crowd Camera Heatmaps)
+ * TODO (Dev B): Refine hotspot coordinates/radii against the final SVG floor plan
+ * and add any extra demo presets needed for the live pitch.
  */
-class SimulatedGemCrowdCameraAdapter implements CrowdCameraProvider {
-  private readonly overrides = new Map<string, number>();
+class HardcodedGemHeatmapProvider implements CrowdCameraProvider {
+  private activePresetId: CrowdHeatmapPresetId = 'normal_morning';
 
-  private getHourlyMultiplier(): number {
-    const hour = new Date().getHours();
-    // Typical museum crowd curve: quieter early morning & late evening, busier 11:00-15:00
-    if (hour >= 11 && hour <= 15) return 1.12;
-    if (hour < 10 || hour >= 18) return 0.78;
-    return 1.0;
+  private getPreset(presetId: CrowdHeatmapPresetId): CrowdHeatmapPreset {
+    return (
+      SEED_CROWD_HEATMAPS.find((p) => p.preset_id === presetId) ?? SEED_CROWD_HEATMAPS[0]!
+    );
+  }
+
+  getActiveHeatmap(): CrowdHeatmapSnapshot {
+    const preset = this.getPreset(this.activePresetId);
+    return {
+      preset_id: preset.preset_id,
+      label: preset.label,
+      camera_source: 'hardcoded_gem_heatmap',
+      updated_at: new Date().toISOString(),
+      galleries: preset.galleries,
+      hotspots: preset.hotspots,
+    };
+  }
+
+  listPresets(): Array<Pick<CrowdHeatmapPreset, 'preset_id' | 'label' | 'description'>> {
+    return SEED_CROWD_HEATMAPS.map(({ preset_id, label, description }) => ({
+      preset_id,
+      label,
+      description,
+    }));
+  }
+
+  setActivePreset(presetId: CrowdHeatmapPresetId): CrowdHeatmapSnapshot {
+    const exists = SEED_CROWD_HEATMAPS.some((p) => p.preset_id === presetId);
+    this.activePresetId = exists ? presetId : 'normal_morning';
+    return this.getActiveHeatmap();
   }
 
   getGalleryDensity(galleryId: string): CrowdReading {
+    const preset = this.getPreset(this.activePresetId);
+    const entry = preset.galleries[galleryId];
     const gallery = SEED_GALLERIES.find((g) => g.gallery_id === galleryId);
-    const base = gallery?.base_crowd_density ?? 0.35;
-    const override = this.overrides.get(galleryId);
-
-    const density =
-      override !== undefined
-        ? Math.max(0, Math.min(1, override))
-        : Math.max(0.05, Math.min(0.95, Number((base * this.getHourlyMultiplier()).toFixed(2))));
+    const density = entry?.density ?? gallery?.base_crowd_density ?? 0.35;
+    const level =
+      entry?.level ?? (density >= 0.75 ? 'high' : density >= 0.45 ? 'moderate' : 'low');
 
     return {
       gallery_id: galleryId,
       density,
-      level: classifyDensity(density),
-      camera_source: 'simulated_gem_cctv',
+      level,
+      camera_source: 'hardcoded_gem_heatmap',
       updated_at: new Date().toISOString(),
-      is_spiked: override !== undefined,
     };
   }
 
   getAllLiveDensities(): CrowdReading[] {
     return SEED_GALLERIES.map((g) => this.getGalleryDensity(g.gallery_id));
   }
-
-  spikeGalleryCrowd(galleryId: string, density = 0.92): CrowdReading {
-    const clamped = Math.max(0, Math.min(1, density));
-    this.overrides.set(galleryId, clamped);
-    return this.getGalleryDensity(galleryId);
-  }
-
-  resetOverrides(): void {
-    this.overrides.clear();
-  }
 }
 
-export const crowdCameraAdapter: CrowdCameraProvider = new SimulatedGemCrowdCameraAdapter();
+export const crowdCameraAdapter: CrowdCameraProvider = new HardcodedGemHeatmapProvider();

@@ -102,11 +102,11 @@ export function App() {
 
         {activeTab === 'route' && (
           <section className="card">
-            <h2>{t({ en: 'V3: Scenic Route & "Ask AI" Rerouter', ar: 'المسار المخصص و"اسأل الذكاء الاصطناعي"' })}</h2>
+            <h2>{t({ en: 'V3: Scenic Route & Crowd Heatmap Routing', ar: 'المسار المخصص وخريطة الازدحام' })}</h2>
             <p>
               {t({
-                en: 'Powered by ScenicRouteEngine + CrowdCameraAdapter + Ask AI (<2s fallback). Ready for timeline cards, crowd-spike toasts, and natural-language reroute prompts.',
-                ar: 'مدعوم بمحرك المسار المخصص وكاميرات الازدحام وتعديل المسار الفوري.',
+                en: 'Powered by ScenicRouteEngine + ready-to-use CrowdCamera heatmaps. Ready for timeline cards, live heatmap overlays, and automatic crowd-reroute notifications.',
+                ar: 'مدعوم بمحرك المسار المخصص وخرائط الازدحام الجاهزة مع إشعارات التعديل التلقائي للمسار.',
               })}
             </p>
           </section>

@@ -7,7 +7,7 @@ import {
 } from '@gem/shared';
 
 /**
- * OWNER: Backend Dev A (V4 Fog-of-War & Discovery Spatial Check)
+ * OWNER: Backend Dev B (V4 Fog-of-War & Discovery Spatial Check)
  * Ray-casting point-in-polygon helper to determine which gallery a visitor stands in.
  */
 export function isPointInPolygon(point: Point2D, polygon: Point2D[]): boolean {

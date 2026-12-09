@@ -4,10 +4,12 @@ import gatesAndParkingData from './seed/gatesAndParking.json' with { type: 'json
 import programmesData from './seed/programmes.json' with { type: 'json' };
 import amenitiesData from './seed/amenities.json' with { type: 'json' };
 import onboardingAndRewardsData from './seed/onboardingAndRewards.json' with { type: 'json' };
+import crowdHeatmapsData from './seed/crowdHeatmaps.json' with { type: 'json' };
 
 import type {
   Amenity,
   Artifact,
+  CrowdHeatmapPreset,
   GalleryNode,
   GateInfo,
   PanoramaNode,
@@ -37,6 +39,7 @@ export const SEED_PHARAOH_ARCHETYPES = onboardingAndRewardsData.pharaoh_archetyp
 >;
 export const SEED_POINT_RULES = onboardingAndRewardsData.point_rules;
 export const SEED_OFFERS = onboardingAndRewardsData.offers as RewardOffer[];
+export const SEED_CROWD_HEATMAPS = crowdHeatmapsData as CrowdHeatmapPreset[];
 export const SEED_DEMO_WALK_TRACE = onboardingAndRewardsData.demo_walk_trace as Array<{
   step: number;
   label: string;

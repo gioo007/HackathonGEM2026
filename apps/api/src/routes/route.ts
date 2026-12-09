@@ -1,15 +1,14 @@
 import type { FastifyPluginAsync } from 'fastify';
-import type { AskAiRequest } from '@gem/shared';
+import type { RouteReplanRequest } from '@gem/shared';
 import { sessionStore } from '../store/sessionStore.js';
 import { generateScenicRoute } from '../engines/scenicRouteEngine.js';
-import { runAskAiReroute } from '../engines/askAiEngine.js';
 
 /**
- * OWNER: Backend Dev B (V3: Scenic Route Generation & "Ask AI" Rerouter)
+ * OWNER: Backend Dev B (V3: Scenic Route Generation & Heatmap/Constraint Replanning)
  * Routes:
  *   POST /v1/session/:id/route/generate
  *   GET  /v1/session/:id/route
- *   POST /v1/session/:id/ask-ai
+ *   POST /v1/session/:id/route/replan
  */
 export const routeRoutes: FastifyPluginAsync = async (app) => {
   app.post<{ Params: { id: string } }>('/session/:id/route/generate', async (req, reply) => {
@@ -35,23 +34,19 @@ export const routeRoutes: FastifyPluginAsync = async (app) => {
     return record.route;
   });
 
-  // FR-16: "Ask AI" natural-language rerouter (<= 2.0s p95)
+  // Deterministic replan when active crowd heatmap changes or visitor adjusts time/accessibility constraints
   app.post<{
     Params: { id: string };
-    Body: AskAiRequest;
-  }>('/session/:id/ask-ai', async (req, reply) => {
+    Body: RouteReplanRequest;
+  }>('/session/:id/route/replan', async (req, reply) => {
     const record = sessionStore.get(req.params.id);
     if (!record) {
       return reply.code(404).send({ error: 'Session not found' });
     }
 
-    const result = await runAskAiReroute(record.session, record.route, {
-      prompt: req.body?.prompt ?? '',
-      quick_intent: req.body?.quick_intent,
-    });
-
-    record.route = result.updated_route;
+    const overrides = req.body ?? {};
+    record.route = generateScenicRoute(record.session, overrides);
     sessionStore.touch(record);
-    return result;
+    return record.route;
   });
 };

@@ -9,7 +9,7 @@ describe('Your GEM, Your Way — End-to-End API Smoke Flow', async () => {
     await app.close();
   });
 
-  it('runs the full pre-visit -> onboarding -> scenic route -> crowd spike -> Ask AI -> fog/quests -> wallet -> wrapped journey', async () => {
+  it('runs the full pre-visit -> onboarding -> scenic route -> heatmap reroute -> fog/quests -> wallet -> wrapped journey', async () => {
     // 1. Health check
     const healthRes = await app.inject({ method: 'GET', url: '/health' });
     assert.equal(healthRes.statusCode, 200);
@@ -56,24 +56,27 @@ describe('Your GEM, Your Way — End-to-End API Smoke Flow', async () => {
     assert.equal(onboarded.route.accessible_only, true);
     assert.ok(onboarded.session.interests.includes('holograms'));
 
-    // 4. V3 Crowd Spike on Tutankhamun + Ask AI ("I have 30 minutes left")
+    // 4. V3 Hardcoded Crowd Heatmap check + switch to 'tutankhamun_spike' + deterministic replan
+    const heatmapRes = await app.inject({ method: 'GET', url: '/v1/crowd/heatmap' });
+    assert.equal(heatmapRes.statusCode, 200);
+    assert.ok(heatmapRes.json().hotspots.length > 0);
+
     const spikeRes = await app.inject({
       method: 'POST',
-      url: '/v1/demo/crowd-spike',
-      payload: { gallery_id: 'tutankhamun-main', density: 0.94, session_id: sessionId },
+      url: '/v1/demo/heatmap-preset',
+      payload: { preset_id: 'tutankhamun_spike', session_id: sessionId },
     });
     assert.equal(spikeRes.statusCode, 200);
-    assert.equal(spikeRes.json().reading.level, 'high');
+    assert.equal(spikeRes.json().heatmap.galleries['tutankhamun-main'].level, 'high');
+    assert.ok(spikeRes.json().replanned_route.stops.length >= 2);
 
-    const askAiRes = await app.inject({
+    const replanRes = await app.inject({
       method: 'POST',
-      url: `/v1/session/${sessionId}/ask-ai`,
-      payload: { prompt: 'I have 30 minutes left' },
+      url: `/v1/session/${sessionId}/route/replan`,
+      payload: { time_budget_min: 45, strict_avoid_crowds: true },
     });
-    assert.equal(askAiRes.statusCode, 200);
-    const askAi = askAiRes.json();
-    assert.equal(askAi.intent_detected, 'compress_time_budget');
-    assert.ok(askAi.latency_ms < 2000);
+    assert.equal(replanRes.statusCode, 200);
+    assert.ok(replanRes.json().stops.length >= 2);
 
     // 5. V4 Ramses II Opening Photo Quest (idempotent double-tap check!)
     const ramses1 = await app.inject({

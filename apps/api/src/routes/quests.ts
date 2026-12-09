@@ -14,7 +14,7 @@ import { awardPointsIdempotent, getPointsSummary } from '../services/pointsLedge
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 
 /**
- * OWNER: Backend Dev A (V4: Live Location Fog-of-War Unlock & QR/Photo/Quiz Check-in)
+ * OWNER: Backend Dev B (V4: Live Location Fog-of-War Unlock & QR/Photo/Quiz Check-in)
  * Routes:
  *   POST /v1/session/:id/location
  *   POST /v1/session/:id/checkin
@@ -80,8 +80,8 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
             gallery_id: activeGallery.gallery_id,
             density: crowdReading.density,
             message: {
-              en: `${activeGallery.name_en} is currently busy (${Math.round(crowdReading.density * 100)}%). Tap "Ask AI" or follow our scenic reroute!`,
-              ar: `${activeGallery.name_ar} مزدحمة حالياً (${Math.round(crowdReading.density * 100)}%). استخدم "اسأل الذكاء الاصطناعي" لتعديل المسار!`,
+              en: `${activeGallery.name_en} is currently busy (${Math.round(crowdReading.density * 100)}%) on the crowd heatmap — follow our scenic reroute to calmer galleries first!`,
+              ar: `${activeGallery.name_ar} مزدحمة حالياً (${Math.round(crowdReading.density * 100)}%) وفق خريطة الازدحام — اتبع المسار المعدّل للقاعات الهادئة أولاً!`,
             },
           }
         : undefined;
