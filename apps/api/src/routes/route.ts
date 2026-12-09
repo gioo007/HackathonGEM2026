@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { RouteReplanRequest } from '@gem/shared';
 import { sessionStore } from '../store/sessionStore.js';
-import { generateScenicRoute } from '../engines/scenicRouteEngine.js';
+import { computeRouteDiff, generateScenicRoute } from '../engines/scenicRouteEngine.js';
 
 /**
  * OWNER: Backend Dev B (V3: Scenic Route Generation & Heatmap/Constraint Replanning)
@@ -34,7 +34,8 @@ export const routeRoutes: FastifyPluginAsync = async (app) => {
     return record.route;
   });
 
-  // Deterministic replan when active crowd heatmap changes or visitor adjusts time/accessibility constraints
+  // Deterministic mid-visit replan: preserves completed stops, applies heatmap/time/step-free constraints,
+  // and returns the updated route plus a structured diff for toast notifications.
   app.post<{
     Params: { id: string };
     Body: RouteReplanRequest;
@@ -44,9 +45,17 @@ export const routeRoutes: FastifyPluginAsync = async (app) => {
       return reply.code(404).send({ error: 'Session not found' });
     }
 
+    const beforeRoute = record.route;
     const overrides = req.body ?? {};
-    record.route = generateScenicRoute(record.session, overrides);
+    const updatedRoute = generateScenicRoute(record.session, overrides, beforeRoute);
+    const routeDiff = computeRouteDiff(beforeRoute, updatedRoute);
+
+    record.route = updatedRoute;
     sessionStore.touch(record);
-    return record.route;
+
+    return {
+      ...updatedRoute,
+      route_diff: routeDiff,
+    };
   });
 };

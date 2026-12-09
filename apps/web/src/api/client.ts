@@ -1,4 +1,5 @@
 import type {
+  AllNearestAmenitiesResponse,
   AmenityCategory,
   CheckinRequest,
   CheckinResponse,
@@ -10,6 +11,7 @@ import type {
   LocationUpdateResponse,
   NearestAmenityResponse,
   PrevisitBundleResponse,
+  RouteDiff,
   RouteReplanRequest,
   ScenicRoute,
   TransportMode,
@@ -55,7 +57,7 @@ export const apiClient = {
   getRoute: (sessionId: string) => requestJson<ScenicRoute>(`/v1/session/${sessionId}/route`),
 
   replanRoute: (sessionId: string, payload: RouteReplanRequest) =>
-    requestJson<ScenicRoute>(`/v1/session/${sessionId}/route/replan`, {
+    requestJson<ScenicRoute & { route_diff: RouteDiff }>(`/v1/session/${sessionId}/route/replan`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -63,13 +65,14 @@ export const apiClient = {
   getCrowdHeatmap: () => requestJson<CrowdHeatmapSnapshot>('/v1/crowd/heatmap'),
 
   switchHeatmapPreset: (presetId: CrowdHeatmapPresetId, sessionId?: string) =>
-    requestJson<{ heatmap: CrowdHeatmapSnapshot; replanned_route: ScenicRoute | null }>(
-      '/v1/demo/heatmap-preset',
-      {
-        method: 'POST',
-        body: JSON.stringify({ preset_id: presetId, session_id: sessionId }),
-      },
-    ),
+    requestJson<{
+      heatmap: CrowdHeatmapSnapshot;
+      replanned_route: ScenicRoute | null;
+      route_diff: RouteDiff | null;
+    }>('/v1/demo/heatmap-preset', {
+      method: 'POST',
+      body: JSON.stringify({ preset_id: presetId, session_id: sessionId }),
+    }),
 
   updateLocation: (sessionId: string, payload: LocationUpdateRequest) =>
     requestJson<LocationUpdateResponse>(`/v1/session/${sessionId}/location`, {
@@ -87,6 +90,9 @@ export const apiClient = {
     requestJson<NearestAmenityResponse>(
       `/v1/session/${sessionId}/utilities/nearest?category=${encodeURIComponent(category)}`,
     ),
+
+  allNearestUtilities: (sessionId: string) =>
+    requestJson<AllNearestAmenitiesResponse>(`/v1/session/${sessionId}/utilities/all-nearest`),
 
   getWallet: (sessionId: string) => requestJson<WalletResponse>(`/v1/session/${sessionId}/wallet`),
 

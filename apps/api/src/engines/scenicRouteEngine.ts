@@ -3,12 +3,15 @@ import {
   SEED_ARTIFACTS,
   SEED_GALLERIES,
   SEED_PHARAOH_ARCHETYPES,
+  SEED_PROGRAMMES,
   type GalleryNode,
+  type RouteDiff,
   type RouteStop,
   type ScenicRoute,
   type VisitorSession,
 } from '@gem/shared';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
+import { computeReachableGalleries, findShortestGalleryPath } from './graphPathfinder.js';
 
 export interface RouteGenerationOverrides {
   time_budget_min?: number;
@@ -18,27 +21,68 @@ export interface RouteGenerationOverrides {
   force_step_free?: boolean;
   boost_hidden_gems?: boolean;
   exclude_gallery_ids?: string[];
+  current_time_hhmm?: string;
 }
 
 const CONGESTION_THRESHOLD = 0.78;
-const MUSEUM_CLOSING_MINUTES_FROM_NOW = 360; // Guardrail: never exceed museum closing window
+const GEM_OPEN_MINUTE = 8 * 60; // 08:00 EET
+const GEM_CLOSE_MINUTE = 21 * 60; // 21:00 EET
+const MAX_STOPS = 6;
+
+/**
+ * Computes effective remaining minutes before GEM closing time.
+ * Only caps the visitor's budget during active museum operating hours (08:00-20:55)
+ * or when an explicit `current_time_hhmm` is supplied (so off-hours testing still works).
+ */
+function resolveClosingTimeBudget(
+  requestedBudgetMin: number,
+  currentTimeHhmm?: string,
+): { effectiveBudgetMin: number; closingTimeCapped: boolean } {
+  let minuteOfDay: number | null = null;
+
+  if (currentTimeHhmm) {
+    const match = currentTimeHhmm.match(/^(\d{1,2}):(\d{2})$/);
+    if (match) {
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        minuteOfDay = h * 60 + m;
+      }
+    }
+  } else {
+    const now = new Date();
+    const currentMin = now.getHours() * 60 + now.getMinutes();
+    if (currentMin >= GEM_OPEN_MINUTE && currentMin < GEM_CLOSE_MINUTE) {
+      minuteOfDay = currentMin;
+    }
+  }
+
+  if (minuteOfDay === null) {
+    return { effectiveBudgetMin: requestedBudgetMin, closingTimeCapped: false };
+  }
+
+  const remainingUntilClose = Math.max(15, GEM_CLOSE_MINUTE - minuteOfDay);
+  if (remainingUntilClose < requestedBudgetMin) {
+    return { effectiveBudgetMin: remainingUntilClose, closingTimeCapped: true };
+  }
+
+  return { effectiveBudgetMin: requestedBudgetMin, closingTimeCapped: false };
+}
 
 /**
  * OWNER: Backend Dev B (V3: AI Scenic Route Engine)
- * Core intelligence:
- * - Rewards scenic discovery value, architectural sightlines, theme/interest/Pharaoh fit,
- *   family hologram highlights, and hidden gems (Four Caves) over raw shortest-path distance (FR-13).
- * - Automatically defers high-density galleries to later return slots via CrowdCameraAdapter (FR-14).
- * - Strictly enforces step-free ramp/lift graph reachability when accessibility needs are active (FR-15).
- *
- * TODO (Dev B):
- * 1. Upgrade transition walking times using exact Dijkstra shortest step-free path between consecutive stops.
- * 2. Add real clock-based GEM closing-time guardrail (e.g., 19:00 / 21:00 EET).
- * 3. Add automated 50-scenario latency & constraint verification test harness (NFR-02).
+ * Features:
+ * - Scenic discovery scoring (sightlines, theme/interest/Pharaoh fit, family holograms, hidden gems)
+ * - Exact Dijkstra walking minutes & distance between consecutive stops with strict step-free filtering
+ * - Hardcoded crowd heatmap deferral (moves congested galleries to later slots automatically)
+ * - Pre-visit saved programme slotting (`session.saved_programme_ids`)
+ * - Preserves already-completed stops during mid-visit replanning
+ * - GEM museum closing-time guardrail
  */
 export function generateScenicRoute(
   session: VisitorSession,
   overrides: RouteGenerationOverrides = {},
+  existingRoute?: ScenicRoute | null,
 ): ScenicRoute {
   const accessibleOnly =
     Boolean(overrides.force_step_free) ||
@@ -51,10 +95,30 @@ export function generateScenicRoute(
   const needsSeating =
     Boolean(overrides.prefer_rest_breaks) || session.special_needs.includes('frequent_seating');
 
-  const timeBudget = Math.min(
-    overrides.time_budget_min ?? session.time_budget_min ?? 120,
-    MUSEUM_CLOSING_MINUTES_FROM_NOW,
+  const requestedBudget = Math.max(25, overrides.time_budget_min ?? session.time_budget_min ?? 120);
+  const { effectiveBudgetMin, closingTimeCapped } = resolveClosingTimeBudget(
+    requestedBudget,
+    overrides.current_time_hhmm,
   );
+
+  // Preserve already-completed stops from an active mid-visit route
+  const preservedCompleted: RouteStop[] = (existingRoute?.stops ?? [])
+    .filter((s) => s.status === 'completed')
+    .map((s, idx) => ({
+      ...s,
+      order: idx + 1,
+    }));
+  const completedGalleryIds = new Set(preservedCompleted.map((s) => s.gallery_id));
+
+  // Map saved pre-visit programmes to their host galleries
+  const savedProgrammesByGallery = new Map<string, string[]>();
+  for (const progId of session.saved_programme_ids) {
+    const prog = SEED_PROGRAMMES.find((p) => p.id === progId);
+    if (!prog) continue;
+    const list = savedProgrammesByGallery.get(prog.gallery_id) ?? [];
+    list.push(prog.id);
+    savedProgrammesByGallery.set(prog.gallery_id, list);
+  }
 
   const pharaohBiasTags = new Set(SEED_PHARAOH_ARCHETYPES[session.pharaoh_match].route_bias_tags);
   const interestTags = new Set([session.theme, ...session.interests]);
@@ -65,16 +129,19 @@ export function generateScenicRoute(
     session.group_type === 'orphanage';
 
   const excluded = new Set(overrides.exclude_gallery_ids ?? []);
+  const startGalleryId = session.current_gallery_id || 'grand-hall';
+  const reachableIds = computeReachableGalleries(startGalleryId, accessibleOnly);
 
-  // Filter graph to galleries reachable via step-free edges when accessibility is active
-  const reachableIds = computeReachableGalleries(session.current_gallery_id || 'grand-hall', accessibleOnly);
-
-  // Score every candidate gallery
+  // Score all remaining candidate galleries
   const candidates = SEED_GALLERIES.filter(
-    (g) => reachableIds.has(g.gallery_id) && !excluded.has(g.gallery_id),
+    (g) =>
+      reachableIds.has(g.gallery_id) &&
+      !excluded.has(g.gallery_id) &&
+      !completedGalleryIds.has(g.gallery_id),
   ).map((gallery) => {
     const crowd = crowdCameraAdapter.getGalleryDensity(gallery.gallery_id);
     const galleryArtifacts = SEED_ARTIFACTS.filter((a) => a.gallery_id === gallery.gallery_id);
+    const slottedProgrammes = savedProgrammesByGallery.get(gallery.gallery_id) ?? [];
 
     const avgScenic =
       gallery.edges.length > 0
@@ -87,6 +154,11 @@ export function generateScenicRoute(
     for (const tag of gallery.theme_tags) {
       if (interestTags.has(tag)) score += 16;
       if (pharaohBiasTags.has(tag)) score += 10;
+    }
+
+    // Saved pre-visit programme slotting boost (FR-04)
+    if (slottedProgrammes.length > 0) {
+      score += 45;
     }
 
     // Family / Kids hologram boost (FR-11)
@@ -105,14 +177,13 @@ export function generateScenicRoute(
       score += 14;
     }
 
-    // Crowd penalty
+    // Crowd heatmap penalty
     if (lowSensory) {
       score -= crowd.density * 45;
     } else if (crowd.density >= CONGESTION_THRESHOLD) {
       score -= 22;
     }
 
-    // Universal opening stop (Grand Hall / Ramses II) pinned first if not completed yet
     const isOpeningAnchor =
       gallery.gallery_id === 'grand-hall' && !session.ramses_quest_completed;
 
@@ -120,32 +191,47 @@ export function generateScenicRoute(
       gallery,
       crowd,
       galleryArtifacts,
+      slottedProgrammes,
       score: Math.round(score),
       isOpeningAnchor,
       isCongested: crowd.density >= CONGESTION_THRESHOLD,
     };
   });
 
-  // Sort: opening anchor first -> non-congested high-scenic stops -> congested stops deferred to return loop!
+  // Sort: opening anchor first -> non-congested high-scenic stops -> congested stops deferred to return loop
   candidates.sort((a, b) => {
     if (a.isOpeningAnchor !== b.isOpeningAnchor) return a.isOpeningAnchor ? -1 : 1;
     if (a.isCongested !== b.isCongested) return a.isCongested ? 1 : -1;
     return b.score - a.score;
   });
 
-  const stops: RouteStop[] = [];
-  let accumulatedMin = 0;
+  const stops: RouteStop[] = [...preservedCompleted];
+  let remainingMinutesUsed = 0;
   let crowdRerouteApplied = false;
   let deferredGalleryName: { en: string; ar: string } | null = null;
+  let prevGalleryId =
+    stops.length > 0 ? stops[stops.length - 1]!.gallery_id : startGalleryId;
+  let hasActiveStop = false;
 
   for (const item of candidates) {
-    const walkMin = stops.length === 0 ? 0 : 3;
+    const shortest = findShortestGalleryPath(
+      prevGalleryId,
+      item.gallery.gallery_id,
+      accessibleOnly,
+    );
+
+    // Strictly skip if unreachable under step-free constraints
+    if (!shortest) continue;
+
+    const walkMin = stops.length === 0 ? 0 : shortest.walkMinutes;
+    const walkDistM = stops.length === 0 ? 0 : shortest.distanceM;
     const stopDuration =
       overrides.prefer_rest_breaks || session.special_needs.includes('slower_pace')
-        ? Math.min(18, item.gallery.estimated_duration_min)
+        ? Math.min(16, item.gallery.estimated_duration_min)
         : item.gallery.estimated_duration_min;
 
-    if (stops.length >= 2 && accumulatedMin + walkMin + stopDuration > timeBudget) {
+    const isFirstPlannedStop = stops.length === preservedCompleted.length;
+    if (!isFirstPlannedStop && remainingMinutesUsed + walkMin + stopDuration > effectiveBudgetMin) {
       continue;
     }
 
@@ -155,9 +241,16 @@ export function generateScenicRoute(
     }
 
     const featuredArtifacts = item.galleryArtifacts
-      .sort((a, b) => Number(b.is_must_see || b.is_visual_hologram) - Number(a.is_must_see || a.is_visual_hologram))
+      .sort(
+        (a, b) =>
+          Number(b.is_must_see || b.is_visual_hologram) -
+          Number(a.is_must_see || a.is_visual_hologram),
+      )
       .slice(0, 2)
       .map((a) => a.id);
+
+    const status: RouteStop['status'] = !hasActiveStop ? 'active' : 'pending';
+    if (!hasActiveStop) hasActiveStop = true;
 
     stops.push({
       order: stops.length + 1,
@@ -166,57 +259,120 @@ export function generateScenicRoute(
       featured_artifact_ids: featuredArtifacts,
       estimated_duration_min: stopDuration,
       walk_from_prev_min: walkMin,
+      walk_distance_m: walkDistM,
+      transition_path: shortest.galleryPath,
+      slotted_programme_ids:
+        item.slottedProgrammes.length > 0 ? item.slottedProgrammes : undefined,
       scenic_score: item.score,
       crowd_level: item.crowd.level,
       crowd_density: item.crowd.density,
-      step_free_verified: accessibleOnly ? true : item.gallery.edges.some((e) => e.step_free),
+      step_free_verified: accessibleOnly ? shortest.usedOnlyStepFree : shortest.usedOnlyStepFree,
       deferred_due_to_crowd: item.isCongested,
-      rationale: buildStopRationale(item.gallery, item.isCongested, isFamilyOrYouth, accessibleOnly),
-      status: stops.length === 0 ? 'active' : 'pending',
+      rationale: buildStopRationale(
+        item.gallery,
+        item.isCongested,
+        isFamilyOrYouth,
+        accessibleOnly,
+        item.slottedProgrammes.length > 0,
+      ),
+      status,
     });
 
-    accumulatedMin += walkMin + stopDuration;
-    if (stops.length >= 6) break;
+    prevGalleryId = item.gallery.gallery_id;
+    remainingMinutesUsed += walkMin + stopDuration;
+
+    if (stops.length >= MAX_STOPS) break;
   }
+
+  const totalEstimatedMin = stops.reduce(
+    (sum, s) => sum + s.estimated_duration_min + s.walk_from_prev_min,
+    0,
+  );
 
   return {
     route_id: `rt_${crypto.randomBytes(5).toString('hex')}`,
     session_id: session.session_id,
     generated_at: new Date().toISOString(),
-    total_estimated_min: accumulatedMin,
+    total_estimated_min: totalEstimatedMin,
     accessible_only: accessibleOnly,
     stops,
     crowd_reroute_applied: crowdRerouteApplied,
     crowd_alert_message:
       crowdRerouteApplied && deferredGalleryName
         ? {
-            en: `Live GEM cameras detected high density in ${deferredGalleryName.en} — moved to a later slot so you explore calm scenic galleries first.`,
-            ar: `رصدت كاميرات المتحف ازدحاماً في ${deferredGalleryName.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.`,
+            en: `GEM crowd heatmap detected high density in ${deferredGalleryName.en} — moved to a later slot so you explore calm scenic galleries first.`,
+            ar: `رصدت خريطة الازدحام كثافة عالية في ${deferredGalleryName.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.`,
           }
         : undefined,
     group_rally_point_id: session.group_rally_point_id,
+    closing_time_capped: closingTimeCapped,
+    preserved_completed_count: preservedCompleted.length,
   };
 }
 
-function computeReachableGalleries(startGalleryId: string, stepFreeOnly: boolean): Set<string> {
-  const visited = new Set<string>();
-  const queue: string[] = [startGalleryId];
-  visited.add(startGalleryId);
+/**
+ * Computes a structured route diff between two itineraries so the UI can display
+ * crisp "Rerouted due to gallery crowd" toast notifications and highlight moved stops.
+ */
+export function computeRouteDiff(
+  beforeRoute: ScenicRoute | null,
+  afterRoute: ScenicRoute,
+): RouteDiff {
+  const beforeStops = beforeRoute?.stops ?? [];
+  const afterStops = afterRoute.stops;
 
-  while (queue.length > 0) {
-    const currentId = queue.shift()!;
-    const node = SEED_GALLERIES.find((g) => g.gallery_id === currentId);
-    if (!node) continue;
+  const beforeOrder = new Map<string, number>();
+  beforeStops.forEach((s, idx) => beforeOrder.set(s.gallery_id, idx));
 
-    for (const edge of node.edges) {
-      if (stepFreeOnly && !edge.step_free) continue;
-      if (!visited.has(edge.to_gallery_id)) {
-        visited.add(edge.to_gallery_id);
-        queue.push(edge.to_gallery_id);
+  const afterOrder = new Map<string, number>();
+  afterStops.forEach((s, idx) => afterOrder.set(s.gallery_id, idx));
+
+  const added: string[] = [];
+  const removed: string[] = [];
+  const deferred: string[] = [];
+  const promoted: string[] = [];
+  const reordered: string[] = [];
+
+  for (const stop of afterStops) {
+    const prevIdx = beforeOrder.get(stop.gallery_id);
+    const nextIdx = afterOrder.get(stop.gallery_id)!;
+    if (prevIdx === undefined) {
+      added.push(stop.gallery_id);
+    } else if (prevIdx !== nextIdx) {
+      reordered.push(stop.gallery_id);
+      if (nextIdx > prevIdx || stop.deferred_due_to_crowd) {
+        deferred.push(stop.gallery_id);
+      } else {
+        promoted.push(stop.gallery_id);
       }
+    } else if (stop.deferred_due_to_crowd) {
+      deferred.push(stop.gallery_id);
     }
   }
-  return visited;
+
+  for (const stop of beforeStops) {
+    if (!afterOrder.has(stop.gallery_id)) {
+      removed.push(stop.gallery_id);
+    }
+  }
+
+  const toastMessage =
+    afterRoute.crowd_alert_message ??
+    (reordered.length > 0 || added.length > 0 || removed.length > 0
+      ? {
+          en: `Route updated: ${reordered.length} stop(s) reordered and ${afterStops.length} scenic galleries scheduled.`,
+          ar: `تم تحديث المسار: إعادة ترتيب ${reordered.length} محطة وجدولة ${afterStops.length} قاعات.`,
+        }
+      : undefined);
+
+  return {
+    reordered_galleries: reordered,
+    deferred_galleries: deferred,
+    promoted_galleries: promoted,
+    added_galleries: added,
+    removed_galleries: removed,
+    toast_message: toastMessage,
+  };
 }
 
 function buildStopRationale(
@@ -224,6 +380,7 @@ function buildStopRationale(
   isCongested: boolean,
   isFamilyOrYouth: boolean,
   accessibleOnly: boolean,
+  hasSavedProgramme: boolean,
 ): { en: string; ar: string } {
   if (gallery.gallery_id === 'grand-hall') {
     return {
@@ -231,10 +388,16 @@ function buildStopRationale(
       ar: 'المهمة الافتتاحية: التقط صورة مع تمثال رمسيس الثاني لفتح مسارك الكامل.',
     };
   }
+  if (hasSavedProgramme) {
+    return {
+      en: 'Slotted for your saved "Day of Visit" programme session.',
+      ar: 'مجدولة خصيصاً لحضور فعاليتك المحفوظة من برنامج اليوم.',
+    };
+  }
   if (isCongested) {
     return {
-      en: 'Scheduled later in your loop to let live camera crowd levels cool down.',
-      ar: 'مجدولة لاحقاً في مسارك حتى يهدأ الازدحام المرصود بالكاميرات.',
+      en: 'Scheduled later in your loop so live crowd heatmap congestion cools down.',
+      ar: 'مجدولة لاحقاً في مسارك حتى يهدأ الازدحام المرصود في خريطة الكثافة.',
     };
   }
   if (gallery.is_hidden_gem_zone) {

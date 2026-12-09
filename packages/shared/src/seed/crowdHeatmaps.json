@@ -6,7 +6,7 @@
       "ar": "تدفق صباحي هادئ"
     },
     "description": {
-      "en": "Balanced morning foot traffic across the Grand Hall, Grand Staircase, and main galleries.",
+      "en": "Balanced morning foot traffic across the Grand Hall, Grand Staircase, and main chronological galleries.",
       "ar": "توزيع متوازن للزوار في الصباح عبر البهو العظيم والدرج العظيم والقاعات الرئيسية."
     },
     "galleries": {
@@ -26,10 +26,14 @@
     },
     "hotspots": [
       { "id": "hs-m1", "gallery_id": "grand-hall", "x": 150, "y": 500, "radius": 65, "intensity": 0.42 },
-      { "id": "hs-m2", "gallery_id": "grand-staircase", "x": 325, "y": 500, "radius": 70, "intensity": 0.48 },
+      { "id": "hs-m2", "gallery_id": "grand-staircase", "x": 320, "y": 500, "radius": 70, "intensity": 0.48 },
       { "id": "hs-m3", "gallery_id": "tutankhamun-main", "x": 520, "y": 415, "radius": 75, "intensity": 0.58 },
       { "id": "hs-m4", "gallery_id": "four-caves", "x": 180, "y": 280, "radius": 55, "intensity": 0.12 },
-      { "id": "hs-m5", "gallery_id": "khufu-boat-hall", "x": 685, "y": 140, "radius": 60, "intensity": 0.35 }
+      { "id": "hs-m5", "gallery_id": "childrens-hologram-wing", "x": 180, "y": 720, "radius": 60, "intensity": 0.30 },
+      { "id": "hs-m6", "gallery_id": "gallery-old-kingdom", "x": 540, "y": 250, "radius": 60, "intensity": 0.38 },
+      { "id": "hs-m7", "gallery_id": "gallery-new-kingdom", "x": 690, "y": 460, "radius": 60, "intensity": 0.44 },
+      { "id": "hs-m8", "gallery_id": "khufu-boat-hall", "x": 680, "y": 140, "radius": 60, "intensity": 0.35 },
+      { "id": "hs-m9", "gallery_id": "pyramids-vista-corridor", "x": 540, "y": 560, "radius": 50, "intensity": 0.14 }
     ]
   },
   {
@@ -59,11 +63,13 @@
     },
     "hotspots": [
       { "id": "hs-t1", "gallery_id": "tutankhamun-main", "x": 520, "y": 410, "radius": 95, "intensity": 0.94 },
-      { "id": "hs-t2", "gallery_id": "tutankhamun-main", "x": 575, "y": 445, "radius": 70, "intensity": 0.88 },
+      { "id": "hs-t2", "gallery_id": "tutankhamun-main", "x": 575, "y": 445, "radius": 72, "intensity": 0.88 },
       { "id": "hs-t3", "gallery_id": "grand-staircase", "x": 340, "y": 500, "radius": 85, "intensity": 0.82 },
-      { "id": "hs-t4", "gallery_id": "gallery-new-kingdom", "x": 685, "y": 455, "radius": 70, "intensity": 0.66 },
+      { "id": "hs-t4", "gallery_id": "gallery-new-kingdom", "x": 690, "y": 460, "radius": 70, "intensity": 0.66 },
       { "id": "hs-t5", "gallery_id": "grand-hall", "x": 150, "y": 500, "radius": 70, "intensity": 0.62 },
-      { "id": "hs-t6", "gallery_id": "four-caves", "x": 180, "y": 280, "radius": 50, "intensity": 0.14 }
+      { "id": "hs-t6", "gallery_id": "gallery-old-kingdom", "x": 540, "y": 250, "radius": 62, "intensity": 0.52 },
+      { "id": "hs-t7", "gallery_id": "four-caves", "x": 180, "y": 280, "radius": 50, "intensity": 0.14 },
+      { "id": "hs-t8", "gallery_id": "pyramids-vista-corridor", "x": 540, "y": 560, "radius": 50, "intensity": 0.15 }
     ]
   },
   {
@@ -73,8 +79,8 @@
       "ar": "موجة رحلات المدارس بعد الظهر"
     },
     "description": {
-      "en": "High density near the Grand Hall and Old Kingdom; north/east chronological wings and Four Caves offer scenic relief.",
-      "ar": "كثافة عالية في البهو العظيم والدولة القديمة مع مسارات هادئة عبر الكهوف الأربعة والقاعات الشرقية."
+      "en": "High density near the Grand Hall, Children's Pavilion, and Old Kingdom; north/east chronological wings and Four Caves offer scenic relief.",
+      "ar": "كثافة عالية في البهو العظيم ومتحف الطفل والدولة القديمة مع مسارات هادئة عبر الكهوف الأربعة والقاعات الشرقية."
     },
     "galleries": {
       "grand-hall": { "density": 0.85, "level": "high" },
@@ -93,10 +99,12 @@
     },
     "hotspots": [
       { "id": "hs-s1", "gallery_id": "grand-hall", "x": 150, "y": 500, "radius": 90, "intensity": 0.85 },
-      { "id": "hs-s2", "gallery_id": "childrens-hologram-wing", "x": 185, "y": 720, "radius": 85, "intensity": 0.80 },
+      { "id": "hs-s2", "gallery_id": "childrens-hologram-wing", "x": 180, "y": 720, "radius": 85, "intensity": 0.80 },
       { "id": "hs-s3", "gallery_id": "gallery-old-kingdom", "x": 540, "y": 250, "radius": 80, "intensity": 0.79 },
-      { "id": "hs-s4", "gallery_id": "grand-staircase", "x": 320, "y": 500, "radius": 75, "intensity": 0.76 },
-      { "id": "hs-s5", "gallery_id": "four-caves", "x": 180, "y": 280, "radius": 50, "intensity": 0.16 }
+      { "id": "hs-s4", "gallery_id": "grand-staircase", "x": 320, "y": 500, "radius": 78, "intensity": 0.76 },
+      { "id": "hs-s5", "gallery_id": "tutankhamun-main", "x": 520, "y": 420, "radius": 70, "intensity": 0.64 },
+      { "id": "hs-s6", "gallery_id": "four-caves", "x": 180, "y": 280, "radius": 50, "intensity": 0.16 },
+      { "id": "hs-s7", "gallery_id": "pyramids-vista-corridor", "x": 540, "y": 560, "radius": 50, "intensity": 0.18 }
     ]
   }
 ]

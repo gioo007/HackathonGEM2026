@@ -26,9 +26,10 @@ npm run dev
 - **Backend API**: `http://localhost:3001` (Health check: `GET /health`)
 - **Frontend PWA**: `http://localhost:5173` (Proxies `/v1/*` and `/health` to API)
 
-## Backend 2-Developer Split
+## Backend 2-Developer Split & Documentation
 
-For the full task checklists, owned endpoints, and cross-dev touchpoints, see **[BACKEND_PLAN.md](./BACKEND_PLAN.md)**.
+- **[docs/BACKEND_PLAN.md](./docs/BACKEND_PLAN.md)** — Full 2-developer backend split, task checklists, owned endpoints, and sprint gates.
+- **[docs/DEV_B_IMPLEMENTATION.md](./docs/DEV_B_IMPLEMENTATION.md)** — Technical architecture, algorithms, and API reference for Dev B's spatial core (V3 + V4).
 
 - **Backend Dev A — Lifecycle, Personalization & Post-Visit Economy (V1 + V2 + V5)**:
   - `src/routes/previsit.ts`, `src/routes/session.ts`, `src/routes/rewards.ts`

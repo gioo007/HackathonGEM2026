@@ -11,10 +11,10 @@
 
 ## Ownership Overview (Zero Merge Conflicts)
 
-| Role | Scope | Owned Vertical Slices | Suggested Branch |
-| :--- | :--- | :--- | :--- |
-| **Backend Dev A** | Lifecycle, Personalization & Post-Visit Economy | **V1** (Pre-Visit), **V2** (Onboarding & Groups), **V5** (Points, Vouchers, GEM Wrapped, Feedback) | `feat/backend-a-lifecycle` |
-| **Backend Dev B** | During-Visit Spatial Core: Routing, Crowd Heatmaps, Quests & Utilities | **V3** (Scenic Route & Crowd Heatmaps), **V4** (Indoor Map Location, Fog-of-War, Quests, 8 Utilities) | `feat/backend-b-spatial` |
+| Role | Scope | Owned Vertical Slices | Status | Documentation |
+| :--- | :--- | :--- | :--- | :--- |
+| **Backend Dev A** | Lifecycle, Personalization & Post-Visit Economy | **V1** (Pre-Visit), **V2** (Onboarding & Groups), **V5** (Points, Vouchers, GEM Wrapped, Feedback) | In Progress | — |
+| **Backend Dev B** | During-Visit Spatial Core: Routing, Crowd Heatmaps, Quests & Utilities | **V3** (Scenic Route & Crowd Heatmaps), **V4** (Indoor Map Location, Fog-of-War, Quests, 8 Utilities) | **Implemented & Verified** | [DEV_B_IMPLEMENTATION.md](./DEV_B_IMPLEMENTATION.md) |
 
 ---
 
@@ -71,11 +71,14 @@
 - **Adapters & Engines:**
   - `apps/api/src/adapters/crowdCameraAdapter.ts`
   - `apps/api/src/adapters/locationAdapter.ts`
+  - `apps/api/src/engines/graphPathfinder.ts`
   - `apps/api/src/engines/scenicRouteEngine.ts`
   - `apps/api/src/engines/amenityPathfinder.ts`
   - `apps/api/src/services/fogOfWar.ts`
 - **Seed Data (Heatmap Tuning):**
   - `packages/shared/src/seed/crowdHeatmaps.json`
+- **Tests:**
+  - `apps/api/src/test/devB.spatial.test.ts`
 
 ### Owned Endpoints
 - `POST /v1/session/:id/route/generate`
@@ -89,32 +92,29 @@
 - `POST /v1/session/:id/checkin`
 - `GET /v1/utilities`
 - `GET /v1/session/:id/utilities/nearest?category=<category>`
+- `GET /v1/session/:id/utilities/all-nearest`
 - `GET /v1/demo/walk-trace`
 
-### Task Checklist (In Order)
-- [ ] **1. Scenic Route Engine & Graph Precision (~60 min)**
-  - In `apps/api/src/engines/scenicRouteEngine.ts`, replace the fixed `walkMin = 3` placeholder with exact shortest-path walking times across the gallery graph (strictly filtering `step_free: true` edges when wheelchair/accessible mode is active — e.g. never picking the non-step-free `grand-staircase -> gallery-old-kingdom` edge).
-  - Slot saved pre-visit programmes (`session.saved_programme_ids`) into the itinerary.
-  - Preserve already-completed stops during `POST /v1/session/:id/route/replan` and enforce museum closing-time guardrails.
-- [ ] **2. Hardcoded Crowd Heatmaps & Route Diff (~30 min)**
-  - Align hotspot `(x, y, radius)` coordinates in `packages/shared/src/seed/crowdHeatmaps.json` with the frontend's final SVG floor plan.
-  - Return a `reordered_galleries` diff in `POST /v1/demo/heatmap-preset` so the frontend can immediately display a *"Rerouted due to gallery crowd"* toast notification.
-- [ ] **3. Fog-of-War, Quests & Walk Replay (~60 min)**
-  - In `apps/api/src/routes/quests.ts` and `apps/api/src/services/fogOfWar.ts`:
-    - Return contextual side-quest prompts whenever a foggy gallery (especially **The Four Caves**) unlocks.
-    - Automatically mark the matching route stop as `completed` when a visitor checks into one of its featured artifacts.
-    - Keep calling Dev A's exported `awardPointsIdempotent(...)` helper from `apps/api/src/services/pointsLedger.ts`.
-- [ ] **4. 8-Category Utility Pathfinder & Routing Tests (~60 min)**
-  - In `apps/api/src/engines/amenityPathfinder.ts` and `apps/api/src/routes/utilities.ts`:
-    - Add floor-change instructions (e.g., *"Take Panoramic Lift to Floor 0"*) when a utility is on another floor.
-    - Add `GET /v1/session/:id/utilities/all-nearest` returning distance & ETA for all 8 utility categories in one request for Utility Dock badges.
-  - Add automated tests verifying zero stair edges in step-free mode, proper deferral of `tutankhamun-main` when `tutankhamun_spike` is active, and `< 100 ms` reroute latency.
+### Task Checklist (Completed)
+- [x] **1. Scenic Route Engine & Graph Precision**
+  - Replaced fixed `walkMin = 3` placeholder with exact Dijkstra shortest-path walking minutes & distance (`graphPathfinder.ts`) strictly filtering `step_free: true` edges in accessible mode.
+  - Slotted saved pre-visit programmes (`session.saved_programme_ids`) into host galleries.
+  - Preserved already-completed stops during mid-visit `POST /v1/session/:id/route/replan` and enforced GEM closing-time guardrails (21:00 EET).
+- [x] **2. Hardcoded Crowd Heatmaps & Route Diff**
+  - Expanded hotspot `(x, y, radius, intensity)` coordinates across all 3 hardcoded presets in `packages/shared/src/seed/crowdHeatmaps.json`.
+  - Returned structured `route_diff` (`reordered_galleries`, `deferred_galleries`, `promoted_galleries`, `toast_message`) on `POST /v1/demo/heatmap-preset` and `POST /v1/session/:id/route/replan`.
+- [x] **3. Fog-of-War, Quests & Walk Replay**
+  - Surfaced contextual `unlocked_side_quests` whenever foggy galleries (such as **The Four Caves**) unlock in `POST /v1/session/:id/location`.
+  - Added automatic route-stop progression (`completed_route_gallery_id`, `next_active_gallery_id`) on Ramses II / artifact / quiz check-ins in `POST /v1/session/:id/checkin`, plus explicit `fog_clear` check-in support.
+  - Preserved Dev A's `awardPointsIdempotent(...)` ledger integration cleanly.
+- [x] **4. 8-Category Utility Pathfinder & Routing Tests**
+  - Added bilingual floor-transition instructions (`floor_transitions`, `directions`) in `amenityPathfinder.ts`.
+  - Added `GET /v1/session/:id/utilities/all-nearest` returning live distance/ETA badges for all utility categories in one call.
+  - Added `apps/api/src/test/devB.spatial.test.ts` verifying step-free Dijkstra avoidance, heatmap deferral, saved programme slotting, closing-time guard, Four Caves fog side quests, floor-transition utility directions, and a 50-scenario reroute benchmark (`p95 < 100 ms`).
 
 ---
 
 ## Cross-Dev Touchpoints (Keep Signatures Stable)
-
-Coordinate before changing any of these shared interfaces:
 
 1. **Shared Contracts:** `packages/shared/src/types.ts`
 2. **Dev A → Dev B:**
@@ -127,6 +127,6 @@ Coordinate before changing any of these shared interfaces:
 
 ## Sprint Integration Checkpoints
 
-- **Before coding:** Commit & push foundation skeleton to `main`; branch off `feat/backend-a-lifecycle` and `feat/backend-b-spatial`.
+- **Before coding:** Foundation skeleton on `main`; Dev A works on `feat/backend-a-lifecycle`, Dev B on `feat/backend-b-spatial`.
 - **Gate 1 (Wed 22:00 EET):** Merge both backend branches to `main`, run `npm run build && npm run test:api`, and deploy staging API + PWA for phone testing.
 - **Gate 2 (Thu 01:30 EET):** End-to-end walkthrough of the full 3-minute live demo flow (Pre-Visit → Onboarding → Scenic Route → Heatmap Spike Reroute → Ramses Quest & Four Caves Fog Unlock → Utility Dock → Voucher & GEM Wrapped).

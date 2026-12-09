@@ -4,6 +4,7 @@ import {
   type Artifact,
   type GalleryNode,
   type Point2D,
+  type SideQuestPrompt,
 } from '@gem/shared';
 
 /**
@@ -53,10 +54,38 @@ export function resolveGalleryAtCoords(coords: Point2D): GalleryNode {
 
 /**
  * Finds artifacts within discovery radius (in indoor map coordinate units).
- * TODO (Dev A): Tune radius per gallery size and surface contextual side-quest prompts.
  */
 export function findNearbyArtifacts(coords: Point2D, radius = 85): Artifact[] {
   return SEED_ARTIFACTS.filter((art) => euclideanDistance(coords, art.coords) <= radius).sort(
     (a, b) => euclideanDistance(coords, a.coords) - euclideanDistance(coords, b.coords),
   );
+}
+
+/**
+ * Surfaces contextual side-quest challenges whenever a foggy gallery (e.g., The Four Caves)
+ * is unlocked during exploration (FR-19 & FR-21).
+ */
+export function buildSideQuestsForGallery(galleryId: string): SideQuestPrompt[] {
+  const artifacts = SEED_ARTIFACTS.filter((a) => a.gallery_id === galleryId);
+  return artifacts.map((art) => ({
+    quest_id: `sq-${art.id}`,
+    gallery_id: galleryId,
+    artifact_id: art.id,
+    title: {
+      en: art.is_hidden_gem ? `Hidden Gem: ${art.name_en}` : `Explore: ${art.name_en}`,
+      ar: art.is_hidden_gem ? `جوهرة مخفية: ${art.name_ar}` : `استكشف: ${art.name_ar}`,
+    },
+    prompt: art.quiz_prompt
+      ? {
+          en: `Find ${art.name_en}, scan its QR pedestal or answer the riddle for +${art.quiz_prompt.bonus_points} bonus points!`,
+          ar: `ابحث عن ${art.name_ar} وامسح رمز QR أو أجب عن اللغز للحصول على +${art.quiz_prompt.bonus_points} نقطة إضافية!`,
+        }
+      : {
+          en: `Spot ${art.name_en} and tap Check-In or snap a photo to earn +${art.points} discovery points.`,
+          ar: `اعثر على ${art.name_ar} وسجّل الوصول أو التقط صورة للحصول على +${art.points} نقطة استكشاف.`,
+        },
+    points: art.quiz_prompt ? art.quiz_prompt.bonus_points : art.points,
+    has_quiz: Boolean(art.quiz_prompt),
+    is_hidden_gem: art.is_hidden_gem,
+  }));
 }

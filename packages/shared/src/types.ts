@@ -243,6 +243,9 @@ export interface RouteStop {
   featured_artifact_ids: string[];
   estimated_duration_min: number;
   walk_from_prev_min: number;
+  walk_distance_m?: number;
+  transition_path?: string[];
+  slotted_programme_ids?: string[];
   scenic_score: number;
   crowd_level: 'low' | 'moderate' | 'high';
   crowd_density: number;
@@ -262,6 +265,17 @@ export interface ScenicRoute {
   crowd_reroute_applied: boolean;
   crowd_alert_message?: LocalizedText;
   group_rally_point_id?: string;
+  closing_time_capped?: boolean;
+  preserved_completed_count?: number;
+}
+
+export interface RouteDiff {
+  reordered_galleries: string[];
+  deferred_galleries: string[];
+  promoted_galleries: string[];
+  added_galleries: string[];
+  removed_galleries: string[];
+  toast_message?: LocalizedText;
 }
 
 export type CrowdHeatmapPresetId =
@@ -310,6 +324,7 @@ export interface RouteReplanRequest {
   strict_avoid_crowds?: boolean;
   force_step_free?: boolean;
   boost_hidden_gems?: boolean;
+  current_time_hhmm?: string; // Optional HH:mm override for closing-time guardrail testing
 }
 
 // ----------------------------------------------------------------------------
@@ -345,9 +360,21 @@ export interface LocationUpdateRequest {
   dwell_seconds_delta?: number;
 }
 
+export interface SideQuestPrompt {
+  quest_id: string;
+  gallery_id: string;
+  artifact_id: string;
+  title: LocalizedText;
+  prompt: LocalizedText;
+  points: number;
+  has_quiz: boolean;
+  is_hidden_gem: boolean;
+}
+
 export interface LocationUpdateResponse {
   current_gallery_id: string;
   newly_unlocked_fog_galleries: string[];
+  unlocked_side_quests?: SideQuestPrompt[];
   points_awarded: number;
   total_points: number;
   nearby_artifacts: Artifact[];
@@ -376,7 +403,16 @@ export interface CheckinResponse {
   points_awarded: number;
   total_points: number;
   unlocked_main_route?: boolean;
+  completed_route_gallery_id?: string;
+  next_active_gallery_id?: string;
   message: LocalizedText;
+}
+
+export interface FloorTransitionStep {
+  from_floor: number;
+  to_floor: number;
+  via_gallery_id: string;
+  instruction: LocalizedText;
 }
 
 export interface NearestAmenityResponse {
@@ -386,6 +422,24 @@ export interface NearestAmenityResponse {
   step_free_verified: boolean;
   gallery_path: string[];
   waypoints: Point2D[];
+  floor_transitions?: FloorTransitionStep[];
+  directions?: LocalizedText[];
+}
+
+export interface AmenityBadgeSummary {
+  amenity_id: string;
+  name: LocalizedText;
+  distance_m: number;
+  estimated_walk_min: number;
+  floor: number;
+  requires_floor_change: boolean;
+  step_free_verified: boolean;
+}
+
+export interface AllNearestAmenitiesResponse {
+  from_gallery_id: string;
+  step_free_only: boolean;
+  categories: Record<AmenityCategory, AmenityBadgeSummary | null>;
 }
 
 // ----------------------------------------------------------------------------
