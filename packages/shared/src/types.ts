@@ -236,15 +236,27 @@ export interface Artifact {
   };
 }
 
+/** The vertical move between two floors, charged to the stop it arrives at. */
+export interface FloorTransfer {
+  type: 'lift' | 'stairs';
+  from_floor: number;
+  to_floor: number;
+  floors: number;
+  minutes: number;
+}
+
 export interface RouteStop {
   order: number;
   gallery_id: string;
   gallery_name: LocalizedText;
   featured_artifact_ids: string[];
   estimated_duration_min: number;
+  /** Walking minutes, including any floor transfer. */
   walk_from_prev_min: number;
   walk_distance_m?: number;
   transition_path?: string[];
+  /** Set when reaching this stop changes floor. */
+  floor_transfer?: FloorTransfer;
   slotted_programme_ids?: string[];
   scenic_score: number;
   crowd_level: 'low' | 'moderate' | 'high';
@@ -260,6 +272,9 @@ export interface ScenicRoute {
   session_id: string;
   generated_at: string;
   total_estimated_min: number;
+  /** Sum of every walk leg, floor transfers included. */
+  total_walk_min?: number;
+  total_walk_distance_m?: number;
   accessible_only: boolean;
   stops: RouteStop[];
   crowd_reroute_applied: boolean;

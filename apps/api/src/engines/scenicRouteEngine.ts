@@ -12,6 +12,7 @@ import {
 } from '@gem/shared';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 import { computeReachableGalleries, findShortestGalleryPath } from './graphPathfinder.js';
+import { computeFloorTransfer, floorTransferMinutes } from './walkLeg.js';
 
 export interface RouteGenerationOverrides {
   time_budget_min?: number;
@@ -223,8 +224,16 @@ export function generateScenicRoute(
     // Strictly skip if unreachable under step-free constraints
     if (!shortest) continue;
 
-    const walkMin = stops.length === 0 ? 0 : shortest.walkMinutes;
-    const walkDistM = stops.length === 0 ? 0 : shortest.distanceM;
+    // Measured from where the visitor is, or from the last stop: the opening stop is a
+    // 0-minute walk only when they are already standing in it. The floor change is
+    // charged here too, because edge walk_minutes only cover the corridors.
+    const floorTransfer = computeFloorTransfer(
+      prevGalleryId,
+      item.gallery.gallery_id,
+      shortest.usedOnlyStepFree,
+    );
+    const walkMin = shortest.walkMinutes + floorTransferMinutes(floorTransfer);
+    const walkDistM = shortest.distanceM;
     const stopDuration =
       overrides.prefer_rest_breaks || session.special_needs.includes('slower_pace')
         ? Math.min(16, item.gallery.estimated_duration_min)
@@ -261,12 +270,13 @@ export function generateScenicRoute(
       walk_from_prev_min: walkMin,
       walk_distance_m: walkDistM,
       transition_path: shortest.galleryPath,
+      floor_transfer: floorTransfer,
       slotted_programme_ids:
         item.slottedProgrammes.length > 0 ? item.slottedProgrammes : undefined,
       scenic_score: item.score,
       crowd_level: item.crowd.level,
       crowd_density: item.crowd.density,
-      step_free_verified: accessibleOnly ? shortest.usedOnlyStepFree : shortest.usedOnlyStepFree,
+      step_free_verified: shortest.usedOnlyStepFree,
       deferred_due_to_crowd: item.isCongested,
       rationale: buildStopRationale(
         item.gallery,
@@ -288,12 +298,16 @@ export function generateScenicRoute(
     (sum, s) => sum + s.estimated_duration_min + s.walk_from_prev_min,
     0,
   );
+  const totalWalkMin = stops.reduce((sum, s) => sum + s.walk_from_prev_min, 0);
+  const totalWalkDistanceM = stops.reduce((sum, s) => sum + (s.walk_distance_m ?? 0), 0);
 
   return {
     route_id: `rt_${crypto.randomBytes(5).toString('hex')}`,
     session_id: session.session_id,
     generated_at: new Date().toISOString(),
     total_estimated_min: totalEstimatedMin,
+    total_walk_min: totalWalkMin,
+    total_walk_distance_m: totalWalkDistanceM,
     accessible_only: accessibleOnly,
     stops,
     crowd_reroute_applied: crowdRerouteApplied,
