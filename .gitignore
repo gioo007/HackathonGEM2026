@@ -8,3 +8,6 @@ build/
 coverage/
 .vite/
 apps/api/data/
+.agents/
+files/
+research/
