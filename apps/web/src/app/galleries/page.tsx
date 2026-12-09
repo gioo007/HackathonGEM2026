@@ -72,6 +72,7 @@ export default function GalleriesPage() {
           floor={mapFloor}
           onFloorChange={setMapFloor}
           activeFacilityFilter={null}
+          returnPath="/galleries"
           onSelectArtifact={(artId) => {
             const art = SEED_ARTIFACTS.find((a) => a.id === artId);
             if (art) window.location.href = `/galleries/${art.galleryId}`;

@@ -242,3 +242,28 @@ textarea,
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Pannellum custom Street-View hotspot pill (Section 4 & 5) */
+.gem-pano-hotspot {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background-color: rgba(22, 23, 27, 0.92);
+  color: #F4EDDD;
+  border: 1.5px solid #C09A3E;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(22, 23, 27, 0.28);
+  cursor: pointer;
+}
+
+.gem-pano-hotspot:hover,
+.gem-pano-hotspot:focus-visible {
+  background-color: #C09A3E;
+  color: #16171B;
+  outline: 2px solid #F4EDDD;
+  outline-offset: 2px;
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { DevSwitcher } from '@/components/DevSwitcher';
 import { OfflineStrip, PointsToast } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
@@ -8,9 +9,15 @@ import { useJourney } from '@/context/JourneyContext';
 /**
  * Centered phone-first column shell (Section 2):
  * Designed at 390x844, works cleanly 360..430 and landscape; desktop gets a centered column.
+ * Full-screen 360° panorama routes (/panorama/*) bypass app chrome completely.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { offline, lastPointsToast } = useJourney();
+
+  if (pathname?.startsWith('/panorama')) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="min-h-[100dvh] w-full bg-bg flex justify-center overflow-x-clip">

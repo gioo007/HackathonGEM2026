@@ -11,6 +11,7 @@
     "dev": "concurrently -n api,web -c blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev --workspace=@gem/api",
     "dev:web": "npm run dev --workspace=@gem/web",
+    "panoramas": "npm run panoramas --workspace=@gem/web",
     "build": "npm run build --workspace=@gem/shared && npm run build --workspace=@gem/api && npm run build --workspace=@gem/web",
     "typecheck": "npm run typecheck --workspace=@gem/shared && npm run typecheck --workspace=@gem/api && npm run typecheck --workspace=@gem/web",
     "test:api": "npm run test --workspace=@gem/api",

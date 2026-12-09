@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "panoramas": "node scripts/build-panoramas.mjs",
+    "predev": "npm run panoramas",
     "dev": "next dev -H 0.0.0.0 -p 3000",
+    "prebuild": "npm run panoramas",
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit"
@@ -11,6 +14,7 @@
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7",
     "next": "^15.3.2",
+    "pannellum": "^2.5.7",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -24,6 +28,7 @@
     "@types/three": "^0.175.0",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"
   }

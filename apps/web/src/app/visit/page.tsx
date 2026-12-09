@@ -18,6 +18,7 @@ import {
 import { useJourney } from '@/context/JourneyContext';
 import { GALLERY_POLYGONS, SIDE_AREAS } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_GALLERIES } from '@/data/seed';
+import { loadMapViewportState } from '@/lib/mapState';
 import type { FacilityType, Floor } from '@/lib/types';
 
 /**
@@ -44,6 +45,10 @@ export default function VisitMapPage() {
   const [facilityFilter, setFacilityFilter] = useState<FacilityType[] | null>(null);
   const [selectedSideAreaId, setSelectedSideAreaId] = useState<string | null>(null);
   const [clearingFog, setClearingFog] = useState(false);
+
+  useEffect(() => {
+    setFloor(loadMapViewportState().floor);
+  }, []);
 
   useEffect(() => {
     if (ready && !route) {

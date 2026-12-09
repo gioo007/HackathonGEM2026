@@ -1,0 +1,239 @@
+[
+  {
+    "id": "entrance",
+    "title": "Main Entrance",
+    "description": "360° panoramic view at Main Entrance on the Ground Floor.",
+    "path": "/panoramas/entrance.jpg",
+    "thumbPath": "/panoramas/thumbs/entrance.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 0,
+    "pin": [
+      0.12,
+      0.56
+    ],
+    "neighbours": [
+      {
+        "id": "ramses-ii",
+        "label": "Grand Hall (Atrium) — Ramses II, ahead",
+        "direction": "ahead",
+        "yaw": 6,
+        "pitch": -2
+      },
+      {
+        "id": "shops-area",
+        "label": "GEM Official Souvenir Shop — Shops Area, to your right",
+        "direction": "to your right",
+        "yaw": 68,
+        "pitch": -4
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "id": "kings-staircase",
+    "title": "Grand Staircase — Kings Staircase",
+    "description": "A rising processional spine lined with over 60 royal colossal statues ascending toward a panoramic window framing the Giza Pyramids.",
+    "path": "/panoramas/kings-staircase.jpg",
+    "thumbPath": "/panoramas/thumbs/kings-staircase.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 1,
+    "pin": [
+      0.2875,
+      0.5125
+    ],
+    "neighbours": [
+      {
+        "id": "ramses-ii",
+        "label": "Grand Hall (Atrium) — Ramses II, down to the atrium",
+        "direction": "down to the atrium",
+        "yaw": 180,
+        "pitch": -8
+      },
+      {
+        "id": "tutankhamun",
+        "label": "Tutankhamun Galleries, ahead at the top",
+        "direction": "ahead at the top",
+        "yaw": 8,
+        "pitch": 4
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "id": "ramses-ii",
+    "title": "Grand Hall (Atrium) — Ramses II",
+    "description": "The sunlit glass-and-alabaster entrance atrium where the 83-ton Colossal Statue of Ramses II welcomes every visitor.",
+    "path": "/panoramas/ramses-ii.jpg",
+    "thumbPath": "/panoramas/thumbs/ramses-ii.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 0,
+    "pin": [
+      0.29,
+      0.525
+    ],
+    "neighbours": [
+      {
+        "id": "entrance",
+        "label": "Main Entrance, behind you",
+        "direction": "behind you",
+        "yaw": 178,
+        "pitch": -2
+      },
+      {
+        "id": "two-statues",
+        "label": "Grand Hall (Atrium) — Two Statues, to your left",
+        "direction": "to your left",
+        "yaw": -48,
+        "pitch": -2
+      },
+      {
+        "id": "kings-staircase",
+        "label": "Grand Staircase — Kings Staircase, ahead up the atrium",
+        "direction": "ahead up the atrium",
+        "yaw": 14,
+        "pitch": 4
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "id": "screens",
+    "title": "Screens",
+    "description": "Full-screen 360° panoramic view of Screens inside the Grand Egyptian Museum.",
+    "path": "/panoramas/screens.jpg",
+    "thumbPath": "/panoramas/thumbs/screens.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 0,
+    "pin": null,
+    "neighbours": [],
+    "status": "ok"
+  },
+  {
+    "id": "shops-area",
+    "title": "GEM Official Souvenir Shop — Shops Area",
+    "description": "360° panoramic view near GEM Official Souvenir Shop.",
+    "path": "/panoramas/shops-area.jpg",
+    "thumbPath": "/panoramas/thumbs/shops-area.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 0,
+    "pin": [
+      0.42,
+      0.8
+    ],
+    "neighbours": [
+      {
+        "id": "entrance",
+        "label": "Main Entrance, to your left",
+        "direction": "to your left",
+        "yaw": -62,
+        "pitch": -2
+      },
+      {
+        "id": "ramses-ii",
+        "label": "Grand Hall (Atrium) — Ramses II, ahead",
+        "direction": "ahead",
+        "yaw": 12,
+        "pitch": -2
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "id": "tutankhamun",
+    "title": "Tutankhamun Galleries",
+    "description": "All 5,000+ objects from Tomb KV62 unified for the first time, culminating in the golden funerary mask and ceremonial throne.",
+    "path": "/panoramas/tutankhamun.jpg",
+    "thumbPath": "/panoramas/thumbs/tutankhamun.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 2,
+    "pin": [
+      0.34,
+      0.36
+    ],
+    "neighbours": [
+      {
+        "id": "kings-staircase",
+        "label": "Grand Staircase — Kings Staircase, back toward the staircase",
+        "direction": "back toward the staircase",
+        "yaw": 172,
+        "pitch": -4
+      },
+      {
+        "id": "tutankhamun-coffins",
+        "label": "Tutankhamun Galleries — Tutankhamun Coffins, ahead",
+        "direction": "ahead",
+        "yaw": 16,
+        "pitch": -2
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "id": "tutankhamun-coffins",
+    "title": "Tutankhamun Galleries — Tutankhamun Coffins",
+    "description": "All 5,000+ objects from Tomb KV62 unified for the first time, culminating in the golden funerary mask and ceremonial throne.",
+    "path": "/panoramas/tutankhamun-coffins.jpg",
+    "thumbPath": "/panoramas/thumbs/tutankhamun-coffins.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 2,
+    "pin": [
+      0.395,
+      0.395
+    ],
+    "neighbours": [
+      {
+        "id": "tutankhamun",
+        "label": "Tutankhamun Galleries, ahead",
+        "direction": "ahead",
+        "yaw": -14,
+        "pitch": -2
+      },
+      {
+        "id": "kings-staircase",
+        "label": "Grand Staircase — Kings Staircase, toward the exit",
+        "direction": "toward the exit",
+        "yaw": 158,
+        "pitch": -3
+      }
+    ],
+    "status": "ok"
+  },
+  {
+    "id": "two-statues",
+    "title": "Grand Hall (Atrium) — Two Statues",
+    "description": "The sunlit glass-and-alabaster entrance atrium where the 83-ton Colossal Statue of Ramses II welcomes every visitor.",
+    "path": "/panoramas/two-statues.jpg",
+    "thumbPath": "/panoramas/thumbs/two-statues.jpg",
+    "width": 4160,
+    "height": 2080,
+    "floor": 0,
+    "pin": [
+      0.345,
+      0.56
+    ],
+    "neighbours": [
+      {
+        "id": "ramses-ii",
+        "label": "Grand Hall (Atrium) — Ramses II, ahead",
+        "direction": "ahead",
+        "yaw": 18,
+        "pitch": -2
+      },
+      {
+        "id": "shops-area",
+        "label": "GEM Official Souvenir Shop — Shops Area, to your right",
+        "direction": "to your right",
+        "yaw": 88,
+        "pitch": -3
+      }
+    ],
+    "status": "ok"
+  }
+]

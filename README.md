@@ -32,10 +32,17 @@ npm run dev
 ### Run Commands
 ```bash
 npm install
-npm run dev:web        # Runs Next.js app on http://localhost:3000
+npm run panoramas      # Scans configured 360° JPEG folder, checks 2:1 ratios, generates thumbnails, manifest & report
+npm run dev:web        # Runs predev panorama build + Next.js app on http://localhost:3000
 npm run typecheck      # Runs TypeScript checks across shared, api, and web
-npm run build          # Production build across the monorepo
+npm run build          # Runs prebuild panorama build + production build across the monorepo
 ```
+
+### 360° Panorama Support
+- **Report**: **[panorama-report.md](./panorama-report.md)** — Generated at build time with real pixel dimensions, 2:1 aspect-ratio checks (`1.98–2.02`), resolved titles, and pin sources.
+- **Configuration**: `apps/web/panorama.config.ts` (the single place the source folder `../../files` is declared).
+- **Manifest**: `apps/web/panoramas.manifest.json` — Single source of truth consumed by the indoor SVG floorplan camera markers, accessible List view, and full-screen local Pannellum viewer (`/panorama/[id]`).
+- **Zero-code updates**: Drop any 2:1 equirectangular JPEG (and optional `<slug>.json` sidecar `{ title, floor, pin, neighbours }`) into the configured folder and run `npm run panoramas`.
 
 ### Demo URL & Cold Entries
 - **Pre-visit (Ticket PDF link)**: `http://localhost:3000/?date=2026-12-10&time=10:30`

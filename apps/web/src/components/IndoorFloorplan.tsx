@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowsOutSimple,
+  Camera,
   Check,
   List,
   MapTrifold,
@@ -15,6 +17,8 @@ import { useJourney } from '@/context/JourneyContext';
 import { FLOOR_META, GALLERY_POLYGONS, SIDE_AREAS } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_FACILITIES, SEED_GALLERIES } from '@/data/seed';
 import { getCrowdBand } from '@/lib/crowd';
+import { loadMapViewportState, saveMapViewportState } from '@/lib/mapState';
+import { getPanoramasForFloor } from '@/lib/panoramas';
 import type { FacilityType, Floor, Route } from '@/lib/types';
 
 const VIEW_W = 400;
@@ -42,6 +46,7 @@ export function IndoorFloorplan({
   activeFacilityFilter,
   onSelectArtifact,
   onSelectSideArea,
+  returnPath = '/visit',
 }: {
   route: Route | null;
   floor: Floor;
@@ -49,7 +54,9 @@ export function IndoorFloorplan({
   activeFacilityFilter: FacilityType[] | null;
   onSelectArtifact: (artifactId: string) => void;
   onSelectSideArea?: (sideAreaId: string) => void;
+  returnPath?: string;
 }) {
+  const router = useRouter();
   const {
     crowd,
     checkedInArtifacts,
@@ -64,7 +71,30 @@ export function IndoorFloorplan({
     null,
   );
 
+  // Hydrate saved zoom & pan after mount without overwriting saved floor
+  useEffect(() => {
+    const saved = loadMapViewportState();
+    setZoom(saved.zoom);
+    setPan(saved.pan);
+  }, []);
+
   const floorMeta = FLOOR_META[floor];
+  const panoramasOnFloor = useMemo(() => getPanoramasForFloor(floor), [floor]);
+
+  function persistViewport(nextFloor: Floor, nextZoom: number, nextPan: { x: number; y: number }) {
+    saveMapViewportState({ floor: nextFloor, zoom: nextZoom, pan: nextPan });
+  }
+
+  function openPanorama(panoId: string, thumbPath: string) {
+    persistViewport(floor, zoom, pan);
+    // Warm thumbnail on tap only (zero panorama bytes fetched before tap)
+    if (typeof window !== 'undefined') {
+      const img = new window.Image();
+      img.src = thumbPath;
+    }
+    const qs = returnPath !== '/visit' ? `?from=${encodeURIComponent(returnPath)}` : '';
+    router.push(`/panorama/${panoId}${qs}`);
+  }
   const galleriesOnFloor = useMemo(
     () => SEED_GALLERIES.filter((g) => g.floor === floor),
     [floor],
@@ -141,12 +171,17 @@ export function IndoorFloorplan({
   }
 
   function handlePointerUp() {
-    dragRef.current = null;
+    if (dragRef.current) {
+      dragRef.current = null;
+      persistViewport(floor, zoom, pan);
+    }
   }
 
-  function resetView() {
+  function resetView(targetFloor: Floor = floor) {
+    const resetPan = { x: 0, y: 0 };
     setZoom(1);
-    setPan({ x: 0, y: 0 });
+    setPan(resetPan);
+    persistViewport(targetFloor, 1, resetPan);
   }
 
   return (
@@ -166,7 +201,7 @@ export function IndoorFloorplan({
               aria-selected={floor === f}
               onClick={() => {
                 onFloorChange(f);
-                resetView();
+                resetView(f);
               }}
               className={`min-h-[38px] px-3 rounded-[9px] text-label font-medium transition-colors duration-quiet cursor-pointer ${
                 floor === f
@@ -272,6 +307,43 @@ export function IndoorFloorplan({
               })}
             </ul>
           </div>
+
+          {/* Accessible 360° Panoramas List Section (Section 7) */}
+          {panoramasOnFloor.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-label uppercase tracking-[0.08em] text-ink-muted font-medium">
+                360° panoramic views on {floorMeta.shortLabel}
+              </h2>
+              <ul className="space-y-2">
+                {panoramasOnFloor.map((pano) => (
+                  <li key={pano.id}>
+                    <button
+                      type="button"
+                      onClick={() => openPanorama(pano.id, pano.thumbPath)}
+                      className="w-full text-left rounded-card bg-surface border border-hairline p-4 flex items-center justify-between gap-3 hover:border-gold cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-control bg-granite text-bone border border-gold flex items-center justify-center shrink-0">
+                          <Camera size={17} weight="regular" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-body font-medium text-ink truncate">
+                            {pano.title}
+                          </p>
+                          <p className="text-label text-ink-muted truncate">
+                            Interactive 360° view
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-label font-medium text-gold-ink shrink-0">
+                        Open 360°
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="space-y-2">
             <h2 className="text-label uppercase tracking-[0.08em] text-ink-muted font-medium">
@@ -546,6 +618,73 @@ export function IndoorFloorplan({
                     </g>
                   );
                 })}
+
+                {/* 360° Panorama Camera Markers — Manifest-driven, ABOVE fog, visible at every engagement level */}
+                {panoramasOnFloor.map((pano) => {
+                  if (!pano.pin) return null;
+                  const cx = pano.pin[0] * VIEW_W;
+                  const cy = pano.pin[1] * VIEW_H + 16;
+                  return (
+                    <g
+                      key={pano.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open 360 degree view: ${pano.title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openPanorama(pano.id, pano.thumbPath);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openPanorama(pano.id, pano.thumbPath);
+                        }
+                      }}
+                      className="cursor-pointer outline-none"
+                    >
+                      {/* Generous invisible hit area for reliable touch tapping */}
+                      <circle cx={cx} cy={cy} r="16" fill="transparent" />
+                      <rect
+                        x={cx - 10}
+                        y={cy - 9}
+                        width="20"
+                        height="18"
+                        rx="5"
+                        fill="#16171B"
+                        stroke="#C09A3E"
+                        strokeWidth="1.6"
+                      />
+                      {/* Clean thin-line camera glyph */}
+                      <rect
+                        x={cx - 5.5}
+                        y={cy - 3.5}
+                        width="11"
+                        height="7.5"
+                        rx="1.5"
+                        fill="none"
+                        stroke="#F4EDDD"
+                        strokeWidth="1.2"
+                        pointerEvents="none"
+                      />
+                      <circle
+                        cx={cx}
+                        cy={cy + 0.3}
+                        r="2.1"
+                        fill="none"
+                        stroke="#C09A3E"
+                        strokeWidth="1.2"
+                        pointerEvents="none"
+                      />
+                      <path
+                        d={`M${cx - 2.4} ${cy - 3.5} L${cx - 1.5} ${cy - 5.2} H${cx + 1.5} L${cx + 2.4} ${cy - 3.5}`}
+                        fill="none"
+                        stroke="#F4EDDD"
+                        strokeWidth="1.1"
+                        pointerEvents="none"
+                      />
+                    </g>
+                  );
+                })}
               </g>
             </svg>
 
@@ -554,7 +693,11 @@ export function IndoorFloorplan({
               <button
                 type="button"
                 aria-label="Zoom in"
-                onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.35).toFixed(2))))}
+                onClick={() => {
+                  const next = Math.min(2.4, Number((zoom + 0.35).toFixed(2)));
+                  setZoom(next);
+                  persistViewport(floor, next, pan);
+                }}
                 className="w-10 h-10 rounded-control bg-bg/95 border border-hairline-strong text-ink flex items-center justify-center shadow-soft cursor-pointer"
               >
                 <Plus size={18} weight="regular" aria-hidden="true" />
@@ -562,7 +705,11 @@ export function IndoorFloorplan({
               <button
                 type="button"
                 aria-label="Zoom out"
-                onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.35).toFixed(2))))}
+                onClick={() => {
+                  const next = Math.max(0.85, Number((zoom - 0.35).toFixed(2)));
+                  setZoom(next);
+                  persistViewport(floor, next, pan);
+                }}
                 className="w-10 h-10 rounded-control bg-bg/95 border border-hairline-strong text-ink flex items-center justify-center shadow-soft cursor-pointer"
               >
                 <Minus size={18} weight="regular" aria-hidden="true" />
@@ -571,7 +718,7 @@ export function IndoorFloorplan({
                 <button
                   type="button"
                   aria-label="Reset map view"
-                  onClick={resetView}
+                  onClick={() => resetView(floor)}
                   className="w-10 h-10 rounded-control bg-bg/95 border border-hairline-strong text-ink flex items-center justify-center shadow-soft cursor-pointer"
                 >
                   <ArrowsOutSimple size={16} weight="regular" aria-hidden="true" />
@@ -596,6 +743,10 @@ export function IndoorFloorplan({
                 Fogged alcove
               </span>
             )}
+            <span className="inline-flex items-center gap-1.5">
+              <Camera size={13} weight="regular" className="text-gold-ink" aria-hidden="true" />
+              360° view
+            </span>
             <span className="inline-flex items-center gap-1.5">
               <Check size={13} weight="bold" className="text-secondary" aria-hidden="true" />
               {checkedInArtifacts.length} visited
