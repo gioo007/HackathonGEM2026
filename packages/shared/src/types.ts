@@ -77,6 +77,8 @@ export interface ProgrammeEvent {
   family_friendly: boolean;
 }
 
+export type PrevisitGalleryPreview = Omit<GalleryNode, 'base_crowd_density' | 'crowd_density'>;
+
 export interface PrevisitBundleResponse {
   ticket_ref?: string;
   ticket_date: string;
@@ -89,7 +91,7 @@ export interface PrevisitBundleResponse {
   all_gates: GateInfo[];
   parking_fees: ParkingFeeRule[];
   panoramas: PanoramaNode[];
-  galleries: GalleryNode[];
+  galleries: PrevisitGalleryPreview[];
   programmes: ProgrammeEvent[];
 }
 

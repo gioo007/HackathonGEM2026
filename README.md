@@ -29,6 +29,7 @@ npm run dev
 ## Backend 2-Developer Split & Documentation
 
 - **[docs/BACKEND_PLAN.md](./docs/BACKEND_PLAN.md)** — Full 2-developer backend split, task checklists, owned endpoints, and sprint gates.
+- **[docs/DEV_A_IMPLEMENTATION.md](./docs/DEV_A_IMPLEMENTATION.md)** — Technical architecture, services, and API reference for Dev A's lifecycle, personalization & rewards core (V1 + V2 + V5).
 - **[docs/DEV_B_IMPLEMENTATION.md](./docs/DEV_B_IMPLEMENTATION.md)** — Technical architecture, algorithms, and API reference for Dev B's spatial core (V3 + V4).
 
 - **Backend Dev A — Lifecycle, Personalization & Post-Visit Economy (V1 + V2 + V5)**:
