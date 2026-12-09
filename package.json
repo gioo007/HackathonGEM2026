@@ -2,7 +2,7 @@
   "name": "your-gem-your-way",
   "version": "0.1.0",
   "private": true,
-  "description": "Your GEM, Your Way — Phone-first personalized discovery PWA for the Grand Egyptian Museum (Hack Team 298)",
+  "description": "Your GEM, Your Way \u2014 Phone-first personalized discovery PWA for the Grand Egyptian Museum (Hack Team 298)",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -13,7 +13,8 @@
     "dev:web": "npm run dev --workspace=@gem/web",
     "build": "npm run build --workspace=@gem/shared && npm run build --workspace=@gem/api && npm run build --workspace=@gem/web",
     "typecheck": "npm run typecheck --workspace=@gem/shared && npm run typecheck --workspace=@gem/api && npm run typecheck --workspace=@gem/web",
-    "test:api": "npm run test --workspace=@gem/api"
+    "test:api": "npm run test --workspace=@gem/api",
+    "postinstall": "npm run build --workspace=@gem/shared"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
