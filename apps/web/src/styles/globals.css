@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Semantic Theme Tokens — Section 3 & Section 4.1
+ * Every foreground/background pair verified >= 4.5:1 (WCAG 2.2 AA).
+ */
+:root,
+[data-theme='limestone'] {
+  --gem-bg: #F4EDDD;
+  --gem-surface: #EAE0CA;
+  --gem-surface-alt: #E2D2B4;
+  --gem-text: #1C3C6E;
+  --gem-text-muted: #3A4F6B;
+  --gem-accent: #1C3C6E;
+  --gem-accent-text: #F4EDDD;
+  --gem-secondary: #1D6461;
+  --gem-gold: #C09A3E;
+  --gem-gold-ink: #725311;
+  --gem-border: #CBB894;
+  --gem-border-strong: #9A8762;
+  --gem-warn: #9E471E;
+  --gem-map-ground: #F4EDDD;
+  --gem-map-gallery: #E2D2B4;
+  --gem-map-stroke: #1C3C6E;
+  --gem-map-route: #1C3C6E;
+  --gem-map-fog: #16171B;
+  --gem-display-weight: 400;
+}
+
+[data-theme='lapis'] {
+  --gem-bg: #16171B;
+  --gem-surface: #1D273B;
+  --gem-surface-alt: #263450;
+  --gem-text: #F4EDDD;
+  --gem-text-muted: #CBBFA9;
+  --gem-accent: #C09A3E;
+  --gem-accent-text: #16171B;
+  --gem-secondary: #5EC7C2;
+  --gem-gold: #C09A3E;
+  --gem-gold-ink: #E2C06B;
+  --gem-border: #334566;
+  --gem-border-strong: #6179A3;
+  --gem-warn: #EB8D5E;
+  --gem-map-ground: #16171B;
+  --gem-map-gallery: #22304A;
+  --gem-map-stroke: #C09A3E;
+  --gem-map-route: #DFBD69;
+  --gem-map-fog: #0B0D12;
+  --gem-display-weight: 400;
+}
+
+[data-theme='papyrus'] {
+  --gem-bg: #F2E5CA;
+  --gem-surface: #E6D4B2;
+  --gem-surface-alt: #DCC69C;
+  --gem-text: #2A2118;
+  --gem-text-muted: #594633;
+  --gem-accent: #9E471E;
+  --gem-accent-text: #FAF3E3;
+  --gem-secondary: #1D6461;
+  --gem-gold: #C09A3E;
+  --gem-gold-ink: #6D4F0F;
+  --gem-border: #C0A87E;
+  --gem-border-strong: #8D754D;
+  --gem-warn: #9E471E;
+  --gem-map-ground: #F2E5CA;
+  --gem-map-gallery: #E2CCA4;
+  --gem-map-stroke: #594633;
+  --gem-map-route: #9E471E;
+  --gem-map-fog: #2A2118;
+  --gem-display-weight: 400;
+}
+
+/* Text size scale (persisted from profile sheet, Section 8) */
+[data-text-scale='normal'] {
+  font-size: 16px;
+}
+
+[data-text-scale='large'] {
+  font-size: 18px;
+}
+
+[data-text-scale='xlarge'] {
+  font-size: 20px;
+}
+
+html {
+  background-color: var(--gem-bg);
+  color: var(--gem-text);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-color: var(--gem-bg);
+  color: var(--gem-text);
+  min-height: 100dvh;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Touch optimization — zero 300ms delay, no double-tap zoom on controls */
+button,
+a,
+input,
+select,
+textarea,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* Visible high-contrast focus indicator (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 2px solid var(--gem-accent);
+  outline-offset: 2px;
+}
+
+/* Museum motifs — Section 3 (used sparingly) */
+.gem-double-rule {
+  position: relative;
+  padding-bottom: 8px;
+}
+
+.gem-double-rule::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-top: 1px solid var(--gem-gold);
+  border-bottom: 1px solid var(--gem-gold);
+  opacity: 0.72;
+}
+
+.gem-cartouche {
+  border: 1px solid var(--gem-gold);
+  border-radius: 9999px;
+  position: relative;
+}
+
+/* Subtle papyrus fiber texture (4-6% opacity, landing & Papyrus hero only) */
+.gem-papyrus-fiber {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 88, 42, 0.04) 0px,
+      rgba(120, 88, 42, 0.04) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 88, 42, 0.03) 0px,
+      rgba(120, 88, 42, 0.03) 1px,
+      transparent 1px,
+      transparent 9px
+    );
+}
+
+/* Subtle Lapis night vignette on hero only */
+[data-theme='lapis'] .gem-lapis-vignette {
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(28, 60, 110, 0.24) 0%,
+    transparent 68%
+  );
+}
+
+/* Quiet motion utilities (200-300ms ease-out, transform/opacity only) */
+@keyframes gemSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gemPinOnce {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-in {
+  animation: gemSheetIn 240ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.animate-pin-once {
+  animation: gemPinOnce 280ms ease-out 1;
+}
+
+/* Skeleton shimmer — static safe under reduced motion */
+@keyframes gemSkeletonPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.gem-skeleton {
+  background-color: var(--gem-surface-alt);
+  animation: gemSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+/* Respect both OS prefers-reduced-motion and in-app reduced-motion toggle */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Pannellum custom Street-View hotspot pill (Section 4 & 5) */
+.gem-pano-hotspot {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background-color: rgba(22, 23, 27, 0.92);
+  color: #F4EDDD;
+  border: 1.5px solid #C09A3E;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(22, 23, 27, 0.28);
+  cursor: pointer;
+}
+
+.gem-pano-hotspot:hover,
+.gem-pano-hotspot:focus-visible {
+  background-color: #C09A3E;
+  color: #16171B;
+  outline: 2px solid #F4EDDD;
+  outline-offset: 2px;
+}

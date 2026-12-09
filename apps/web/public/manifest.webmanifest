@@ -1,10 +1,10 @@
 {
   "name": "Your GEM, Your Way",
   "short_name": "GEM Way",
-  "description": "Phone-first discovery quest for the Grand Egyptian Museum.",
+  "description": "A personalised visitor journey of discovery through the Grand Egyptian Museum.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF6EE",
-  "theme_color": "#142334",
+  "background_color": "#F4EDDD",
+  "theme_color": "#1C3C6E",
   "orientation": "portrait"
 }
