@@ -208,7 +208,7 @@ export interface GalleryNode {
   center: Point2D;
   polygon: Point2D[];
   base_crowd_density: number; // 0.0 - 1.0
-  crowd_density: number; // live density 0.0 - 1.0
+  crowd_density: number; // demo heatmap density 0.0 - 1.0
   is_foggy_default: boolean;
   is_hidden_gem_zone: boolean;
   accessibility_notes: LocalizedText;
@@ -262,6 +262,10 @@ export interface RouteStop {
   crowd_level: 'low' | 'moderate' | 'high';
   crowd_density: number;
   step_free_verified: boolean;
+  /** Holds a must-see artifact, so the crowd heatmap never removes or defers it. */
+  must_see?: boolean;
+  /** The artifacts in this gallery that cannot be skipped. */
+  must_see_artifact_ids?: string[];
   deferred_due_to_crowd?: boolean;
   rationale: LocalizedText;
   status: 'pending' | 'active' | 'completed' | 'skipped';

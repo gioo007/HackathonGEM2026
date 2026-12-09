@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import {
   SEED_ARTIFACTS,
   SEED_GALLERIES,
+  isMustSeeGallery,
   SEED_PHARAOH_ARCHETYPES,
   SEED_PROGRAMMES,
   type GalleryNode,
@@ -141,6 +142,7 @@ export function generateScenicRoute(
       !completedGalleryIds.has(g.gallery_id),
   ).map((gallery) => {
     const crowd = crowdCameraAdapter.getGalleryDensity(gallery.gallery_id);
+    const mustSee = isMustSeeGallery(gallery.gallery_id);
     const galleryArtifacts = SEED_ARTIFACTS.filter((a) => a.gallery_id === gallery.gallery_id);
     const slottedProgrammes = savedProgrammesByGallery.get(gallery.gallery_id) ?? [];
 
@@ -178,11 +180,14 @@ export function generateScenicRoute(
       score += 14;
     }
 
-    // Crowd heatmap penalty
-    if (lowSensory) {
-      score -= crowd.density * 45;
-    } else if (crowd.density >= CONGESTION_THRESHOLD) {
-      score -= 22;
+    // Crowd heatmap penalty. The heatmap is demo data, and a must-see gallery is a
+    // fixed stop: it is never scored down, deferred or dropped because it looks busy.
+    if (!mustSee) {
+      if (lowSensory) {
+        score -= crowd.density * 45;
+      } else if (crowd.density >= CONGESTION_THRESHOLD) {
+        score -= 22;
+      }
     }
 
     const isOpeningAnchor =
@@ -195,7 +200,8 @@ export function generateScenicRoute(
       slottedProgrammes,
       score: Math.round(score),
       isOpeningAnchor,
-      isCongested: crowd.density >= CONGESTION_THRESHOLD,
+      mustSee,
+      isCongested: !mustSee && crowd.density >= CONGESTION_THRESHOLD,
     };
   });
 
@@ -210,6 +216,7 @@ export function generateScenicRoute(
   let remainingMinutesUsed = 0;
   let crowdRerouteApplied = false;
   let deferredGalleryName: { en: string; ar: string } | null = null;
+  const busyMustSeeNames: Array<{ en: string; ar: string }> = [];
   let prevGalleryId =
     stops.length > 0 ? stops[stops.length - 1]!.gallery_id : startGalleryId;
   let hasActiveStop = false;
@@ -248,6 +255,9 @@ export function generateScenicRoute(
       crowdRerouteApplied = true;
       deferredGalleryName = { en: item.gallery.name_en, ar: item.gallery.name_ar };
     }
+    if (item.mustSee && item.crowd.density >= CONGESTION_THRESHOLD) {
+      busyMustSeeNames.push({ en: item.gallery.name_en, ar: item.gallery.name_ar });
+    }
 
     const featuredArtifacts = item.galleryArtifacts
       .sort(
@@ -277,10 +287,15 @@ export function generateScenicRoute(
       crowd_level: item.crowd.level,
       crowd_density: item.crowd.density,
       step_free_verified: shortest.usedOnlyStepFree,
+      must_see: item.mustSee || undefined,
+      must_see_artifact_ids: item.mustSee
+        ? item.galleryArtifacts.filter((artifact) => artifact.is_must_see).map((artifact) => artifact.id)
+        : undefined,
       deferred_due_to_crowd: item.isCongested,
       rationale: buildStopRationale(
         item.gallery,
         item.isCongested,
+        item.mustSee,
         isFamilyOrYouth,
         accessibleOnly,
         item.slottedProgrammes.length > 0,
@@ -311,13 +326,10 @@ export function generateScenicRoute(
     accessible_only: accessibleOnly,
     stops,
     crowd_reroute_applied: crowdRerouteApplied,
-    crowd_alert_message:
-      crowdRerouteApplied && deferredGalleryName
-        ? {
-            en: `GEM crowd heatmap detected high density in ${deferredGalleryName.en} — moved to a later slot so you explore calm scenic galleries first.`,
-            ar: `رصدت خريطة الازدحام كثافة عالية في ${deferredGalleryName.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.`,
-          }
-        : undefined,
+    crowd_alert_message: buildCrowdAlertMessage(
+      crowdRerouteApplied ? deferredGalleryName : null,
+      busyMustSeeNames,
+    ),
     group_rally_point_id: session.group_rally_point_id,
     closing_time_capped: closingTimeCapped,
     preserved_completed_count: preservedCompleted.length,
@@ -389,9 +401,36 @@ export function computeRouteDiff(
   };
 }
 
+/**
+ * One honest crowd notice. A deferred gallery is reported as moved; a busy gallery that
+ * holds a must-see artifact is reported as busy but kept, because the heatmap is demo
+ * data and must-see stops are fixed.
+ */
+function buildCrowdAlertMessage(
+  deferred: { en: string; ar: string } | null,
+  busyMustSee: Array<{ en: string; ar: string }>,
+): { en: string; ar: string } | undefined {
+  if (deferred) {
+    return {
+      en: `The GEM crowd heatmap has ${deferred.en} marked busy — moved to a later slot so you explore calm scenic galleries first.`,
+      ar: `خريطة الازدحام تُظهر ازدحاماً في ${deferred.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.`,
+    };
+  }
+  if (busyMustSee.length > 0) {
+    const en = busyMustSee.map((item) => item.en).join(', ');
+    const ar = busyMustSee.map((item) => item.ar).join('، ');
+    return {
+      en: `The GEM crowd heatmap has ${en} marked busy — it holds a must-see artifact, so it stays in your plan. Visit it when the crowd thins.`,
+      ar: `خريطة الازدحام تُظهر ازدحاماً في ${ar} — تحتوي على قطعة أثرية لا يمكن تفويتها، لذا تبقى في مسارك. زرها عندما يخف الازدحام.`,
+    };
+  }
+  return undefined;
+}
+
 function buildStopRationale(
   gallery: GalleryNode,
   isCongested: boolean,
+  isMustSee: boolean,
   isFamilyOrYouth: boolean,
   accessibleOnly: boolean,
   hasSavedProgramme: boolean,
@@ -408,10 +447,16 @@ function buildStopRationale(
       ar: 'مجدولة خصيصاً لحضور فعاليتك المحفوظة من برنامج اليوم.',
     };
   }
+  if (isMustSee) {
+    return {
+      en: 'Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.',
+      ar: 'لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام.',
+    };
+  }
   if (isCongested) {
     return {
-      en: 'Scheduled later in your loop so live crowd heatmap congestion cools down.',
-      ar: 'مجدولة لاحقاً في مسارك حتى يهدأ الازدحام المرصود في خريطة الكثافة.',
+      en: 'Scheduled later in your loop so the busiest galleries come last.',
+      ar: 'مجدولة لاحقاً في مسارك حتى تأتي القاعات الأكثر ازدحاماً في النهاية.',
     };
   }
   if (gallery.is_hidden_gem_zone) {

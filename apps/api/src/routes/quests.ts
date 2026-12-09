@@ -3,6 +3,7 @@ import {
   SEED_ARTIFACTS,
   SEED_GALLERIES,
   SEED_POINT_RULES,
+  isMustSeeGallery,
   type CheckinRequest,
   type CheckinResponse,
   type LocationUpdateRequest,
@@ -116,17 +117,23 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
         (session.artifact_dwell_seconds[closestId] ?? 0) + dwell_seconds_delta;
     }
 
-    // Check live crowd reading from hardcoded heatmap
+    // Crowd reading from the hardcoded demo heatmap (not a live camera feed)
     const crowdReading = crowdCameraAdapter.getGalleryDensity(activeGallery.gallery_id);
+    const galleryIsMustSee = isMustSeeGallery(activeGallery.gallery_id);
     const crowdWarning =
       crowdReading.density >= 0.78
         ? {
             gallery_id: activeGallery.gallery_id,
             density: crowdReading.density,
-            message: {
-              en: `${activeGallery.name_en} is currently busy (${Math.round(crowdReading.density * 100)}%) on the crowd heatmap — follow our scenic reroute to calmer galleries first!`,
-              ar: `${activeGallery.name_ar} مزدحمة حالياً (${Math.round(crowdReading.density * 100)}%) وفق خريطة الازدحام — اتبع المسار المعدّل للقاعات الهادئة أولاً!`,
-            },
+            message: galleryIsMustSee
+              ? {
+                  en: `${activeGallery.name_en} is marked busy on the GEM crowd heatmap — it holds a must-see artifact, so it stays in your plan. Visit it when the crowd thins.`,
+                  ar: `${activeGallery.name_ar} مزدحمة وفق خريطة الازدحام — تحتوي على قطعة أثرية لا يمكن تفويتها، لذا تبقى في مسارك. زرها عندما يخف الازدحام.`,
+                }
+              : {
+                  en: `${activeGallery.name_en} is marked busy on the GEM crowd heatmap — follow our scenic reroute to calmer galleries first!`,
+                  ar: `${activeGallery.name_ar} مزدحمة وفق خريطة الازدحام — اتبع المسار المعدّل للقاعات الهادئة أولاً!`,
+                },
           }
         : undefined;
 

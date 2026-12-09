@@ -118,13 +118,14 @@ describe('Dev B Spatial Core — Routing, Heatmaps, Fog/Quests & 8-Category Util
     assert.equal(body.replanned_route.stops[0].status, 'completed');
     assert.ok(body.route_diff, 'route_diff should be returned for UI toast');
 
-    // If tutankhamun-main is in the route, it must be marked deferred_due_to_crowd
+    // Must-see galleries are fixed stops: the spike marks tutankhamun-main busy, but the
+    // demo heatmap never defers it or drops it from the plan.
     const tutStop = body.replanned_route.stops.find(
       (s: { gallery_id: string }) => s.gallery_id === 'tutankhamun-main',
     );
     if (tutStop) {
-      assert.equal(tutStop.deferred_due_to_crowd, true);
-      assert.equal(body.replanned_route.crowd_reroute_applied, true);
+      assert.equal(tutStop.must_see, true);
+      assert.equal(tutStop.deferred_due_to_crowd, false);
     }
   });
 

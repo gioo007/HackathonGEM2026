@@ -40,6 +40,22 @@ export const SEED_PHARAOH_ARCHETYPES = onboardingAndRewardsData.pharaoh_archetyp
 export const SEED_POINT_RULES = onboardingAndRewardsData.point_rules;
 export const SEED_OFFERS = onboardingAndRewardsData.offers as RewardOffer[];
 export const SEED_CROWD_HEATMAPS = crowdHeatmapsData as CrowdHeatmapPreset[];
+
+/**
+ * Galleries that hold at least one must-see artifact.
+ *
+ * These are fixed stops: the crowd heatmap is demo data, and a must-see gallery is
+ * never scored down, moved to the end of the loop or dropped because of it.
+ */
+export const MUST_SEE_GALLERY_IDS: string[] = Array.from(
+  new Set(SEED_ARTIFACTS.filter((artifact) => artifact.is_must_see).map((artifact) => artifact.gallery_id)),
+).sort();
+
+const MUST_SEE_GALLERY_ID_SET = new Set(MUST_SEE_GALLERY_IDS);
+
+export function isMustSeeGallery(galleryId: string): boolean {
+  return MUST_SEE_GALLERY_ID_SET.has(galleryId);
+}
 export const SEED_DEMO_WALK_TRACE = onboardingAndRewardsData.demo_walk_trace as Array<{
   step: number;
   label: string;
