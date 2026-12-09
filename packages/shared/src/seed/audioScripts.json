@@ -1,0 +1,546 @@
+[
+  {
+    "target_type": "gallery",
+    "target_id": "grand-hall",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "Whoa, look up! Welcome to the Grand Hall, the giant sunlit lobby of the Grand Egyptian Museum!",
+          "ar": "واو، انظر إلى الأعلى! أهلاً بك في البهو العظيم، القاعة العملاقة المضيئة في المتحف المصري الكبير!"
+        },
+        "core_story": {
+          "en": "Standing right in front of you is King Ramses the Second. His statue is as heavy as fourteen elephants put together, and it was carved from a single giant piece of pink granite!",
+          "ar": "يقف أمامك مباشرة الملك رمسيس الثاني. تمثاله يزن بقدر أربعة عشر فيلاً معاً، وقد نُحت من قطعة واحدة ضخمة من الجرانيت الوردي!"
+        },
+        "closing_prompt": {
+          "en": "Explorer challenge: walk around his feet and see if you can spot the tiny statue of his queen hiding beside his leg!",
+          "ar": "تحدي المستكشف: امشِ حول قدميه وحاول أن تكتشف التمثال الصغير لملكته بجانب ساقه!"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "Step into the Grand Hall—an architectural flex that bridges 3,200 years of engineering.",
+          "ar": "ادخل إلى البهو العظيم، تحفة معمارية تربط بين 3200 عام من الهندسة والإبداع."
+        },
+        "core_story": {
+          "en": "Before the museum walls were even finished, engineers rolled the 83-ton Ramses II colossus inside first and literally built this atrium around him.",
+          "ar": "قبل اكتمال جدران المتحف، أدخل المهندسون تمثال رمسيس الثاني الذي يزن 83 طناً أولاً ثم بنوا هذا البهو حوله."
+        },
+        "closing_prompt": {
+          "en": "Fun fact: the roof is aligned so natural daylight hits his face on specific solar dates, echoing ancient temple astronomy.",
+          "ar": "حقيقة مثيرة: صُمم السقف بحيث تضيء الشمس وجه التمثال في تواريخ فلكية محددة تماماً مثل المعابد القديمة."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "Welcome to the Grand Hall, the ceremonial threshold of the Grand Egyptian Museum.",
+          "ar": "مرحباً بك في البهو العظيم، البوابة الاحتفالية للمتحف المصري الكبير."
+        },
+        "core_story": {
+          "en": "Anchored by the 3,200-year-old red granite colossus of Ramses II, this sunlit atrium transitions visitors from modern Cairo into ancient Egypt's monumental scale.",
+          "ar": "يتوسط هذا البهو المضيء تمثال رمسيس الثاني المصنوع من الجرانيت الأحمر قبل 3200 عام، لينقل الزائر بسلاسة من القاهرة الحديثة إلى عظمة مصر القديمة."
+        },
+        "closing_prompt": {
+          "en": "When you are ready, follow the natural daylight upward toward the Grand Staircase.",
+          "ar": "عندما تكون مستعداً، اتبع ضوء النهار الطبيعي صعوداً نحو الدرج العظيم."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "Take a quiet moment to absorb the stillness and proportion of the Grand Hall.",
+          "ar": "خذ لحظة هادئة لتأمل السكينة والتناسق المعماري في البهو العظيم."
+        },
+        "core_story": {
+          "en": "Originally erected at the Great Temple of Ptah in Memphis, the colossal statue of Ramses II stood in downtown Cairo for decades before careful conservation brought him home to Giza.",
+          "ar": "أُقيم تمثال رمسيس الثاني أصلاً في معبد بتاح العظيم بمنف، وظل لعقود في قلب القاهرة قبل أن تعيده أعمال الترميم الدقيقة إلى الجيزة."
+        },
+        "closing_prompt": {
+          "en": "Seating alcoves line the perimeter if you wish to pause and admire the translucent alabaster facade.",
+          "ar": "تتوفر مقاعد مريحة على أطراف القاعة إن رغبت في الاستراحة وتأمل الواجهة المصنوعة من الألباستر الشفاف."
+        }
+      }
+    },
+    "interest_hooks": {
+      "royal_power": {
+        "en": "Ramses II ruled for 66 years and commissioned more monumental statues than any other pharaoh to project eternal stability across the Nile.",
+        "ar": "حكم رمسيس الثاني لمدة 66 عاماً وأقام تماثيل ضخمة أكثر من أي فرعون آخر لترسيخ صورة الاستقرار والقوة الملكية."
+      },
+      "architecture": {
+        "en": "Notice how the folded geometric roof trusses mirror the triangular silhouette of the Giza Pyramids just two kilometers away.",
+        "ar": "لاحظ كيف تعكس الهندسة المثلثية للسقف شكل أهرامات الجيزة التي تقع على بُعد كيلومترين فقط."
+      },
+      "mysteries": {
+        "en": "Look closely at the cartouches carved into Ramses's shoulders—ancient scribes believed carving a king's name in hard granite guaranteed immortality.",
+        "ar": "تأمل الخراطيش المنقوشة على كتفي رمسيس؛ فقد آمن المصريون القدماء أن نقش اسم الملك في الجرانيت الصلب يمنحه الخلود."
+      },
+      "daily_life": {
+        "en": "Moving this statue from Aswan required hundreds of quarry workers, river barges during the Nile flood, and wooden sledges pulled over wet sand.",
+        "ar": "تطلب نقل هذا التمثال من أسوان مئات العمال ومراكب نيلية خلال الفيضان وزلاجات خشبية تُسحب فوق الرمال المبللة."
+      },
+      "craftsmanship": {
+        "en": "Artisans shaped this rock-hard Aswan granite without steel—using dolerite pounding stones and quartz sand to polish the surface to a mirror sheen.",
+        "ar": "نحت الحرفيون هذا الجرانيت الصلب دون فولاذ، مستخدمين مطارق الدوليريت ورمل الكوارتز لصقل سطحه بدقة مذهلة."
+      }
+    }
+  },
+  {
+    "target_type": "gallery",
+    "target_id": "grand-staircase",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "Ready to climb through time? The Grand Staircase is lined with giant kings, sphinxes, and temple doors!",
+          "ar": "هل أنت مستعد للصعود عبر الزمن؟ الدرج العظيم تصطف على جانبيه تماثيل الملوك وأبو الهول وبوابات المعابد!"
+        },
+        "core_story": {
+          "en": "Every step takes you higher toward a huge secret surprise at the very top—a massive glass window that frames the real Giza Pyramids!",
+          "ar": "كل خطوة تأخذك للأعلى نحو مفاجأة رائعة في القمة: نافذة زجاجية عملاقة تطل مباشرة على أهرامات الجيزة الحقيقية!"
+        },
+        "closing_prompt": {
+          "en": "Count how many royal statues are wearing the striped Nemes headdress as you ride the escalator or walk up!",
+          "ar": "احسب كم تمثالاً ملكياً يرتدي غطاء الرأس المخطط «النمس» أثناء صعودك!"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "Welcome to the Grand Staircase—think of it as a vertical timeline of Egyptian power.",
+          "ar": "أهلاً بك في الدرج العظيم؛ تخيله كخط زمني صاعد يحكي قصة القوة في مصر القديمة."
+        },
+        "core_story": {
+          "en": "More than sixty monumental artifacts flank your ascent, organized into four themes: Royal Image, Divine Houses, Kings and Gods, and Journey to Eternity.",
+          "ar": "أكثر من ستين قطعة أثرية ضخمة ترافق صعودك، موزعة على أربعة محاور: الصورة الملكية، بيوت الآلهة، الملوك والآلهة، والرحلة إلى الأبدية."
+        },
+        "closing_prompt": {
+          "en": "Save your camera for the top landing—it is one of the best panoramic pyramid frames in Egypt.",
+          "ar": "جهّز الكاميرا عند الطابق العلوي، فهو يضم واحدة من أجمل الإطلالات البانورامية على الأهرامات."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "You are ascending the Grand Staircase, a six-story chronological gallery bathed in natural desert light.",
+          "ar": "أنت الآن تصعد الدرج العظيم، وهو معرض تصاعدي بارتفاع ستة طوابق يغمره ضوء الصحراء الطبيعي."
+        },
+        "core_story": {
+          "en": "The ascent traces how pharaohs presented themselves as living stewards of cosmic order, from Senusret I's Middle Kingdom pillars to Queen Hatshepsut's sphinx.",
+          "ar": "يتتبع الصعود كيف قدّم الفراعنة أنفسهم كحماة للنظام الكوني، بدءاً من تماثيل سنوسرت الأول وحتى أبو الهول للملكة حتشبسوت."
+        },
+        "closing_prompt": {
+          "en": "At the summit, the panoramic window aligns your gaze directly with the Khufu and Khafre pyramids on the Giza plateau.",
+          "ar": "في القمة، توجهك النافذة البانورامية مباشرة نحو هرمي خوفو وخفرع على هضبة الجيزة."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "Enjoy a gentle ascent along the Grand Staircase, with escalators and step-free lifts running beside every tier.",
+          "ar": "استمتع بصعود هادئ عبر الدرج العظيم، حيث تتوفر السلالم الكهربائية والمصاعد الميسّرة بجانب كل مستوى."
+        },
+        "core_story": {
+          "en": "Each landing reveals a distinct chapter of royal iconography, allowing you to compare Old, Middle, and New Kingdom sculpture side by side.",
+          "ar": "يكشف كل طابق فصلاً مميزاً من الفن الملكي، مما يتيح لك مقارنة النحت بين الدول القديمة والوسطى والحديثة."
+        },
+        "closing_prompt": {
+          "en": "Pause at the top terrace to take in the uninterrupted view of the Giza Pyramids.",
+          "ar": "توقف قليلاً عند الشرفة العلوية للاستمتاع بالإطلالة الساحرة على أهرامات الجيزة."
+        }
+      }
+    },
+    "interest_hooks": {
+      "royal_power": {
+        "en": "Queen Hatshepsut's sphinx here proves how skillfully she adopted traditional kingly emblems—including the royal lion body—to legitimize her prosperous reign.",
+        "ar": "يُظهر أبو الهول للملكة حتشبسوت هنا كيف استخدمت الرموز الملكية التقليدية بذكاء لتأكيد شرعية حكمها المزدهر."
+      },
+      "architecture": {
+        "en": "The staircase axis is geometrically aligned to frame the Giza plateau like a giant camera lens carved into limestone.",
+        "ar": "محور الدرج مصمم هندسياً ليؤطر هضبة الجيزة كعدسة عملاقة منحوتة في الحجر الجيري."
+      },
+      "mysteries": {
+        "en": "Notice the massive granite sarcophagi near the upper tier—positioned at the summit to symbolize the soul rising toward the horizon.",
+        "ar": "لاحظ التوابيت الجرانيتية الضخمة قرب القمة، والموضوعة هناك لتجسد صعود الروح نحو الأفق."
+      },
+      "craftsmanship": {
+        "en": "Compare the crisp limestone carvings of Senusret I with the darker, harder granite pieces—each stone demanded completely different chiseling techniques.",
+        "ar": "قارن بين نقوش الحجر الجيري الدقيقة لسنوسرت الأول وتماثيل الجرانيت الصلب؛ فقد تطلب كل حجر تقنيات نحت مختلفة تماماً."
+      }
+    }
+  },
+  {
+    "target_type": "gallery",
+    "target_id": "tutankhamun-main",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "Welcome to the Golden Treasure Vault of King Tutankhamun, the famous Boy King!",
+          "ar": "أهلاً بك في خزينة الكنوز الذهبية للملك توت عنخ آمون، الملك الفتى الشهير!"
+        },
+        "core_story": {
+          "en": "Tut became king when he was only nine years old! For the first time in history, all five thousand of his real treasures—his golden mask, chariots, and even his childhood board games—are together in one place.",
+          "ar": "أصبح توت ملكاً وهو في التاسعة من عمره فقط! ولأول مرة في التاريخ، تجتمع هنا كل كنوزه الخمسة آلاف: قناعه الذهبي وعرباته وحتى ألعابه!"
+        },
+        "closing_prompt": {
+          "en": "Can you find the golden throne where Queen Ankhesenamun is gently rubbing perfume onto his shoulder?",
+          "ar": "هل يمكنك العثور على العرش الذهبي الذي تظهر عليه الملكة عنخ إس إن آمون وهي تضع العطر على كتفه؟"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "You have reached the Tutankhamun Galleries—the only nearly intact royal tomb ever discovered in the Valley of the Kings.",
+          "ar": "لقد وصلت إلى قاعات توت عنخ آمون، المقبرة الملكية الوحيدة التي عُثر عليها شبه كاملة في وادي الملوك."
+        },
+        "core_story": {
+          "en": "When Howard Carter peered through a tiny candlelit hole in 1922 and whispered 'wonderful things', he had uncovered over 5,300 artifacts packed into four tiny rooms.",
+          "ar": "عندما نظر هوارد كارتر عبر فتحة صغيرة عام 1922 وهمس «أشياء رائعة»، كان قد اكتشف أكثر من 5300 قطعة مكدسة داخل أربع غرف صغيرة."
+        },
+        "closing_prompt": {
+          "en": "Look at the inlaid blue glass and lapis lazuli on the golden mask—this was 14th-century BC luxury at its absolute peak.",
+          "ar": "تأمل الزجاج الأزرق واللازورد المطعّم في القناع الذهبي؛ إنها قمة الفخامة في القرن الرابع عشر قبل الميلاد."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "Welcome to the complete Tutankhamun collection, reunited here for the first time since its 1922 discovery.",
+          "ar": "مرحباً بك في المجموعة الكاملة للملك توت عنخ آمون، التي تجتمع لأول مرة منذ اكتشافها عام 1922."
+        },
+        "core_story": {
+          "en": "Displayed across sweeping galleries, these 5,000+ objects reveal both royal splendor and the intimate reality of an 18th-Dynasty teenager—from ceremonial gilded shrines to walking sticks and linen gloves.",
+          "ar": "تكشف هذه القطع التي تتجاوز خمسة آلاف قطعة عن روعة الملكية والتفاصيل الإنسانية لملك شاب من الأسرة الثامنة عشرة، من المقاصير المذهبة إلى عصي المشي والقفازات الكتانية."
+        },
+        "closing_prompt": {
+          "en": "Take your time around the Golden Funerary Mask, weighing 11 kilograms of solid gold.",
+          "ar": "خذ وقتك أمام القناع الجنائزي الذهبي الذي يزن 11 كيلوجراماً من الذهب الخالص."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "Step gently into the softly lit Tutankhamun Galleries, designed to protect delicate gilding, textiles, and papyrus.",
+          "ar": "ادخل بهدوء إلى قاعات توت عنخ آمون ذات الإضاءة الخافتة المصممة لحماية التذهيب والمنسوجات الدقيقة."
+        },
+        "core_story": {
+          "en": "Beyond the iconic solid-gold funerary mask, this exhibition restores the archaeological context of the tomb, showing how nested shrines, chests, and amulets safeguarded the young king's passage.",
+          "ar": "إلى جانب القناع الذهبي الشهير، يعيد هذا العرض السياق الأثري للمقبرة، موضحاً كيف حمت المقاصير المتداخلة والتمائم رحلة الملك الشاب."
+        },
+        "closing_prompt": {
+          "en": "Notice the tender Amarna-style realism on the Golden Throne—a rare glimpse of affection in royal Egyptian art.",
+          "ar": "تأمل الواقعية الرقيقة على العرش الذهبي، وهي لمحة نادرة للمودة الإنسانية في الفن الملكي المصري."
+        }
+      }
+    },
+    "interest_hooks": {
+      "royal_power": {
+        "en": "Tutankhamun's reign restored traditional temples across Egypt after the turbulent Amarna era, making his burial a statement of renewed divine order.",
+        "ar": "أعاد عهد توت عنخ آمون المعابد التقليدية في مصر بعد فترة العمارنة المضطربة، فجاء دفنه إعلاناً لعودة النظام الإلهي."
+      },
+      "mysteries": {
+        "en": "A spell from Chapter 151b of the Book of the Dead is inscribed across the back of his golden mask, linking each facial feature to a protective deity.",
+        "ar": "نُقشت تعويذة من الفصل 151ب من كتاب الموتى على ظهر القناع الذهبي، لتربط كل ملمح من وجه الملك بإله حامٍ."
+      },
+      "daily_life": {
+        "en": "Alongside golden chariots, the tomb held woven sandals, honey jars, and four Senet game boards—showing what the young king loved most in daily life.",
+        "ar": "بجانب العربات الذهبية، ضمت المقبرة صنادل منسوجة وجرار عسل وأربع لوحات للعبة السنت، مما يعكس تفاصيل حياته اليومية."
+      },
+      "craftsmanship": {
+        "en": "Master goldsmiths fused two sheets of high-karat gold for the mask, inlaying lapis lazuli from Afghanistan, obsidian, quartz, and turquoise.",
+        "ar": "دمج أمهر الصاغة طبقتين من الذهب عالي العيار لصنع القناع، وطعّموه باللازورد من أفغانستان والأوبسيديان والكوارتز والفيروز."
+      }
+    }
+  },
+  {
+    "target_type": "gallery",
+    "target_id": "four-caves",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "Shhh! You found a secret zone—welcome to the Four Hidden Caves!",
+          "ar": "هشش! لقد وجدت منطقة سرية—أهلاً بك في الكهوف الأربعة الخفية!"
+        },
+        "core_story": {
+          "en": "Each cave holds its own quiet magic: glowing starlight ceilings, whispering scribes, sacred lotus pools, and underwater cities pulled from the sea!",
+          "ar": "كل كهف يحمل سحره الخاص: أسقف مرصعة بالنجوم، وملاذ الكتبة، وزهور اللوتس المقدسة، ومدن غارقة انتُشلت من البحر!"
+        },
+        "closing_prompt": {
+          "en": "Whisper softly and see which of the four caves is your favorite secret hideout!",
+          "ar": "اهمس بهدوء واكتشف أي الكهوف الأربعة هو مخبؤك السري المفضل!"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "Welcome off the beaten path—the Four Caves are GEM's most atmospheric hidden alcoves.",
+          "ar": "أهلاً بك بعيداً عن الزحام؛ الكهوف الأربعة هي أكثر الزوايا الخفية سحراً في المتحف."
+        },
+        "core_story": {
+          "en": "Designed as moody, low-crowd sanctuaries, these four chambers dive deep into the Priestesses of Hathor, the Valley of the Kings, Deir el-Medina artisans, and sunken coastal cities.",
+          "ar": "صُممت هذه الحجرات الأربع كملاذات هادئة تغوص في أسرار كاهنات حتحور ووادي الملوك وحرفيي دير المدينة والمدن الساحلية الغارقة."
+        },
+        "closing_prompt": {
+          "en": "Pro tip: these alcoves stay calm even during peak hours, and each one hides bonus discovery points.",
+          "ar": "نصيحة: تبقى هذه الزوايا هادئة حتى في أوقات الذروة، وكل منها يخفي نقاط اكتشاف إضافية."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "Welcome to the Four Caves, intimate thematic sanctuaries tucked between the main galleries.",
+          "ar": "مرحباً بك في الكهوف الأربعة، وهي ملاذات موضوعية هادئة تتخلل القاعات الرئيسية."
+        },
+        "core_story": {
+          "en": "Each alcove creates an immersive micro-world—from the tomb builders of Deir el-Medina to underwater archaeology from Alexandria's sunken harbors.",
+          "ar": "يقدم كل كهف عالماً مصغراً غامراً، من بناة المقابر في دير المدينة إلى آثار الموانئ الغارقة في الإسكندرية."
+        },
+        "closing_prompt": {
+          "en": "Pause in the dim light here—the acoustics and pacing are crafted for quiet reflection.",
+          "ar": "توقف قليلاً في هذه الإضاءة الخافتة، فقد صُممت الصوتيات والمساحة للتأمل الهادئ."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "You have entered the tranquil Four Caves—an unhurried retreat from the bustle of the main halls.",
+          "ar": "لقد دخلت إلى الكهوف الأربعة الهادئة، ملاذ مريح بعيداً عن صخب القاعات الرئيسية."
+        },
+        "core_story": {
+          "en": "Here, curated lighting draws attention to intimate reliefs, scribal ostraca, and maritime relics that tell the human stories behind Egypt's grand monuments.",
+          "ar": "تسلط الإضاءة المدروسة هنا الضوء على النقوش الدقيقة والقطع اليومية والآثار البحرية التي تروي القصص الإنسانية خلف المعالم الكبرى."
+        },
+        "closing_prompt": {
+          "en": "Take your time—these chambers are among the most serene spaces in the museum.",
+          "ar": "خذ وقتك تماماً؛ فهذه الحجرات من أكثر المساحات هدوءاً وسكينة في المتحف."
+        }
+      }
+    },
+    "interest_hooks": {
+      "mysteries": {
+        "en": "The starlight ceiling patterns recall the astronomical charts painted inside royal tombs to guide souls through the twelve hours of the night.",
+        "ar": "تستحضر نقوش السقف المليء بالنجوم الخرائط الفلكية التي رُسمت داخل المقابر الملكية لإرشاد الأرواح عبر ساعات الليل الاثنتي عشرة."
+      },
+      "daily_life": {
+        "en": "Cave Three celebrates Deir el-Medina—the village of real artisans who built the royal tombs and left behind letters, jokes, and even the world's first recorded labor strike!",
+        "ar": "يحتفي الكهف الثالث بدير المدينة، قرية الحرفيين الذين بنوا المقابر الملكية وتركوا وراءهم رسائل وطرائف وأول إضراب عمالي مسجل في التاريخ!"
+      },
+      "architecture": {
+        "en": "Notice how the carved acoustic alcoves naturally dampen sound from the adjacent galleries without heavy doors.",
+        "ar": "لاحظ كيف تخفف التجويفات المعمارية الصوت القادم من القاعات المجاورة بشكل طبيعي دون الحاجة لأبواب ثقيلة."
+      }
+    }
+  },
+  {
+    "target_type": "gallery",
+    "target_id": "khufu-boat-hall",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "Ahoy, explorer! You are looking at the oldest full-size ship in the whole world—King Khufu's Solar Boat!",
+          "ar": "أهلاً أيها البحار المستكشف! أنت تنظر الآن إلى أقدم سفينة كاملة الحجم في العالم كله: مركب الملك خوفو الشمسي!"
+        },
+        "core_story": {
+          "en": "This giant wooden boat is 43 meters long—longer than three school buses! And guess what? It was put together like a giant 1,200-piece puzzle with wooden pegs and ropes, using zero metal nails!",
+          "ar": "يبلغ طول هذا المركب الخشبي العملاق 43 متراً، أي أطول من ثلاث حافلات مدرسية! والأجمل أنه جُمع مثل أحجية من 1200 قطعة باستخدام الأوتاد والحبال دون مسمار معدني واحد!"
+        },
+        "closing_prompt": {
+          "en": "Look at the curving lotus-shaped front of the ship—ancient Egyptians believed it sailed King Khufu across the sky with the sun!",
+          "ar": "انظر إلى مقدمة المركب المنحنية على شكل زهرة اللوتس؛ فقد اعتقد المصريون القدماء أنه يبحر بالملك خوفو عبر السماء مع الشمس!"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "Welcome to the Khufu Solar Boat Pavilion—4,600-year-old maritime engineering that still blows naval architects away.",
+          "ar": "أهلاً بك في جناح مركب خوفو الشمسي؛ هندسة بحرية عمرها 4600 عام ما زالت تبهر مهندسي السفن حتى اليوم."
+        },
+        "core_story": {
+          "en": "Found disassembled into 1,224 cedarwood pieces inside a sealed limestone pit next to the Great Pyramid, it took master restorer Ahmed Youssef over a decade to reassemble it.",
+          "ar": "عُثر عليه مفككاً إلى 1224 قطعة من خشب الأرز داخل حفرة مغلقة بجوار الهرم الأكبر، واستغرق المرمم العظيم أحمد يوسف أكثر من عشر سنوات لإعادة تجميعه."
+        },
+        "closing_prompt": {
+          "en": "And in 2021, this fragile giant was moved intact in a custom shock-absorbing smart vehicle from the pyramids straight into this pavilion.",
+          "ar": "وفي عام 2021، نُقل هذا العملاق الهش كاملاً بمركبة ذكية ممتصة للصدمات من الأهرامات مباشرة إلى هذا الجناح."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "Welcome to the Khufu Solar Boat Pavilion, home to one of antiquity's greatest archaeological survivals.",
+          "ar": "مرحباً بك في جناح مركب خوفو الشمسي، موطن أحد أعظم الاكتشافات الأثرية المحفوظة من العصور القديمة."
+        },
+        "core_story": {
+          "en": "Crafted from fragrant Lebanese cedar around 2500 BC for the builder of the Great Pyramid, this 43-meter vessel was stitched together with halfa-grass rope and mortise-and-tenon joinery—no nails whatsoever.",
+          "ar": "صُنع هذا المركب البالغ طوله 43 متراً من خشب الأرز اللبناني حوالي 2500 ق.م لباني الهرم الأكبر، ورُبط بحبال الحلفا وتعشيقات خشبية دون أي مسامير."
+        },
+        "closing_prompt": {
+          "en": "Walk along the upper viewing deck to appreciate the graceful hydrodynamics of its hull.",
+          "ar": "سر على طول الممر العلوي لتأمل الانسيابية الهندسية الرائعة لهيكل المركب."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "Behold King Khufu's Solar Boat, preserved for forty-six centuries beneath the sands of Giza.",
+          "ar": "تأمل مركب الملك خوفو الشمسي، الذي حُفظ لستة وأربعين قرناً تحت رمال الجيزة."
+        },
+        "core_story": {
+          "en": "Every cedar plank still carries the carpenter's ancient assembly marks, revealing the extraordinary precision of Old Kingdom shipwrights and modern Egyptian conservationists alike.",
+          "ar": "ما زال كل لوح من خشب الأرز يحمل علامات التجميع القديمة التي وضعها النجارون، كاشفاً عن دقة صناع السفن في الدولة القديمة وبراعة المرممين المصريين."
+        },
+        "closing_prompt": {
+          "en": "Notice the royal cabin amidships, designed to shelter the king on his eternal voyage across the celestial Nile.",
+          "ar": "لاحظ المقصورة الملكية في منتصف المركب، المصممة لتظليل الملك في رحلته الأبدية عبر النيل السماوي."
+        }
+      }
+    },
+    "interest_hooks": {
+      "architecture": {
+        "en": "When the cedar planks swelled in water, the rope lashings tightened automatically—making the entire hull watertight without a single drop of glue or metal.",
+        "ar": "عندما يتمدد خشب الأرز في الماء، تشتد الحبال تلقائياً ليصبح الهيكل مانعاً لتسرب المياه دون غراء أو معادن."
+      },
+      "mysteries": {
+        "en": "Scholars still debate whether Khufu's boat actually sailed his funeral cortege down the Nile before being dismantled, or was built purely for his cosmic journey with Ra.",
+        "ar": "لا يزال العلماء يتساءلون إن كان المركب قد أبحر فعلاً في جنازة خوفو عبر النيل قبل تفكيكه، أم بُني لرحلته الكونية مع إله الشمس رع فقط."
+      },
+      "craftsmanship": {
+        "en": "Importing 43 meters of tall cedar logs from Lebanon in 2500 BC proves Old Kingdom Egypt commanded sophisticated Mediterranean trade networks.",
+        "ar": "استيراد جذوع الأرز الطويلة من لبنان عام 2500 ق.م يثبت أن مصر الدولة القديمة امتلكت شبكات تجارة بحرية متطورة في المتوسط."
+      }
+    }
+  },
+  {
+    "target_type": "artifact",
+    "target_id": "art-ramses-ii",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "Say hello to Ramses the Great—the tallest superhero statue in the whole museum!",
+          "ar": "ألقِ التحية على رمسيس العظيم، أضخم تمثال ملكي في المتحف بأكمله!"
+        },
+        "core_story": {
+          "en": "He stands eleven meters tall and is over 3,200 years old. Notice his left foot stepping forward—that was the ancient Egyptian way of showing he was strong, alive, and ready for action!",
+          "ar": "يبلغ ارتفاعه أحد عشر متراً وعمره أكثر من 3200 عام. لاحظ قدمه اليسرى المتقدمة للأمام؛ كانت تلك طريقة المصريين القدماء لإظهار القوة والحيوية!"
+        },
+        "closing_prompt": {
+          "en": "Quick quiz tip: remember he is carved from Aswan Red Granite to earn bonus explorer points!",
+          "ar": "تلميح سريع للاختبار: تذكر أنه منحوت من الجرانيت الأحمر الأسواني لتربح نقاطاً إضافية!"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "Meet the 83-ton icon greeting every visitor: the Colossal Statue of Ramses II.",
+          "ar": "تعرّف على الأيقونة التي تزن 83 طناً وتستقبل كل زائر: التمثال الضخم لرمسيس الثاني."
+        },
+        "core_story": {
+          "en": "Discovered broken into six pieces near Memphis in 1820, he stood in Cairo's busiest railway square for fifty years before an epic midnight convoy carried him to Giza.",
+          "ar": "عُثر عليه مقسماً إلى ست قطع قرب منف عام 1820، ووقف في أشهر ميادين القاهرة لخمسين عاماً قبل أن ينقله موكب ليلي مهيب إلى الجيزة."
+        },
+        "closing_prompt": {
+          "en": "Check out the Double Crown on his head—it symbolizes uniting Upper and Lower Egypt under one ruler.",
+          "ar": "انظر إلى التاج المزدوج فوق رأسه؛ إنه يرمز لتوحيد مصر العليا والسفلى تحت حكم ملك واحد."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "Before you rises the 11-meter red granite colossus of Ramses II, masterpiece of the 19th Dynasty.",
+          "ar": "يرتفع أمامك تمثال رمسيس الثاني المصنوع من الجرانيت الأحمر بارتفاع 11 متراً، أحد روائع الأسرة التاسعة عشرة."
+        },
+        "core_story": {
+          "en": "Carved from a single Aswan monolith over 3,200 years ago, the statue balances monumental power with serene facial symmetry—a hallmark of Ramesside royal sculpture.",
+          "ar": "نُحت التمثال من كتلة واحدة من جرانيت أسوان قبل 3200 عام، ويجمع بين الهيبة الضخمة وتناسق الملامح الهادئ الذي ميز فن عصر الرعامسة."
+        },
+        "closing_prompt": {
+          "en": "Look beside his left leg for the smaller figure of his son, Prince Amun-her-khepeshef.",
+          "ar": "انظر بجانب ساقه اليسرى لترى التمثال الأصغر لابنه الأمير آمون حر خبشف."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "Standing in quiet majesty, the Colossal Statue of Ramses II welcomes you at the heart of the Grand Hall.",
+          "ar": "بوقار وهيبة هادئة، يستقبلك التمثال الضخم للملك رمسيس الثاني في قلب البهو العظيم."
+        },
+        "core_story": {
+          "en": "Quarried in Aswan and floated hundreds of kilometers north to Memphis, this 83-ton granite portrait endured millennia before receiving its climate-controlled sanctuary here at GEM.",
+          "ar": "قُطع هذا التمثال الذي يزن 83 طناً من محاجر أسوان وأُبحر به مئات الكيلومترات شمالاً إلى منف، ليصمد آلاف السنين قبل أن يستقر في قاعته الحديثة هنا."
+        },
+        "closing_prompt": {
+          "en": "Observe the fine hieroglyphic titles along his belt and dagger—each glyph was chiselled cleanly into solid igneous stone.",
+          "ar": "تأمل الألقاب الهيروغليفية الدقيقة على حزامه وخنجره، فقد نُقش كل رمز بدقة في حجر ناري شديد الصلابة."
+        }
+      }
+    },
+    "interest_hooks": {
+      "royal_power": {
+        "en": "Ramses II signed the world's earliest surviving peace treaty after the Battle of Kadesh, blending military prestige with diplomatic statecraft.",
+        "ar": "وقّع رمسيس الثاني أقدم معاهدة سلام محفوظة في التاريخ بعد معركة قادش، جامعاً بين القوة العسكرية والدبلوماسية."
+      },
+      "architecture": {
+        "en": "The statue rests on a seismic-isolated pedestal engineered specifically to protect its 83-ton mass from vibrations.",
+        "ar": "يرتكز التمثال على قاعدة هندسية معزولة ضد الاهتزازات صُممت خصيصاً لحماية كتلته البالغة 83 طناً."
+      },
+      "craftsmanship": {
+        "en": "Notice the smooth polish across the granite torso—achieved through months of hand-rubbing with quartz-rich sand.",
+        "ar": "لاحظ الصقل الناعم على الجرانيت، والذي تحقق عبر شهور من التلميع اليدوي برمل الكوارتز."
+      }
+    }
+  },
+  {
+    "target_type": "artifact",
+    "target_id": "art-tut-mask",
+    "age_variants": {
+      "kids": {
+        "intro": {
+          "en": "You made it to the most famous treasure in the world: King Tut's Golden Mask!",
+          "ar": "لقد وصلت إلى أشهر كنز في العالم: القناع الذهبي للملك توت عنخ آمون!"
+        },
+        "core_story": {
+          "en": "It is made of real solid gold and shines with blue stripes made from precious stones. On his forehead sit a cobra and a vulture—his two magical animal guardians!",
+          "ar": "إنه مصنوع من الذهب الخالص وتتألق عليه خطوط زرقاء من الأحجار الكريمة، وعلى جبينه تقف أفعى الكوبرا والنسر لحمايته!"
+        },
+        "closing_prompt": {
+          "en": "Can you spot the braided golden beard attached to his chin? That was a special royal symbol of the gods!",
+          "ar": "هل تلاحظ اللحية الذهبية المضفرة على ذقنه؟ كانت تلك علامة ملكية خاصة بالآلهة!"
+        }
+      },
+      "teens": {
+        "intro": {
+          "en": "Here it is—11 kilograms of solid gold and the ultimate icon of ancient Egypt.",
+          "ar": "ها هو أمامك: 11 كيلوجراماً من الذهب الخالص، الأيقونة الأشهر لمصر القديمة."
+        },
+        "core_story": {
+          "en": "Notice the pierced ears—a rare detail on a pharaoh's mask—and the mesmerizing eyes crafted from translucent quartz and dark volcanic obsidian.",
+          "ar": "لاحظ الأذنين المثقوبتين—تفصيل نادر على قناع فرعوني—والعينين المصنوعتين من الكوارتز الشفاف والأوبسيديان البركاني."
+        },
+        "closing_prompt": {
+          "en": "Look closely at the collar: it blends turquoise, carnelian, and lapis lazuli into a falcon-clasped necklace.",
+          "ar": "تأمل القلادة بدقة: تمزج بين الفيروز والعقيق واللازورد وتنتهي بمشبك على شكل صقر."
+        }
+      },
+      "adults": {
+        "intro": {
+          "en": "You are standing before the Golden Funerary Mask of Tutankhamun, crafted around 1323 BC.",
+          "ar": "تقف الآن أمام القناع الجنائزي الذهبي لتوت عنخ آمون، الذي صُنع حوالي عام 1323 ق.م."
+        },
+        "core_story": {
+          "en": "Weighing 11 kilograms of hammered gold, the mask served a sacred purpose: ensuring the young king's spirit could recognize his body and attain eternal rebirth as Osiris.",
+          "ar": "بوزن 11 كيلوجراماً من الذهب المطروق، أدى القناع وظيفة مقدسة وهي تمكين روح الملك الشاب من التعرف على جسده وتحقيق البعث الأبدي."
+        },
+        "closing_prompt": {
+          "en": "Notice how the face is fashioned from a slightly warmer 18-karat gold alloy than the 22-karat headdress, giving the skin a lifelike glow.",
+          "ar": "لاحظ أن الوجه صُنع من سبيكة ذهب عيار 18 أدفأ لوناً من غطاء الرأس عيار 22، ليمنح البشرة إشراقة حية."
+        }
+      },
+      "seniors": {
+        "intro": {
+          "en": "Take a serene moment before the Golden Funerary Mask of Tutankhamun, an enduring pinnacle of ancient goldsmithing.",
+          "ar": "تأمل بهدوء القناع الجنائزي الذهبي لتوت عنخ آمون، قمة خالدة في فن صياغة الذهب القديم."
+        },
+        "core_story": {
+          "en": "Every material on this 54-centimeter mask carried theological meaning: gold represented the imperishable flesh of the gods, while deep blue lapis lazuli evoked the night sky.",
+          "ar": "كل مادة في هذا القناع البالغ ارتفاعه 54 سنتيمتراً حملت رمزاً روحياً: الذهب يمثل جسد الآلهة الخالد، واللازورد الأزرق يستحضر سماء الليل."
+        },
+        "closing_prompt": {
+          "en": "On the reverse shoulders, ten vertical columns of hieroglyphs preserve an ancient hymn of protection.",
+          "ar": "على الكتفين من الخلف، تحفظ عشرة أعمدة من الهيروغليفية ترتيلة حماية قديمة."
+        }
+      }
+    },
+    "interest_hooks": {
+      "craftsmanship": {
+        "en": "Goldsmiths used invisible solder seams and two distinct gold alloys so the facial contours catch the museum light softly.",
+        "ar": "استخدم الصاغة لحامات غير مرئية وسبيكتين مختلفتين من الذهب لتعكس ملامح الوجه الضوء بنعومة."
+      },
+      "mysteries": {
+        "en": "The cobra Wadjet and vulture Nekhbet on his brow represent the Two Ladies—ancient protectors of Upper and Lower Egypt.",
+        "ar": "تمثل أفعى الكوبرا واجيت والنسر نخبت على جبينه «السيدتين»، حاميتي مصر العليا والسفلى."
+      }
+    }
+  }
+]

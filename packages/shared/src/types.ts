@@ -161,6 +161,8 @@ export interface VisitorSession {
   location_expires_at: string; // ISO timestamp (24h TTL per NFR-07)
   gallery_dwell_seconds: Record<string, number>;
   artifact_dwell_seconds: Record<string, number>;
+  audio_preferences?: AudioPreferences;
+  played_audio_track_ids?: string[];
   created_at: string;
   updated_at: string;
 }
@@ -515,6 +517,7 @@ export interface LocationUpdateResponse {
   };
   crowd_redistribution_hook?: DiscoveryHookOffer;
   completed_discovery_hook?: CompletedDiscoveryHookSummary;
+  recommended_audio_track?: AudioTrackRecommendation;
 }
 
 export type CheckinType = 'qr_scan' | 'photo_quest' | 'quiz' | 'fog_clear';
@@ -777,4 +780,144 @@ export interface DiscoveryHookAcceptResponse {
 export interface DiscoveryHookDeclineResponse {
   offer: DiscoveryHookOffer;
   route: ScenicRoute | null;
+}
+
+// ----------------------------------------------------------------------------
+// M7: Personalized Museum Audio Guide ("Smart Headset Mode")
+// ----------------------------------------------------------------------------
+
+export type AudioAgeTier = 'kids' | 'teens' | 'adults' | 'seniors';
+
+export type AudioInterestLens =
+  | 'royal_power'
+  | 'architecture'
+  | 'mysteries'
+  | 'daily_life'
+  | 'craftsmanship'
+  | 'general';
+
+export type AudioTrackTargetType = 'gallery' | 'artifact';
+
+export type AudioSegmentKind = 'intro' | 'core_story' | 'interest_hook' | 'closing_prompt';
+
+export interface AudioVoiceProfile {
+  language: Language;
+  voice_lang_tag: string; // e.g. 'en-US' | 'ar-EG'
+  rate: number; // 0.75 - 1.3
+  pitch: number; // 0.85 - 1.15
+  ambient_bed: 'none' | 'subtle_hall' | 'story_adventure';
+  tone_label: LocalizedText;
+}
+
+export interface AudioPreferences {
+  enabled: boolean;
+  auto_play_on_enter: boolean;
+  speech_rate: number; // 0.85 | 1.0 | 1.2
+  captions_enabled: boolean;
+  ambient_sound: boolean;
+  age_tier_override?: AudioAgeTier;
+  interest_lens_override?: AudioInterestLens;
+}
+
+export interface UpdateAudioPreferencesRequest {
+  enabled?: boolean;
+  auto_play_on_enter?: boolean;
+  speech_rate?: number;
+  captions_enabled?: boolean;
+  ambient_sound?: boolean;
+  age_tier_override?: AudioAgeTier | null;
+  interest_lens_override?: AudioInterestLens | null;
+}
+
+export interface AudioPersona {
+  age_tier: AudioAgeTier;
+  age_tier_label: LocalizedText;
+  interest_lens: AudioInterestLens;
+  interest_lens_label: LocalizedText;
+  low_sensory_adapted: boolean;
+  slower_pace_adapted: boolean;
+  voice_profile: AudioVoiceProfile;
+}
+
+export interface AudioScriptSegment {
+  id: string;
+  kind: AudioSegmentKind;
+  text: string;
+  est_seconds: number;
+}
+
+export interface PersonalizedAudioTrack {
+  track_id: string;
+  target_type: AudioTrackTargetType;
+  target_id: string;
+  gallery_id: string;
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  persona: AudioPersona;
+  language: Language;
+  duration_est_sec: number;
+  script_text: string;
+  segments: AudioScriptSegment[];
+  provider: 'browser_speech' | 'cloud_tts';
+  audio_url?: string;
+  already_played: boolean;
+  generated_at: string;
+}
+
+export interface AudioTrackRecommendation {
+  track_id: string;
+  target_type: AudioTrackTargetType;
+  target_id: string;
+  title: LocalizedText;
+  duration_est_sec: number;
+  auto_trigger_eligible: boolean;
+  reason: LocalizedText;
+}
+
+export interface AudioQueueItem {
+  target_type: AudioTrackTargetType;
+  target_id: string;
+  gallery_id: string;
+  title: LocalizedText;
+  duration_est_sec: number;
+  already_played: boolean;
+  is_current_gallery: boolean;
+}
+
+export interface AudioGuideQueueResponse {
+  session_id: string;
+  persona: AudioPersona;
+  preferences: AudioPreferences;
+  current_gallery_id: string;
+  played_count: number;
+  queue: AudioQueueItem[];
+}
+
+export interface AudioProgressRequest {
+  track_id: string;
+  target_type: AudioTrackTargetType;
+  target_id: string;
+  status: 'started' | 'completed';
+  listened_seconds?: number;
+}
+
+export interface AudioProgressResponse {
+  recorded: boolean;
+  played_audio_track_ids: string[];
+  points_awarded: number;
+  total_points: number;
+}
+
+export interface AudioScriptSeedEntry {
+  target_type: AudioTrackTargetType;
+  target_id: string;
+  age_variants: Record<
+    AudioAgeTier,
+    {
+      intro: LocalizedText;
+      core_story: LocalizedText;
+      closing_prompt: LocalizedText;
+    }
+  >;
+  interest_hooks: Partial<Record<AudioInterestLens, LocalizedText>>;
 }

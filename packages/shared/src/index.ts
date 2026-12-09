@@ -6,10 +6,12 @@ import amenitiesData from './seed/amenities.json' with { type: 'json' };
 import onboardingAndRewardsData from './seed/onboardingAndRewards.json' with { type: 'json' };
 import crowdHeatmapsData from './seed/crowdHeatmaps.json' with { type: 'json' };
 import discoveryHooksData from './seed/discoveryHooks.json' with { type: 'json' };
+import audioScriptsData from './seed/audioScripts.json' with { type: 'json' };
 
 import type {
   Amenity,
   Artifact,
+  AudioScriptSeedEntry,
   CrowdHeatmapPreset,
   DiscoveryHookDefinition,
   GalleryNode,
@@ -43,6 +45,7 @@ export const SEED_POINT_RULES = onboardingAndRewardsData.point_rules;
 export const SEED_OFFERS = onboardingAndRewardsData.offers as RewardOffer[];
 export const SEED_CROWD_HEATMAPS = crowdHeatmapsData as CrowdHeatmapPreset[];
 export const SEED_DISCOVERY_HOOKS = discoveryHooksData as DiscoveryHookDefinition[];
+export const SEED_AUDIO_SCRIPTS = audioScriptsData as AudioScriptSeedEntry[];
 
 /**
  * Galleries that hold at least one must-see artifact.
