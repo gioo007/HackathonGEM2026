@@ -6,9 +6,9 @@ import {
   SEED_PARKING_FEES,
   SEED_PROGRAMMES,
   type PrevisitBundleResponse,
-  type PrevisitGalleryPreview,
   type TransportMode,
 } from '@gem/shared';
+import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 
 const DEFAULT_TICKET_DATE = '2026-12-10';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -76,10 +76,15 @@ export const previsitRoutes: FastifyPluginAsync = async (app) => {
     const matchingProgrammes = SEED_PROGRAMMES.filter((p) => p.date === ticketDate);
     const programmes = matchingProgrammes.length > 0 ? matchingProgrammes : SEED_PROGRAMMES;
 
-    // Return curatorial gallery previews only — crowd heatmaps are strictly backend-only for crowd management & routing
-    const galleries: PrevisitGalleryPreview[] = SEED_GALLERIES.map(
-      ({ base_crowd_density: _base, crowd_density: _live, ...preview }) => preview,
-    );
+    // Enrich galleries with live simulated camera densities from active heatmap (used by the interactive map heat-signature toggle)
+    const liveReadings = crowdCameraAdapter.getAllLiveDensities();
+    const galleries = SEED_GALLERIES.map((g) => {
+      const reading = liveReadings.find((r) => r.gallery_id === g.gallery_id);
+      return {
+        ...g,
+        crowd_density: reading ? reading.density : g.base_crowd_density,
+      };
+    });
 
     const response: PrevisitBundleResponse = {
       ...(ticketRef ? { ticket_ref: ticketRef } : {}),

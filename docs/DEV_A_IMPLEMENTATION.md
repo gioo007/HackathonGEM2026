@@ -2,7 +2,7 @@
 
 **Owner:** Backend Dev A  
 **Slices Covered:**
-- **V1:** Pre-Visit Portal, Ticket Deep-Link Normalization, 3D Walkthrough Panoramas & Arrival Logistics (crowd heatmaps excluded — backend-only)
+- **V1:** Pre-Visit Portal, Ticket Deep-Link Normalization, 3D Walkthrough Panoramas, Arrival Logistics & Interactive Galleries Map with Live Heat-Signature Toggle
 - **V2:** Frictionless Onboarding, Pharaoh Archetype Quiz, Organized Group Vote Blending, Avatar Config & Live Demo Presets
 - **V5:** Idempotent Points Ledger, Shop/Café Voucher Redemption & POS Scan, Localized "GEM Wrapped" Story Cards & Post-Visit Feedback
 
@@ -23,11 +23,12 @@ flowchart LR
     Store["store/sessionStore.ts"]
     Disk["data/sessions.json (Snapshot)"]
 
+    Heatmap["adapters/crowdCameraAdapter.ts (Dev B)"]
     Scenic["engines/scenicRouteEngine.ts (Dev B)"]
     Seed["@gem/shared Seed JSON"]
 
     Web --> PrevisitAPI & SessionAPI & RewardsAPI
-    PrevisitAPI --> Seed
+    PrevisitAPI --> Heatmap & Seed
     SessionAPI --> Quiz & Scenic & Store & Seed
     RewardsAPI --> Ledger & Wrapped & Scenic & Store & Seed
 
@@ -42,7 +43,7 @@ flowchart LR
 | File | Responsibility |
 | :--- | :--- |
 | `apps/api/src/store/sessionStore.ts` | Anonymous session store with atomic JSON-file snapshot persistence (`data/sessions.json`) and 24h raw-location coordinate expiry enforcement (NFR-07). |
-| `apps/api/src/routes/previsit.ts` | `GET /v1/previsit/bundle` with `ticket_ref`, `date`, and `transport` alias normalization + curatorial gallery previews (excludes backend crowd heatmap data). |
+| `apps/api/src/routes/previsit.ts` | `GET /v1/previsit/bundle` with `ticket_ref`, `date`, and `transport` alias normalization + live gallery crowd densities for the interactive map heat-signature toggle. |
 | `apps/api/src/routes/session.ts` | `GET /v1/onboarding/config`, `GET /v1/demo/presets`, `POST /v1/session`, `GET /v1/session/:id`, `PATCH /v1/session/:id/onboarding`, `POST /v1/session/:id/group-votes`, `POST /v1/session/:id/programmes/:programmeId/toggle` with Fastify JSON-schema validation. |
 | `apps/api/src/services/pharaohQuiz.ts` | 3-question Pharaoh archetype scoring (`computePharaohMatch`), group profile rules (`applyGroupProfileRules`), and multi-member vote blending (`blendGroupVotes`). |
 | `apps/api/src/routes/rewards.ts` | `GET /v1/session/:id/wallet`, `POST /v1/session/:id/redeem`, `POST /v1/session/:id/vouchers/:code/mark-used`, `GET /v1/session/:id/wrapped`, `POST /v1/session/:id/feedback`, `POST /v1/demo/seed-wrapped-session`. |
@@ -64,7 +65,7 @@ flowchart LR
   - `ticket_ref`: trimmed, uppercased, stripped of unsafe characters, capped at 40 chars.
   - `date`: validated against `YYYY-MM-DD`, safely falling back to `'2026-12-10'` if missing or malformed.
   - `transport`: case-insensitive alias mapping (`car`/`private` → `private_car`, `bus`/`coach`/`tour_bus` → `school_bus`, `careem`/`rideshare` → `uber`, `cab` → `taxi`).
-- **No User-Facing Crowd Heatmap in Pre-Visit:** Crowd heatmaps and gallery density scores are reserved **strictly for backend crowd management and dynamic routing**. `GET /v1/previsit/bundle` strips `crowd_density` and `base_crowd_density` from returned gallery previews and does not query `crowdCameraAdapter`.
+- Enriches all 12 galleries with live densities from `crowdCameraAdapter.getAllLiveDensities()`, powering the interactive live map's **Heat Signatures** toggle so visitors can spot busy zones and plan their trip accordingly alongside gallery themes, eras, and caves.
 
 ### 2.3 Pharaoh Quiz, Group Vote Blending & Demo Presets (`pharaohQuiz.ts`, `session.ts`)
 - **Pharaoh Scoring:** Sums weighted archetype points across submitted quiz answers (`ramses_ii`, `hatshepsut`, `tutankhamun`, `akhenaten`).
@@ -94,7 +95,7 @@ flowchart LR
 ## 3. API Endpoint Reference (Dev A)
 
 ### Pre-Visit Portal (V1)
-- **`GET /v1/previsit/bundle?ticket_ref=...&date=YYYY-MM-DD&transport=taxi|uber|private_car|school_bus`** — Returns normalized arrival gates, parking fees, 3D panoramas, daily programmes, and curatorial gallery previews (crowd heatmap densities intentionally omitted).
+- **`GET /v1/previsit/bundle?ticket_ref=...&date=YYYY-MM-DD&transport=taxi|uber|private_car|school_bus`** — Returns normalized arrival gates, parking fees, 3D panoramas, daily programmes, and crowd-enriched galleries for the interactive map & heat-signature toggle.
 
 ### Onboarding, Sessions & Group Mode (V2)
 - **`GET /v1/onboarding/config`** — Static metadata for themes, group presets, Pharaoh quiz, and archetypes.
@@ -128,7 +129,7 @@ npm run test:api
 Automated tests in `apps/api/src/test/devA.lifecycle.test.ts` and `apps/api/src/test/smoke.test.ts` verify:
 - Atomic JSON snapshot persistence across store restarts and 24h raw-location coordinate expiry (NFR-07) while retaining Wrapped dwell stats.
 - Fastify request-body validation rejecting invalid dates, themes, mood ratings, and missing `offer_id` with `400`.
-- Ticket deep-link normalization (`ticket_ref`, malformed `date`, `transport` aliases) and verification that backend crowd heatmap fields are excluded from the pre-visit payload.
+- Ticket deep-link normalization (`ticket_ref`, malformed `date`, `transport` aliases) and live crowd density enrichment for the interactive map heat-signature toggle.
 - Pharaoh quiz scoring, multi-member group vote blending (`POST /v1/session/:id/group-votes`), and `GET /v1/demo/presets`.
 - Points ledger idempotency, negative-point / double-spend protection, and voucher POS `mark-used` (`200` → `409` on second scan).
 - Arabic & English GEM Wrapped story cards across both short (2-stop) and full visits via `POST /v1/demo/seed-wrapped-session`.

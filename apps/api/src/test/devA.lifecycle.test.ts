@@ -95,7 +95,7 @@ describe('Backend Dev A — Lifecycle, Personalization & Post-Visit Economy', as
     assert.equal(badFeedback.statusCode, 400);
   });
 
-  it('normalizes ticket deep-link query params and excludes crowd heatmap data from GET /v1/previsit/bundle', async () => {
+  it('normalizes ticket deep-link query params and includes live crowd densities in GET /v1/previsit/bundle', async () => {
     const res = await app.inject({
       method: 'GET',
       url: '/v1/previsit/bundle?ticket_ref=%20gem-2026-abc!!%20&date=invalid-date&transport=Car',
@@ -108,11 +108,8 @@ describe('Backend Dev A — Lifecycle, Personalization & Post-Visit Economy', as
     assert.equal(body.recommended_arrival.dropoff_or_parking_gate.role, 'parking_entry');
     assert.ok(body.galleries.length >= 12);
     assert.ok(
-      body.galleries.every(
-        (g: Record<string, unknown>) =>
-          !('crowd_density' in g) && !('base_crowd_density' in g),
-      ),
-      'Pre-visit bundle must not expose backend crowd heatmap densities to visitors',
+      body.galleries.every((g: { crowd_density: number }) => typeof g.crowd_density === 'number'),
+      'Pre-visit bundle should include live gallery crowd densities for the interactive heatmap toggle',
     );
   });
 

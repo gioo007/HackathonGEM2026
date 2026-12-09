@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AmenityCategory, NearestAmenityResponse, VisitorSession } from '@gem/shared';
 import { apiClient } from './api/client.js';
+import { InteractiveGemMap } from './components/InteractiveGemMap.js';
 import { useI18n } from './i18n.js';
 
 type SliceTab = 'previsit' | 'onboarding' | 'route' | 'map' | 'wrapped';
@@ -72,20 +73,24 @@ export function App() {
 
       <main className="main-content">
         {activeTab === 'previsit' && (
-          <section className="card">
-            <h2>{t({ en: 'V1: Pre-Visit Portal & Gate Planner', ar: 'بوابة ما قبل الزيارة والبوابات' })}</h2>
-            <p>
-              {t({
-                en: 'Ready for 3D 360° Walkthrough, interactive gallery preview, daily programmes, and transport-aware Google Maps gate handoff (GET /v1/previsit/bundle).',
-                ar: 'جاهز للجولة الافتراضية 360° ومعاينة القاعات والبرنامج اليومي وتوجيه البوابات عبر خرائط جوجل.',
-              })}
-            </p>
-            <div className="pill-row">
-              <span className="pill">360° Grand Hall</span>
-              <span className="pill">Programmes</span>
-              <span className="pill">Gate + Parking</span>
-            </div>
-          </section>
+          <>
+            <section className="card">
+              <h2>{t({ en: 'V1: Pre-Visit Portal & Gate Planner', ar: 'بوابة ما قبل الزيارة والبوابات' })}</h2>
+              <p>
+                {t({
+                  en: 'Explore the 12 Main Galleries, 4 Caves, themes, and toggle live crowd heat signatures to plan your visit before you arrive.',
+                  ar: 'استكشف القاعات الرئيسية الـ 12 والكهوف الأربعة والمحاور وفعّل البصمة الحرارية للازدحام لتخطيط زيارتك قبل الوصول.',
+                })}
+              </p>
+              <div className="pill-row">
+                <span className="pill">12 Main Galleries</span>
+                <span className="pill">4 Caves</span>
+                <span className="pill">Heat Signatures</span>
+                <span className="pill">Gate + Parking</span>
+              </div>
+            </section>
+            <InteractiveGemMap sessionId={session?.session_id} context="previsit" />
+          </>
         )}
 
         {activeTab === 'onboarding' && (
@@ -113,15 +118,18 @@ export function App() {
         )}
 
         {activeTab === 'map' && (
-          <section className="card">
-            <h2>{t({ en: 'V4: Indoor Fog-of-War Map & Quests', ar: 'الخريطة الداخلية والكهوف الأربعة والمهام' })}</h2>
-            <p>
-              {t({
-                en: 'Ready for Ramses II opening photo quest, foggy ? zones (Four Caves), QR pedestal check-ins, and simulated walk replay.',
-                ar: 'جاهز لمهمة رمسيس الثاني الافتتاحية وكشف ضباب الكهوف الأربعة ومسح رموز QR.',
-              })}
-            </p>
-          </section>
+          <>
+            <section className="card">
+              <h2>{t({ en: 'V4: Indoor Interactive Map, Caves & Quests', ar: 'الخريطة الداخلية التفاعلية والكهوف الأربعة والمهام' })}</h2>
+              <p>
+                {t({
+                  en: 'Inspect any gallery or Cave on the live floor plan, or toggle Heat Signatures to view real-time crowd density and plan your next stop.',
+                  ar: 'استكشف أي قاعة أو كهف على المخطط التفاعلي أو بدّل إلى البصمة الحرارية لمتابعة الازدحام وتخطيط محطتك التالية.',
+                })}
+              </p>
+            </section>
+            <InteractiveGemMap sessionId={session?.session_id} context="explore" />
+          </>
         )}
 
         {activeTab === 'wrapped' && (
