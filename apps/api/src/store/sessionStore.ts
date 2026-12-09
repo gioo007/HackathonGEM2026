@@ -95,6 +95,14 @@ export class SessionStore {
       location_expires_at: new Date(now.getTime() + LOCATION_TTL_MS).toISOString(),
       gallery_dwell_seconds: { 'grand-hall': 30 },
       artifact_dwell_seconds: {},
+      audio_preferences: {
+        enabled: true,
+        auto_play_on_enter: true,
+        speech_rate: 1.0,
+        captions_enabled: true,
+        ambient_sound: true,
+      },
+      played_audio_track_ids: [],
       created_at: now.toISOString(),
       updated_at: now.toISOString(),
     };

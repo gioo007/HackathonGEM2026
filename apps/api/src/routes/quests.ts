@@ -18,6 +18,7 @@ import {
 } from '../services/fogOfWar.js';
 import { awardPointsIdempotent, getPointsSummary } from '../services/pointsLedger.js';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
+import { buildLocationAudioRecommendation } from '../services/audioGuideService.js';
 import {
   completeAcceptedHookIfMatched,
   findCrowdedUpcomingGallery,
@@ -159,6 +160,12 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
           }).hook ?? undefined
         : undefined;
 
+    const recommendedAudioTrack = buildLocationAudioRecommendation(
+      session,
+      activeGallery.gallery_id,
+      nearbyArtifacts,
+    );
+
     sessionStore.touch(record);
 
     const response: LocationUpdateResponse = {
@@ -171,6 +178,7 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
       crowd_warning: crowdWarning,
       crowd_redistribution_hook: crowdRedistributionHook,
       completed_discovery_hook: completedDiscoveryHook,
+      recommended_audio_track: recommendedAudioTrack,
     };
 
     return response;
