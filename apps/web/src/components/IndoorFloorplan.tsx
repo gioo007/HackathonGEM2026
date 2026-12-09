@@ -1,0 +1,608 @@
+'use client';
+
+import React, { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowsOutSimple,
+  Check,
+  List,
+  MapTrifold,
+  Minus,
+  Plus,
+  Question,
+} from '@phosphor-icons/react';
+import { useJourney } from '@/context/JourneyContext';
+import { FLOOR_META, GALLERY_POLYGONS, SIDE_AREAS } from '@/data/floorplan';
+import { SEED_ARTIFACTS, SEED_FACILITIES, SEED_GALLERIES } from '@/data/seed';
+import { getCrowdBand } from '@/lib/crowd';
+import type { FacilityType, Floor, Route } from '@/lib/types';
+
+const VIEW_W = 400;
+const VIEW_H = 300;
+
+function toSvgPoints(poly: number[][]): string {
+  return poly
+    .map(([x = 0, y = 0]) => `${(x * VIEW_W).toFixed(1)},${(y * VIEW_H).toFixed(1)}`)
+    .join(' ');
+}
+
+/**
+ * Hand-built data-driven 3-floor SVG floorplan (Section 9)
+ * - Pan & zoom with reset button + floor switcher
+ * - Lapis 3px route line with numbered gold pins
+ * - Soft accuracy halo You-are-here marker
+ * - Fogged side areas ONLY in Playful (ordinary pins in Quiet, "also worth seeing" in Curious)
+ * - Facility pins revealed only when chosen from Help Dock
+ * - First-class Map / List accessible toggle (Section 8)
+ */
+export function IndoorFloorplan({
+  route,
+  floor,
+  onFloorChange,
+  activeFacilityFilter,
+  onSelectArtifact,
+  onSelectSideArea,
+}: {
+  route: Route | null;
+  floor: Floor;
+  onFloorChange: (f: Floor) => void;
+  activeFacilityFilter: FacilityType[] | null;
+  onSelectArtifact: (artifactId: string) => void;
+  onSelectSideArea?: (sideAreaId: string) => void;
+}) {
+  const {
+    crowd,
+    checkedInArtifacts,
+    clearedSideAreas,
+    engagementConfig,
+  } = useJourney();
+
+  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
+    null,
+  );
+
+  const floorMeta = FLOOR_META[floor];
+  const galleriesOnFloor = useMemo(
+    () => SEED_GALLERIES.filter((g) => g.floor === floor),
+    [floor],
+  );
+  const sideAreasOnFloor = useMemo(
+    () => SIDE_AREAS.filter((s) => s.floor === floor),
+    [floor],
+  );
+  const facilitiesOnFloor = useMemo(() => {
+    if (!activeFacilityFilter || activeFacilityFilter.length === 0) return [];
+    return SEED_FACILITIES.filter(
+      (f) => f.floor === floor && activeFacilityFilter.includes(f.type),
+    );
+  }, [floor, activeFacilityFilter]);
+
+  const stopsOnFloor = useMemo(() => {
+    if (!route) return [];
+    return route.stops.filter((s) => {
+      const g = SEED_GALLERIES.find((gal) => gal.id === s.galleryId);
+      return g?.floor === floor;
+    });
+  }, [route, floor]);
+
+  // You-are-here = last checked-in stop, or Stop 1 (Ramses II)
+  const currentStop = useMemo(() => {
+    if (!route || route.stops.length === 0) return null;
+    const nextUnchecked = route.stops.find(
+      (s) => !checkedInArtifacts.includes(s.artifactId),
+    );
+    return nextUnchecked ?? route.stops[route.stops.length - 1]!;
+  }, [route, checkedInArtifacts]);
+
+  const youAreHerePoint = useMemo<[number, number] | null>(() => {
+    const anchorStop =
+      (checkedInArtifacts.length > 0
+        ? route?.stops.find(
+            (s) => s.artifactId === checkedInArtifacts[checkedInArtifacts.length - 1],
+          )
+        : route?.stops[0]) ?? null;
+    if (!anchorStop) return null;
+    const galGeo = GALLERY_POLYGONS[anchorStop.galleryId];
+    if (!galGeo || galGeo.floor !== floor) return null;
+    return [galGeo.center[0] - 0.04, galGeo.center[1] + 0.04];
+  }, [checkedInArtifacts, route, floor]);
+
+  const routePolylinePoints = useMemo(() => {
+    if (stopsOnFloor.length < 2) return '';
+    return stopsOnFloor
+      .map((s) => {
+        const c = GALLERY_POLYGONS[s.galleryId]?.center ?? [0.5, 0.5];
+        return `${(c[0] * VIEW_W).toFixed(1)},${(c[1] * VIEW_H).toFixed(1)}`;
+      })
+      .join(' ');
+  }, [stopsOnFloor]);
+
+  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest('button, [role="button"]')) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: pan.x,
+      origY: pan.y,
+    };
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    setPan({
+      x: Math.max(-140, Math.min(140, dragRef.current.origX + dx)),
+      y: Math.max(-110, Math.min(110, dragRef.current.origY + dy)),
+    });
+  }
+
+  function handlePointerUp() {
+    dragRef.current = null;
+  }
+
+  function resetView() {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Top toolbar: Floor switcher + Accessible Map/List toggle */}
+      <div className="flex items-center justify-between gap-2 px-gutter">
+        <div
+          className="inline-flex rounded-control bg-surface border border-hairline p-1 gap-1"
+          role="tablist"
+          aria-label="Museum floors"
+        >
+          {([0, 1, 2] as Floor[]).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="tab"
+              aria-selected={floor === f}
+              onClick={() => {
+                onFloorChange(f);
+                resetView();
+              }}
+              className={`min-h-[38px] px-3 rounded-[9px] text-label font-medium transition-colors duration-quiet cursor-pointer ${
+                floor === f
+                  ? 'bg-accent text-accent-ink'
+                  : 'text-ink hover:bg-surface-alt'
+              }`}
+            >
+              {FLOOR_META[f].shortLabel}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setViewMode((m) => (m === 'map' ? 'list' : 'map'))}
+          aria-pressed={viewMode === 'list'}
+          className="min-h-[44px] px-3 rounded-control bg-surface border border-hairline-strong text-label font-medium text-ink inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          {viewMode === 'map' ? (
+            <>
+              <List size={17} weight="regular" aria-hidden="true" />
+              <span>List</span>
+            </>
+          ) : (
+            <>
+              <MapTrifold size={17} weight="regular" aria-hidden="true" />
+              <span>Map</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {viewMode === 'list' ? (
+        /* Accessible List Truth (Section 8) */
+        <div className="px-gutter space-y-4">
+          <p className="text-label text-ink-muted">{floorMeta.name}</p>
+
+          <div className="space-y-2">
+            <h2 className="text-label uppercase tracking-[0.08em] text-ink-muted font-medium">
+              Route stops on this floor
+            </h2>
+            {stopsOnFloor.length === 0 ? (
+              <p className="text-label text-ink-muted rounded-card bg-surface border border-hairline p-4">
+                No scheduled route stops on {floorMeta.shortLabel}. Switch floors to follow your path.
+              </p>
+            ) : (
+              <ol className="space-y-2">
+                {stopsOnFloor.map((stop) => {
+                  const art = SEED_ARTIFACTS.find((a) => a.id === stop.artifactId);
+                  const gal = SEED_GALLERIES.find((g) => g.id === stop.galleryId);
+                  const done = checkedInArtifacts.includes(stop.artifactId);
+                  return (
+                    <li key={stop.id}>
+                      <Link
+                        href={`/visit/stop/${stop.artifactId}`}
+                        className="flex items-center justify-between gap-3 rounded-card bg-surface border border-hairline p-4"
+                      >
+                        <div className="space-y-0.5">
+                          <p className="text-body font-medium text-ink">
+                            Stop {stop.order}: {art?.name}
+                          </p>
+                          <p className="text-label text-ink-muted">
+                            {gal?.name} · {stop.startTime} · {stop.minutes} min
+                          </p>
+                        </div>
+                        <span className="text-label font-medium text-gold-ink shrink-0">
+                          {done ? 'Visited' : 'Open'}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="text-label uppercase tracking-[0.08em] text-ink-muted font-medium">
+              {engagementConfig.showFog
+                ? 'Side alcoves to uncover'
+                : 'Also worth seeing on this floor'}
+            </h2>
+            <ul className="space-y-2">
+              {sideAreasOnFloor.map((area) => {
+                const cleared = clearedSideAreas.includes(area.id);
+                return (
+                  <li key={area.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSideArea?.(area.id)}
+                      className="w-full text-left rounded-card bg-surface border border-hairline p-4 flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <div>
+                        <p className="text-body font-medium text-ink">{area.name}</p>
+                        <p className="text-label text-ink-muted">{area.description}</p>
+                      </div>
+                      <span className="text-label text-gold-ink font-medium shrink-0">
+                        {cleared ? 'Explored' : engagementConfig.showFog ? '? +300' : 'View'}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="text-label uppercase tracking-[0.08em] text-ink-muted font-medium">
+              Facilities on {floorMeta.shortLabel}
+            </h2>
+            <ul className="divide-y divide-hairline rounded-card bg-surface border border-hairline px-4">
+              {SEED_FACILITIES.filter((f) => f.floor === floor).map((fac) => (
+                <li key={fac.id} className="py-3 flex items-center justify-between gap-2">
+                  <span className="text-body text-ink">{fac.label}</span>
+                  <span className="text-label text-ink-muted">
+                    {fac.accessible ? 'Step-free' : 'Standard'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
+        /* Interactive SVG Floorplan with pan & zoom */
+        <div className="relative border-y border-hairline bg-[var(--gem-map-ground)] overflow-hidden">
+          <div
+            className="w-full h-[275px] sm:h-[310px] touch-none select-none cursor-grab active:cursor-grabbing relative"
+            style={{ overscrollBehavior: 'contain' }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={handlePointerUp}
+          >
+            <svg
+              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+              className="w-full h-full block"
+              role="img"
+              aria-label={`Grand Egyptian Museum ${floorMeta.name} interactive floorplan`}
+            >
+              <g
+                transform={`translate(${VIEW_W / 2 + pan.x}, ${VIEW_H / 2 + pan.y}) scale(${zoom}) translate(${-VIEW_W / 2}, ${-VIEW_H / 2})`}
+              >
+                {/* Outer architectural perimeter */}
+                <polygon
+                  points={toSvgPoints(floorMeta.outerWall)}
+                  fill="none"
+                  stroke="var(--gem-map-stroke)"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.45"
+                />
+
+                {/* Gallery Polygons */}
+                {galleriesOnFloor.map((gal) => {
+                  const geo = GALLERY_POLYGONS[gal.id];
+                  if (!geo) return null;
+                  const occ = crowd?.galleries[gal.id]?.occupancy;
+                  const band = getCrowdBand(occ);
+                  const firstArt = gal.highlightArtifactIds[0];
+                  return (
+                    <g
+                      key={gal.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${gal.name}, ${band.label} crowd`}
+                      onClick={() => firstArt && onSelectArtifact(firstArt)}
+                      onKeyDown={(e) => {
+                        if ((e.key === 'Enter' || e.key === ' ') && firstArt) {
+                          e.preventDefault();
+                          onSelectArtifact(firstArt);
+                        }
+                      }}
+                      className="cursor-pointer outline-none"
+                    >
+                      <polygon
+                        points={toSvgPoints(geo.polygon)}
+                        fill="var(--gem-map-gallery)"
+                        stroke={band.isBusy ? 'var(--gem-warn)' : 'var(--gem-map-stroke)'}
+                        strokeWidth={band.isBusy ? 2 : 1.2}
+                      />
+                      {/* Concise label always legible; fuller detail at zoom >= 1.5 */}
+                      <text
+                        x={geo.center[0] * VIEW_W}
+                        y={geo.center[1] * VIEW_H - (zoom >= 1.45 ? 4 : 0)}
+                        textAnchor="middle"
+                        fontSize={zoom >= 1.45 ? 8.5 : 9.5}
+                        fontWeight="600"
+                        fill="var(--gem-text)"
+                        pointerEvents="none"
+                      >
+                        {gal.name.split('·')[0]?.split('(')[0]?.trim()}
+                      </text>
+                      {zoom >= 1.45 && (
+                        <text
+                          x={geo.center[0] * VIEW_W}
+                          y={geo.center[1] * VIEW_H + 9}
+                          textAnchor="middle"
+                          fontSize="7.5"
+                          fill="var(--gem-text-muted)"
+                          pointerEvents="none"
+                        >
+                          {band.label} · {gal.typicalMinutes}m
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+
+                {/* Side Areas (The Four Caves) — Fogged ONLY in Playful (Section 4.2 & 6) */}
+                {sideAreasOnFloor.map((area) => {
+                  const cleared = clearedSideAreas.includes(area.id);
+                  const isFogged = engagementConfig.showFog && !cleared;
+                  return (
+                    <g
+                      key={area.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={
+                        isFogged
+                          ? `Unexplored side alcove ${area.shortTag}`
+                          : area.name
+                      }
+                      onClick={() => onSelectSideArea?.(area.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectSideArea?.(area.id);
+                        }
+                      }}
+                      className="cursor-pointer outline-none"
+                    >
+                      <polygon
+                        points={toSvgPoints(area.polygon)}
+                        fill={isFogged ? 'var(--gem-map-fog)' : 'var(--gem-map-gallery)'}
+                        fillOpacity={isFogged ? 0.84 : 0.72}
+                        stroke="var(--gem-gold)"
+                        strokeWidth="1.2"
+                        strokeDasharray={isFogged ? '4 3' : undefined}
+                      />
+                      {isFogged ? (
+                        <g pointerEvents="none">
+                          <circle
+                            cx={area.center[0] * VIEW_W}
+                            cy={area.center[1] * VIEW_H}
+                            r="11"
+                            fill="#C09A3E"
+                          />
+                          <text
+                            x={area.center[0] * VIEW_W}
+                            y={area.center[1] * VIEW_H + 4}
+                            textAnchor="middle"
+                            fontSize="12"
+                            fontWeight="700"
+                            fill="#16171B"
+                          >
+                            ?
+                          </text>
+                        </g>
+                      ) : (
+                        <text
+                          x={area.center[0] * VIEW_W}
+                          y={area.center[1] * VIEW_H + 3}
+                          textAnchor="middle"
+                          fontSize="8.5"
+                          fontWeight="600"
+                          fill="var(--gem-text)"
+                          pointerEvents="none"
+                        >
+                          {area.shortTag}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+
+                {/* Scenic Route Line (lapis 3px) */}
+                {routePolylinePoints && (
+                  <polyline
+                    points={routePolylinePoints}
+                    fill="none"
+                    stroke="var(--gem-map-route)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+
+                {/* Numbered Route Stop Pins */}
+                {stopsOnFloor.map((stop) => {
+                  const geo = GALLERY_POLYGONS[stop.galleryId];
+                  if (!geo) return null;
+                  const isCurrent = currentStop?.id === stop.id;
+                  const isVisited = checkedInArtifacts.includes(stop.artifactId);
+                  const cx = geo.center[0] * VIEW_W;
+                  const cy = geo.center[1] * VIEW_H - 18;
+                  return (
+                    <g
+                      key={stop.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Stop ${stop.order}${isCurrent ? ' (current)' : ''}${isVisited ? ' (visited)' : ''}`}
+                      onClick={() => onSelectArtifact(stop.artifactId)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectArtifact(stop.artifactId);
+                        }
+                      }}
+                      className="cursor-pointer outline-none"
+                    >
+                      {isCurrent && (
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r="15"
+                          fill="#C09A3E"
+                          fillOpacity="0.24"
+                          className="animate-pin-once"
+                        />
+                      )}
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r="10"
+                        fill={isCurrent ? '#C09A3E' : isVisited ? '#2E8B87' : 'var(--gem-map-route)'}
+                        stroke="var(--gem-map-ground)"
+                        strokeWidth="1.8"
+                      />
+                      <text
+                        x={cx}
+                        y={cy + 3.5}
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight="700"
+                        fill={isCurrent ? '#16171B' : '#F4EDDD'}
+                        pointerEvents="none"
+                      >
+                        {stop.order}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* You-Are-Here marker with soft accuracy halo */}
+                {youAreHerePoint && (
+                  <g pointerEvents="none" aria-label="You are here">
+                    <circle
+                      cx={youAreHerePoint[0] * VIEW_W}
+                      cy={youAreHerePoint[1] * VIEW_H}
+                      r="14"
+                      fill="#2E8B87"
+                      fillOpacity="0.22"
+                    />
+                    <circle
+                      cx={youAreHerePoint[0] * VIEW_W}
+                      cy={youAreHerePoint[1] * VIEW_H}
+                      r="5.5"
+                      fill="#2E8B87"
+                      stroke="#F4EDDD"
+                      strokeWidth="2"
+                    />
+                  </g>
+                )}
+
+                {/* Facility Pins — ONLY revealed when selected via Help Dock */}
+                {facilitiesOnFloor.map((fac) => {
+                  const isUrgent = fac.type === 'clinic' || fac.type === 'exit';
+                  return (
+                    <g key={fac.id} pointerEvents="none">
+                      <circle
+                        cx={fac.point[0] * VIEW_W}
+                        cy={fac.point[1] * VIEW_H}
+                        r="6.5"
+                        fill={isUrgent ? '#B4572A' : '#1C3C6E'}
+                        stroke="#F4EDDD"
+                        strokeWidth="1.5"
+                      />
+                    </g>
+                  );
+                })}
+              </g>
+            </svg>
+
+            {/* Map Zoom Controls */}
+            <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">
+              <button
+                type="button"
+                aria-label="Zoom in"
+                onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.35).toFixed(2))))}
+                className="w-10 h-10 rounded-control bg-bg/95 border border-hairline-strong text-ink flex items-center justify-center shadow-soft cursor-pointer"
+              >
+                <Plus size={18} weight="regular" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom out"
+                onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.35).toFixed(2))))}
+                className="w-10 h-10 rounded-control bg-bg/95 border border-hairline-strong text-ink flex items-center justify-center shadow-soft cursor-pointer"
+              >
+                <Minus size={18} weight="regular" aria-hidden="true" />
+              </button>
+              {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
+                <button
+                  type="button"
+                  aria-label="Reset map view"
+                  onClick={resetView}
+                  className="w-10 h-10 rounded-control bg-bg/95 border border-hairline-strong text-ink flex items-center justify-center shadow-soft cursor-pointer"
+                >
+                  <ArrowsOutSimple size={16} weight="regular" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Quiet Map Legend */}
+          <div className="px-gutter py-2 bg-surface/60 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-gold" aria-hidden="true" />
+              Current stop
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-faience" aria-hidden="true" />
+              You are here
+            </span>
+            {engagementConfig.showFog && (
+              <span className="inline-flex items-center gap-1.5">
+                <Question size={13} weight="bold" className="text-gold-ink" aria-hidden="true" />
+                Fogged alcove
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Check size={13} weight="bold" className="text-secondary" aria-hidden="true" />
+              {checkedInArtifacts.length} visited
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
