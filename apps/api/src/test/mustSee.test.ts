@@ -63,6 +63,24 @@ describe('Must-see galleries are fixed stops, and the crowd copy stays honest', 
     assert.match(route.crowd_alert_message!.en, /must-see/);
   });
 
+  it('fires the crowd reroute on the demo preset and keeps the must-see gallery', () => {
+    crowdCameraAdapter.setActivePreset('tutankhamun_spike');
+    const route = generateScenicRoute(makeSession(), MORNING);
+
+    assert.equal(route.crowd_reroute_applied, true, 'the spike must change the plan');
+    assert.ok(route.crowd_alert_message);
+    assert.match(route.crowd_alert_message!.en, /Children's Museum & Hologram Pavilion/);
+    assertNoLiveClaim(route.crowd_alert_message!.en);
+
+    const kids = route.stops.find((stop) => stop.gallery_id === 'childrens-hologram-wing');
+    if (kids) {
+      assert.equal(kids.deferred_due_to_crowd, true, 'a busy optional gallery is deferred, not kept early');
+    }
+    const tut = route.stops.find((stop) => stop.gallery_id === 'tutankhamun-main');
+    assert.ok(tut, 'Tutankhamun stays in the plan');
+    assert.equal(tut.must_see, true);
+  });
+
   it('still defers an optional gallery that the heatmap marks busy', () => {
     crowdCameraAdapter.setActivePreset('afternoon_school_rush');
     const route = generateScenicRoute(makeSession(), MORNING);

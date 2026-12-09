@@ -217,6 +217,7 @@ export function generateScenicRoute(
   let crowdRerouteApplied = false;
   let deferredGalleryName: { en: string; ar: string } | null = null;
   const busyMustSeeNames: Array<{ en: string; ar: string }> = [];
+  let crowdSkippedName: { en: string; ar: string } | null = null;
   let prevGalleryId =
     stops.length > 0 ? stops[stops.length - 1]!.gallery_id : startGalleryId;
   let hasActiveStop = false;
@@ -309,6 +310,22 @@ export function generateScenicRoute(
     if (stops.length >= MAX_STOPS) break;
   }
 
+  // A congested gallery the heatmap pushed to the back of the queue can end up out of
+  // the plan entirely, either because it no longer fits the budget or because the stop
+  // limit was reached first. Either way the crowd changed the plan, so say so.
+  if (!crowdRerouteApplied && !crowdSkippedName) {
+    const congestedAbsent = candidates.find(
+      (item) =>
+        item.isCongested && !stops.some((stop) => stop.gallery_id === item.gallery.gallery_id),
+    );
+    if (congestedAbsent) {
+      crowdSkippedName = {
+        en: congestedAbsent.gallery.name_en,
+        ar: congestedAbsent.gallery.name_ar,
+      };
+    }
+  }
+
   const totalEstimatedMin = stops.reduce(
     (sum, s) => sum + s.estimated_duration_min + s.walk_from_prev_min,
     0,
@@ -325,11 +342,12 @@ export function generateScenicRoute(
     total_walk_distance_m: totalWalkDistanceM,
     accessible_only: accessibleOnly,
     stops,
-    crowd_reroute_applied: crowdRerouteApplied,
-    crowd_alert_message: buildCrowdAlertMessage(
-      crowdRerouteApplied ? deferredGalleryName : null,
-      busyMustSeeNames,
-    ),
+    crowd_reroute_applied: crowdRerouteApplied || crowdSkippedName !== null,
+    crowd_alert_message: buildCrowdAlertMessage({
+      deferred: crowdRerouteApplied ? deferredGalleryName : null,
+      skipped: crowdSkippedName,
+      busyMustSee: busyMustSeeNames,
+    }),
     group_rally_point_id: session.group_rally_point_id,
     closing_time_capped: closingTimeCapped,
     preserved_completed_count: preservedCompleted.length,
@@ -406,22 +424,46 @@ export function computeRouteDiff(
  * holds a must-see artifact is reported as busy but kept, because the heatmap is demo
  * data and must-see stops are fixed.
  */
-function buildCrowdAlertMessage(
-  deferred: { en: string; ar: string } | null,
-  busyMustSee: Array<{ en: string; ar: string }>,
-): { en: string; ar: string } | undefined {
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function buildCrowdAlertMessage({
+  deferred,
+  skipped,
+  busyMustSee,
+}: {
+  deferred: { en: string; ar: string } | null;
+  skipped: { en: string; ar: string } | null;
+  busyMustSee: Array<{ en: string; ar: string }>;
+}): { en: string; ar: string } | undefined {
+  const mustSeeEn = joinNames(busyMustSee.map((item) => item.en));
+  const mustSeeAr = busyMustSee.map((item) => item.ar).join(' و');
+  const plural = busyMustSee.length > 1;
+  const keptNote = busyMustSee.length
+    ? {
+        en: ` ${mustSeeEn} ${plural ? 'are' : 'is'} busy too, but ${plural ? 'they hold' : 'it holds'} a must-see artifact, so ${plural ? 'they stay' : 'it stays'} in your plan.`,
+        ar: ` ${mustSeeAr} مزدحمة أيضاً، لكنها تحتوي على قطعة أثرية لا يمكن تفويتها، لذا تبقى في مسارك.`,
+      }
+    : null;
+
   if (deferred) {
     return {
-      en: `The GEM crowd heatmap has ${deferred.en} marked busy — moved to a later slot so you explore calm scenic galleries first.`,
-      ar: `خريطة الازدحام تُظهر ازدحاماً في ${deferred.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.`,
+      en: `The GEM crowd heatmap has ${deferred.en} marked busy — moved to a later slot so you explore calm scenic galleries first.${keptNote?.en ?? ''}`,
+      ar: `خريطة الازدحام تُظهر ازدحاماً في ${deferred.ar} — تم تأجيلها لنهاية المسار لتستمتع بالقاعات الهادئة أولاً.${keptNote?.ar ?? ''}`,
     };
   }
-  if (busyMustSee.length > 0) {
-    const en = busyMustSee.map((item) => item.en).join(', ');
-    const ar = busyMustSee.map((item) => item.ar).join('، ');
+  if (skipped) {
     return {
-      en: `The GEM crowd heatmap has ${en} marked busy — it holds a must-see artifact, so it stays in your plan. Visit it when the crowd thins.`,
-      ar: `خريطة الازدحام تُظهر ازدحاماً في ${ar} — تحتوي على قطعة أثرية لا يمكن تفويتها، لذا تبقى في مسارك. زرها عندما يخف الازدحام.`,
+      en: `The GEM crowd heatmap has ${skipped.en} marked busy, and it no longer fits the time you have left, so it is not in this plan.${keptNote?.en ?? ''}`,
+      ar: `خريطة الازدحام تُظهر ازدحاماً في ${skipped.ar}، ولم يعد يتسع له الوقت المتبقي، لذا ليس في هذا المسار.${keptNote?.ar ?? ''}`,
+    };
+  }
+  if (keptNote) {
+    return {
+      en: `The GEM crowd heatmap has${keptNote.en}`,
+      ar: `خريطة الازدحام:${keptNote.ar}`,
     };
   }
   return undefined;

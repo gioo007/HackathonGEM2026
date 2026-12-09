@@ -9,6 +9,7 @@ import {
   type ScenicRoute,
   type VisitorSession,
 } from '@gem/shared';
+import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 import {
   computeRouteDiff,
   generateScenicRoute,
@@ -180,8 +181,8 @@ function reasonForMoved(stop: RouteStop, wasIndex: number, afterRoute: ScenicRou
         ar: 'تم تأجيلها قليلاً ليبقى المشي بين المحطات قصيراً.',
       }
     : {
-        en: 'Moved earlier because it is on the way from where you are standing.',
-        ar: 'تم تقديمها لأنها في طريقك من موقعك الحالي.',
+        en: 'Moved earlier: it now fits sooner in the visit.',
+        ar: 'تم تقديمها: أصبحت مناسبة أبكر في الزيارة.',
       };
 }
 
@@ -195,10 +196,10 @@ function reasonForDropped(stop: RouteStop, context: ChangeContext): LocalizedTex
       ar: `أُلغيت لأنك متأخر ${context.minutesBehind} دقيقة، فتم تقليص المسار لما يناسب الوقت المتبقي.`,
     };
   }
-  if (stop.deferred_due_to_crowd) {
+  if (stop.deferred_due_to_crowd || crowdCameraAdapter.getGalleryDensity(stop.gallery_id).density >= 0.78) {
     return {
-      en: 'Dropped: it is too crowded to fit comfortably in the time left.',
-      ar: 'أُلغيت: الازدحام لا يسمح بزيارتها بارتياح في الوقت المتبقي.',
+      en: 'Dropped: the crowd heatmap has it marked busy and it no longer fits the time left.',
+      ar: 'أُلغيت: خريطة الازدحام تُظهرها مزدحمة ولم يعد الوقت المتبقي يتسع لها.',
     };
   }
   return {
