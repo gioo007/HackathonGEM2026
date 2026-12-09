@@ -78,6 +78,7 @@ export interface ProgrammeEvent {
 }
 
 export interface PrevisitBundleResponse {
+  ticket_ref?: string;
   ticket_date: string;
   transport_mode: TransportMode;
   recommended_arrival: {
@@ -182,6 +183,45 @@ export interface UpdateOnboardingRequest {
   avatar_config?: Partial<AvatarConfig>;
   language?: Language;
   skip_to_defaults?: boolean;
+}
+
+export interface GroupMemberVote {
+  member_label?: string;
+  theme?: JourneyTheme;
+  interests?: string[];
+  special_needs?: SpecialNeed[];
+  time_budget_min?: number;
+  quiz_answers?: PharaohQuizAnswer[];
+}
+
+export interface GroupVotesRequest {
+  votes: GroupMemberVote[];
+}
+
+export interface GroupVoteSummary {
+  total_votes: number;
+  consensus_theme: JourneyTheme;
+  top_interests: string[];
+  unioned_special_needs: SpecialNeed[];
+  consensus_pharaoh_match: PharaohArchetypeId;
+}
+
+export interface GroupVotesResponse {
+  session: VisitorSession;
+  pharaoh_archetype: PharaohArchetype;
+  vote_summary: GroupVoteSummary;
+  route: ScenicRoute;
+}
+
+export interface DemoPreset {
+  id: string;
+  label: LocalizedText;
+  description: LocalizedText;
+  onboarding_payload: UpdateOnboardingRequest;
+}
+
+export interface DemoPresetsResponse {
+  presets: DemoPreset[];
 }
 
 // ----------------------------------------------------------------------------
@@ -472,6 +512,7 @@ export interface Voucher {
   discount_pct: number;
   issued_at: string;
   redeemed: boolean;
+  redeemed_at?: string;
   auto_converted_post_visit?: boolean;
 }
 
@@ -487,6 +528,24 @@ export interface WalletResponse {
 
 export interface RedeemRequest {
   offer_id: string;
+  idempotency_key?: string;
+}
+
+export interface MarkVoucherUsedResponse {
+  ok: true;
+  voucher: Voucher;
+}
+
+export interface SeedWrappedSessionRequest {
+  language?: Language;
+  mode?: 'short' | 'full';
+  name?: string;
+}
+
+export interface SeedWrappedSessionResponse {
+  session_id: string;
+  session: VisitorSession;
+  wrapped: GemWrappedResponse;
 }
 
 export interface GemWrappedResponse {

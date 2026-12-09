@@ -83,6 +83,35 @@ export function buildGemWrapped(record: SessionRecord): GemWrappedResponse {
   const questsCompletedCount =
     session.completed_artifact_ids.length + (session.ramses_quest_completed ? 1 : 0);
 
+  const lang = session.language === 'ar' ? 'ar' : 'en';
+  const isShortVisit = galleriesVisitedCount <= 2;
+
+  const fallbackTreasure =
+    lang === 'ar' ? 'تمثال رمسيس الثاني العملاق' : 'Colossal Statue of Ramses II';
+  const topArtifactMetric = topArtifact ? topArtifact.name[lang] : fallbackTreasure;
+  const pharaohMetric = pharaoh.name[lang];
+  const pointsMetric = lang === 'ar' ? `${totalEarned} نقطة` : `${totalEarned} pts`;
+
+  const footprintSubtext = isShortVisit
+    ? {
+        en: `Express highlights tour — ${galleriesVisitedCount} iconic ${galleriesVisitedCount === 1 ? 'gallery' : 'galleries'} explored & ${fogClearedPct}% hidden fog cleared!`,
+        ar: `جولة أبرز المعالم السريعة — استكشفت ${galleriesVisitedCount} قاعات أيقونية وكشفت ${fogClearedPct}% من الضباب!`,
+      }
+    : {
+        en: `Grand explorer journey — ${galleriesVisitedCount} galleries explored & ${fogClearedPct}% of hidden museum fog cleared!`,
+        ar: `رحلة مستكشف كبير — استكشفت ${galleriesVisitedCount} قاعات وكشفت ${fogClearedPct}% من المناطق المخفية!`,
+      };
+
+  const rewardsSubtext = postVisitVoucher
+    ? {
+        en: `${questsCompletedCount} quests completed, ${hiddenGemsDiscovered} hidden gems unlocked & ${postVisitVoucher.discount_pct}% souvenir reward ready!`,
+        ar: `أتممت ${questsCompletedCount} مهام واكتشفت ${hiddenGemsDiscovered} جواهر مخفية، ومكافأة خصم ${postVisitVoucher.discount_pct}% جاهزة!`,
+      }
+    : {
+        en: `${questsCompletedCount} quests completed & ${hiddenGemsDiscovered} hidden gems unlocked.`,
+        ar: `أتممت ${questsCompletedCount} مهام واكتشفت ${hiddenGemsDiscovered} جواهر مخفية.`,
+      };
+
   return {
     session_id: session.session_id,
     visitor_name: session.name,
@@ -104,16 +133,13 @@ export function buildGemWrapped(record: SessionRecord): GemWrappedResponse {
         card_id: 'card-galleries',
         headline: { en: 'Your GEM Footprint', ar: 'بصمتك في المتحف المصري الكبير' },
         metric_value: `${galleriesVisitedCount}/${SEED_GALLERIES.length}`,
-        subtext: {
-          en: `Galleries explored & ${fogClearedPct}% of hidden museum fog cleared!`,
-          ar: `قاعات تم استكشافها وكشف ${fogClearedPct}% من المناطق المخفية!`,
-        },
+        subtext: footprintSubtext,
         accent_color: '#1E6B7B',
       },
       {
         card_id: 'card-top-artifact',
         headline: { en: 'Your Favorite Treasure', ar: 'كنزك المفضل' },
-        metric_value: topArtifact ? topArtifact.name.en : 'Colossal Statue of Ramses II',
+        metric_value: topArtifactMetric,
         subtext: {
           en: topArtifact
             ? `You spent ${Math.max(1, Math.round(topArtifact.dwell_seconds / 60))} mins admiring it.`
@@ -127,18 +153,15 @@ export function buildGemWrapped(record: SessionRecord): GemWrappedResponse {
       {
         card_id: 'card-pharaoh',
         headline: { en: 'Your Inner Pharaoh', ar: 'الفرعون الأقرب لشخصيتك' },
-        metric_value: pharaoh.name.en,
+        metric_value: pharaohMetric,
         subtext: pharaoh.title,
         accent_color: pharaoh.badge_color,
       },
       {
         card_id: 'card-rewards',
         headline: { en: 'Discovery Points Earned', ar: 'نقاط الاستكشاف المكتسبة' },
-        metric_value: `${totalEarned} pts`,
-        subtext: {
-          en: `${questsCompletedCount} quests completed & ${hiddenGemsDiscovered} hidden gems unlocked.`,
-          ar: `أتممت ${questsCompletedCount} مهام واكتشفت ${hiddenGemsDiscovered} جواهر مخفية.`,
-        },
+        metric_value: pointsMetric,
+        subtext: rewardsSubtext,
         accent_color: '#6E4C9E',
       },
     ],

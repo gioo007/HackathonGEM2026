@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import type {
   FeedbackRequest,
   ScenicRoute,
@@ -19,15 +21,41 @@ export interface SessionRecord {
   feedback: StoredFeedback | null;
 }
 
+interface SnapshotPayload {
+  version: 1;
+  saved_at: string;
+  records: SessionRecord[];
+}
+
 const LOCATION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours per NFR-07
+
+function resolveDefaultSnapshotPath(): string | null {
+  if (process.env.SESSION_SNAPSHOT_PATH !== undefined) {
+    const trimmed = process.env.SESSION_SNAPSHOT_PATH.trim();
+    return trimmed.length > 0 ? path.resolve(trimmed) : null;
+  }
+  const isTestRun =
+    process.env.NODE_ENV === 'test' ||
+    process.argv.some((arg) => arg === '--test' || arg.includes('.test.'));
+  if (isTestRun) {
+    return null;
+  }
+  return path.resolve(process.cwd(), 'data', 'sessions.json');
+}
 
 /**
  * Shared SessionStore used by both Backend Dev A and Backend Dev B.
- * Keeps anonymous session-scoped state in memory for hackathon speed,
- * with a clean boundary if swapped to SQLite/Redis later.
+ * Keeps anonymous session-scoped state in memory with lightweight JSON-file
+ * snapshot persistence so server restarts during demo/dev don't wipe sessions.
  */
-class InMemorySessionStore {
+export class SessionStore {
   private readonly records = new Map<string, SessionRecord>();
+  private readonly snapshotPath: string | null;
+
+  constructor(snapshotPath?: string | null) {
+    this.snapshotPath = snapshotPath === undefined ? resolveDefaultSnapshotPath() : snapshotPath;
+    this.loadFromDisk();
+  }
 
   create(params: {
     ticket_ref?: string;
@@ -78,13 +106,17 @@ class InMemorySessionStore {
     };
 
     this.records.set(sessionId, record);
+    this.saveToDisk();
     return record;
   }
 
   get(sessionId: string): SessionRecord | undefined {
     const record = this.records.get(sessionId);
     if (!record) return undefined;
-    this.purgeExpiredRawLocation(record);
+    const purged = this.purgeExpiredRawLocation(record);
+    if (purged) {
+      this.saveToDisk();
+    }
     return record;
   }
 
@@ -92,20 +124,67 @@ class InMemorySessionStore {
    * NFR-07 Privacy enforcement: purge raw location coordinates after 24h
    * while retaining aggregated counts for GEM Wrapped.
    */
-  private purgeExpiredRawLocation(record: SessionRecord): void {
+  private purgeExpiredRawLocation(record: SessionRecord): boolean {
     const expiresAt = Date.parse(record.session.location_expires_at);
-    if (Number.isFinite(expiresAt) && Date.now() > expiresAt) {
+    if (
+      Number.isFinite(expiresAt) &&
+      Date.now() > expiresAt &&
+      (record.session.current_location.x !== 0 || record.session.current_location.y !== 0)
+    ) {
       record.session.current_location = { x: 0, y: 0 };
+      return true;
     }
+    return false;
   }
 
   touch(record: SessionRecord): void {
     record.session.updated_at = new Date().toISOString();
+    this.saveToDisk();
   }
 
   listCount(): number {
     return this.records.size;
   }
+
+  getSnapshotPath(): string | null {
+    return this.snapshotPath;
+  }
+
+  saveToDisk(): void {
+    if (!this.snapshotPath) return;
+    try {
+      const dir = path.dirname(this.snapshotPath);
+      fs.mkdirSync(dir, { recursive: true });
+      const payload: SnapshotPayload = {
+        version: 1,
+        saved_at: new Date().toISOString(),
+        records: Array.from(this.records.values()),
+      };
+      const tmpPath = `${this.snapshotPath}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+      fs.renameSync(tmpPath, this.snapshotPath);
+    } catch {
+      // Non-fatal in hackathon/dev environments (e.g., read-only FS)
+    }
+  }
+
+  loadFromDisk(): void {
+    if (!this.snapshotPath || !fs.existsSync(this.snapshotPath)) return;
+    try {
+      const raw = fs.readFileSync(this.snapshotPath, 'utf8');
+      const parsed = JSON.parse(raw) as Partial<SnapshotPayload>;
+      if (!Array.isArray(parsed.records)) return;
+      this.records.clear();
+      for (const rec of parsed.records) {
+        if (rec?.session?.session_id) {
+          this.purgeExpiredRawLocation(rec);
+          this.records.set(rec.session.session_id, rec);
+        }
+      }
+    } catch {
+      // Ignore corrupt snapshot and start cleanly
+    }
+  }
 }
 
-export const sessionStore = new InMemorySessionStore();
+export const sessionStore = new SessionStore();

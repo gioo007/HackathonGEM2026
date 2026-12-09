@@ -13,7 +13,7 @@
 
 | Role | Scope | Owned Vertical Slices | Status | Documentation |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend Dev A** | Lifecycle, Personalization & Post-Visit Economy | **V1** (Pre-Visit), **V2** (Onboarding & Groups), **V5** (Points, Vouchers, GEM Wrapped, Feedback) | In Progress | — |
+| **Backend Dev A** | Lifecycle, Personalization & Post-Visit Economy | **V1** (Pre-Visit), **V2** (Onboarding & Groups), **V5** (Points, Vouchers, GEM Wrapped, Feedback) | **Implemented & Verified** | — |
 | **Backend Dev B** | During-Visit Spatial Core: Routing, Crowd Heatmaps, Quests & Utilities | **V3** (Scenic Route & Crowd Heatmaps), **V4** (Indoor Map Location, Fog-of-War, Quests, 8 Utilities) | **Implemented & Verified** | [DEV_B_IMPLEMENTATION.md](./DEV_B_IMPLEMENTATION.md) |
 
 ---
@@ -32,31 +32,35 @@
   - `apps/api/src/services/wrappedGenerator.ts`
 
 ### Owned Endpoints
-- `GET /v1/previsit/bundle?date=YYYY-MM-DD&transport=taxi|uber|private_car|school_bus`
+- `GET /v1/previsit/bundle?ticket_ref=...&date=YYYY-MM-DD&transport=taxi|uber|private_car|school_bus`
 - `GET /v1/onboarding/config`
+- `GET /v1/demo/presets`
 - `POST /v1/session`
 - `GET /v1/session/:id`
 - `PATCH /v1/session/:id/onboarding`
+- `POST /v1/session/:id/group-votes`
 - `POST /v1/session/:id/programmes/:programmeId/toggle`
 - `GET /v1/session/:id/wallet`
 - `POST /v1/session/:id/redeem`
+- `POST /v1/session/:id/vouchers/:code/mark-used`
 - `GET /v1/session/:id/wrapped`
 - `POST /v1/session/:id/feedback`
+- `POST /v1/demo/seed-wrapped-session`
 
-### Task Checklist (In Order)
-- [ ] **1. Session Persistence & Validation (~45 min)**
-  - Add lightweight JSON-file snapshot persistence to `apps/api/src/store/sessionStore.ts` so server restarts during demo/dev don't wipe active sessions.
-  - Add Fastify request-body validation on `POST /v1/session`, `PATCH /v1/session/:id/onboarding`, `POST /v1/session/:id/redeem`, and `POST /v1/session/:id/feedback`.
-  - Verify 24h raw-location coordinate expiry logic (NFR-07).
-- [ ] **2. Pre-Visit Bundle & Ticket Deep-Link (~45 min)**
-  - Enhance `GET /v1/previsit/bundle` in `apps/api/src/routes/previsit.ts` to cleanly normalize ticket deep-link query params (`ticket_ref`, `date`, `transport`) and include live gallery crowd densities from the active heatmap.
-- [ ] **3. Group Onboarding & Demo Presets (~60 min)**
-  - Add collective group preference blending (`POST /v1/session/:id/group-votes`) in `apps/api/src/routes/session.ts` and `apps/api/src/services/pharaohQuiz.ts` for organized groups (schools, orphanages, clubs, sports teams, companies).
-  - Add `GET /v1/demo/presets` returning two contrasting presets for live switching: *"Full-Day Family with Kids"* vs. *"2-Hour Solo Photographer"*.
-- [ ] **4. Rewards Economy, GEM Wrapped & Tests (~60 min)**
-  - Add `POST /v1/session/:id/vouchers/:code/mark-used` (simulates souvenir/café POS scan) and harden negative-point / double-spend checks in `apps/api/src/services/pointsLedger.ts`.
-  - Ensure `GET /v1/session/:id/wrapped` generates rich story cards for both short (2-stop) and full visits, and add `POST /v1/demo/seed-wrapped-session` for the *"Preview Tomorrow's GEM Wrapped"* stage shortcut.
-  - Write unit tests for Pharaoh quiz scoring, ledger idempotency, voucher redemption, and Arabic Wrapped localization.
+### Task Checklist (Completed)
+- [x] **1. Session Persistence & Validation**
+  - Added atomic JSON-file snapshot persistence to `apps/api/src/store/sessionStore.ts` so server restarts during demo/dev don't wipe active sessions.
+  - Added Fastify request-body validation schemas on `POST /v1/session`, `PATCH /v1/session/:id/onboarding`, `POST /v1/session/:id/group-votes`, `POST /v1/session/:id/redeem`, `POST /v1/session/:id/feedback`, and `POST /v1/demo/seed-wrapped-session`.
+  - Verified 24h raw-location coordinate expiry logic (NFR-07) while preserving aggregated Wrapped metrics.
+- [x] **2. Pre-Visit Bundle & Ticket Deep-Link**
+  - Enhanced `GET /v1/previsit/bundle` in `apps/api/src/routes/previsit.ts` to cleanly normalize ticket deep-link query params (`ticket_ref`, `date`, `transport` aliases) and include live gallery crowd densities from the active heatmap.
+- [x] **3. Group Onboarding & Demo Presets**
+  - Added collective group preference blending (`POST /v1/session/:id/group-votes`) in `apps/api/src/routes/session.ts` and `apps/api/src/services/pharaohQuiz.ts` for organized groups (schools, orphanages, clubs, sports teams, companies).
+  - Added `GET /v1/demo/presets` returning two contrasting presets for live switching: *"Full-Day Family with Kids"* vs. *"2-Hour Solo Photographer"*.
+- [x] **4. Rewards Economy, GEM Wrapped & Tests**
+  - Added `POST /v1/session/:id/vouchers/:code/mark-used` (simulates souvenir/café POS scan) and hardened negative-point / double-spend checks in `apps/api/src/services/pointsLedger.ts`.
+  - Localized `GET /v1/session/:id/wrapped` story cards for English & Arabic across short (2-stop) and full visits, and added `POST /v1/demo/seed-wrapped-session` for the *"Preview Tomorrow's GEM Wrapped"* stage shortcut.
+  - Added `apps/api/src/test/devA.lifecycle.test.ts` covering persistence, NFR-07 expiry, schema validation, deep-link normalization, Pharaoh quiz scoring, group vote blending, ledger idempotency/double-spend, voucher mark-used, and Arabic Wrapped localization.
 
 ---
 

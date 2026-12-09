@@ -10,21 +10,56 @@ import {
 } from '@gem/shared';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
 
+const DEFAULT_TICKET_DATE = '2026-12-10';
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const TRANSPORT_ALIASES: Record<string, TransportMode> = {
+  taxi: 'taxi',
+  cab: 'taxi',
+  uber: 'uber',
+  careem: 'uber',
+  rideshare: 'uber',
+  private_car: 'private_car',
+  car: 'private_car',
+  private: 'private_car',
+  school_bus: 'school_bus',
+  bus: 'school_bus',
+  coach: 'school_bus',
+  tour_bus: 'school_bus',
+};
+
+function normalizeTicketRef(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40);
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
+function normalizeTicketDate(raw?: string): string {
+  if (!raw) return DEFAULT_TICKET_DATE;
+  const trimmed = raw.trim();
+  if (!DATE_PATTERN.test(trimmed)) return DEFAULT_TICKET_DATE;
+  const parsed = Date.parse(`${trimmed}T00:00:00Z`);
+  return Number.isFinite(parsed) ? trimmed : DEFAULT_TICKET_DATE;
+}
+
+function normalizeTransportMode(raw?: string): TransportMode {
+  if (!raw) return 'uber';
+  const key = raw.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return TRANSPORT_ALIASES[key] ?? 'uber';
+}
+
 /**
  * OWNER: Backend Dev A (V1: Pre-Visit Portal, 3D Walkthrough & Arrival Logistics)
  * Routes:
- *   GET /v1/previsit/bundle?date=YYYY-MM-DD&transport=taxi|uber|private_car|school_bus
+ *   GET /v1/previsit/bundle?ticket_ref=...&date=YYYY-MM-DD&transport=taxi|uber|private_car|school_bus
  */
 export const previsitRoutes: FastifyPluginAsync = async (app) => {
   app.get<{
-    Querystring: { date?: string; transport?: TransportMode };
+    Querystring: { ticket_ref?: string; date?: string; transport?: string };
   }>('/previsit/bundle', async (req) => {
-    const ticketDate = req.query.date ?? '2026-12-10';
-    const transportMode: TransportMode =
-      req.query.transport &&
-      ['taxi', 'uber', 'private_car', 'school_bus'].includes(req.query.transport)
-        ? req.query.transport
-        : 'uber';
+    const ticketRef = normalizeTicketRef(req.query.ticket_ref);
+    const ticketDate = normalizeTicketDate(req.query.date);
+    const transportMode = normalizeTransportMode(req.query.transport);
 
     const dropoffOrParking =
       SEED_GATES.find(
@@ -41,7 +76,7 @@ export const previsitRoutes: FastifyPluginAsync = async (app) => {
     const matchingProgrammes = SEED_PROGRAMMES.filter((p) => p.date === ticketDate);
     const programmes = matchingProgrammes.length > 0 ? matchingProgrammes : SEED_PROGRAMMES;
 
-    // Enrich galleries with live simulated camera densities
+    // Enrich galleries with live simulated camera densities from active heatmap
     const liveReadings = crowdCameraAdapter.getAllLiveDensities();
     const galleries = SEED_GALLERIES.map((g) => {
       const reading = liveReadings.find((r) => r.gallery_id === g.gallery_id);
@@ -52,6 +87,7 @@ export const previsitRoutes: FastifyPluginAsync = async (app) => {
     });
 
     const response: PrevisitBundleResponse = {
+      ...(ticketRef ? { ticket_ref: ticketRef } : {}),
       ticket_date: ticketDate,
       transport_mode: transportMode,
       recommended_arrival: {
