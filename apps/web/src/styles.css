@@ -535,3 +535,460 @@ body {
   font-size: 0.75rem;
   cursor: pointer;
 }
+
+
+/* ---- Personalized Discovery Hooks Panel (Route Tab) ---- */
+
+.dh-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dh-points-pill {
+  background: var(--accent-gold);
+  color: #ffffff;
+}
+
+.dh-control-label {
+  margin-block-start: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dh-chip-btn {
+  min-height: 36px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-sand);
+  background: var(--bg-limestone);
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dh-chip-btn.active {
+  background: var(--accent-lapis);
+  color: #ffffff;
+  border-color: var(--accent-lapis);
+}
+
+.dh-chip-btn.active-warn {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
+}
+
+.dh-status-note {
+  margin-block-start: 10px !important;
+  font-size: 0.82rem !important;
+  color: var(--accent-lapis) !important;
+  font-weight: 600;
+}
+
+.dh-hook-card {
+  border-color: var(--accent-gold);
+  background: linear-gradient(180deg, #fffdf8 0%, #ffffff 100%);
+}
+
+.dh-badge-trigger {
+  background: var(--accent-lapis);
+  color: #ffffff;
+}
+
+.dh-question {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.dh-teaser {
+  font-size: 0.88rem;
+  margin-block-end: 8px !important;
+}
+
+.dh-target-line {
+  font-size: 0.86rem;
+  color: var(--ink-primary) !important;
+}
+
+.dh-actions {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.dh-actions .primary-btn {
+  flex: 1;
+}
+
+.dh-gold-btn {
+  background: var(--accent-gold);
+}
+
+.dh-secondary-btn {
+  min-height: var(--touch-min);
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sand);
+  background: var(--bg-limestone);
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.dh-reveal-card {
+  border-color: #15803d;
+  background: #f3fbf5;
+}
+
+.dh-route-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dh-stop {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sand);
+  background: var(--bg-limestone);
+}
+
+.dh-stop-active {
+  border-color: var(--accent-lapis);
+  background: #edf6f8;
+}
+
+.dh-stop-completed {
+  opacity: 0.7;
+}
+
+.dh-stop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.dh-stop-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-lapis);
+}
+
+.dh-stop-meta {
+  margin-block-start: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.dh-current-stop-box {
+  margin-block-start: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-lapis);
+  background: #edf6f8;
+}
+
+/* ---- Discovery Hook Popup Modal ---- */
+
+.dh-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 35, 52, 0.52);
+  backdrop-filter: blur(3px);
+  animation: dhFadeIn 160ms ease-out;
+}
+
+.dh-modal-sheet {
+  width: 100%;
+  max-width: 448px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 48px rgba(20, 35, 52, 0.28);
+  border: 1px solid var(--border-sand);
+  animation: dhSlideUp 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dh-modal-reveal {
+  background: linear-gradient(180deg, #f4fbf6 0%, #ffffff 100%);
+  border-color: #bbf7d0;
+}
+
+.dh-modal-accent {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent-gold);
+  margin: 0 auto 14px;
+}
+
+.dh-accent-green {
+  background: #15803d;
+}
+
+.dh-modal-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-lapis);
+  margin-block-end: 10px;
+}
+
+.dh-modal-bonus {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-gold);
+  color: #ffffff;
+  font-size: 0.76rem;
+  letter-spacing: 0;
+}
+
+.dh-modal-question {
+  margin: 0 0 14px;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.dh-modal-title {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: var(--ink-primary);
+}
+
+.dh-modal-body {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.dh-modal-dest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-limestone);
+  border: 1px solid var(--border-sand);
+}
+
+.dh-modal-dest-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.dh-modal-dest-meta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-lapis);
+  white-space: nowrap;
+}
+
+.dh-modal-primary {
+  width: 100%;
+}
+
+@keyframes dhFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dhSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Polished Discovery Hook Modal (v2) ---- */
+
+.dh-modal-v2 {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(180, 122, 31, 0.35);
+}
+
+.dh-modal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #142334 0%, #1b5e74 70%, #277389 100%);
+  color: #ffffff;
+}
+
+.dh-banner-reveal {
+  background: linear-gradient(135deg, #14532d 0%, #15803d 75%, #1e9e50 100%);
+}
+
+.dh-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dh-banner-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.dh-banner-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.dh-banner-sub {
+  font-size: 0.74rem;
+  opacity: 0.85;
+  margin-block-start: 1px;
+}
+
+.dh-bonus-badge {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d49428 0%, #b47a1f 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(212, 148, 40, 0.45);
+}
+
+.dh-bonus-glow {
+  animation: dhGoldPulse 2.2s ease-in-out infinite;
+}
+
+.dh-modal-content {
+  padding: 18px 18px 16px;
+}
+
+.dh-hero-hook {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+
+.dh-dest-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-limestone);
+  border: 1px solid var(--border-sand);
+  margin-block-end: 16px;
+}
+
+.dh-dest-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-block-end: 8px;
+}
+
+.dh-dest-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dh-mini-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--border-sand);
+  color: var(--ink-primary);
+}
+
+.dh-badge-calm {
+  color: #15803d;
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.dh-cta-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.98rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1b5e74 0%, #142334 100%);
+  box-shadow: 0 6px 18px rgba(20, 35, 52, 0.2);
+}
+
+.dh-skip-link {
+  display: block;
+  width: 100%;
+  margin-block-start: 8px;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.dh-skip-link:hover {
+  color: var(--ink-primary);
+}
+
+.dh-stop-discovery-glow {
+  border-color: var(--accent-gold) !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 0 0 2px rgba(180, 122, 31, 0.14);
+}
+
+@keyframes dhGoldPulse {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(212, 148, 40, 0.4);
+  }
+  50% {
+    box-shadow: 0 2px 16px rgba(212, 148, 40, 0.78);
+  }
+}

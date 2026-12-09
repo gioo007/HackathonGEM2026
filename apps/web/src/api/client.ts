@@ -6,6 +6,12 @@ import type {
   CreateSessionRequest,
   CrowdHeatmapPresetId,
   CrowdHeatmapSnapshot,
+  DiscoveryHookAcceptResponse,
+  DiscoveryHookDeclineResponse,
+  DiscoveryHookListResponse,
+  DiscoveryHookNextResponse,
+  DiscoveryHookOffer,
+  DiscoveryHookTrigger,
   GemWrappedResponse,
   LocationUpdateRequest,
   LocationUpdateResponse,
@@ -70,10 +76,48 @@ export const apiClient = {
       heatmap: CrowdHeatmapSnapshot;
       replanned_route: ScenicRoute | null;
       route_diff: RouteDiff | null;
+      redistribution_hook?: DiscoveryHookOffer | null;
     }>('/v1/demo/heatmap-preset', {
       method: 'POST',
       body: JSON.stringify({ preset_id: presetId, session_id: sessionId }),
     }),
+
+  listDiscoveryHooks: (sessionId: string) =>
+    requestJson<DiscoveryHookListResponse>(`/v1/session/${sessionId}/discovery-hooks`),
+
+  getNextDiscoveryHook: (
+    sessionId: string,
+    params?: {
+      source_gallery_id?: string;
+      trigger?: DiscoveryHookTrigger;
+      crowded_gallery_id?: string;
+      current_time_hhmm?: string;
+      force_fresh?: boolean;
+    },
+  ) => {
+    const query = new URLSearchParams();
+    if (params?.source_gallery_id) query.set('source_gallery_id', params.source_gallery_id);
+    if (params?.trigger) query.set('trigger', params.trigger);
+    if (params?.crowded_gallery_id) query.set('crowded_gallery_id', params.crowded_gallery_id);
+    if (params?.current_time_hhmm) query.set('current_time_hhmm', params.current_time_hhmm);
+    if (params?.force_fresh) query.set('force_fresh', 'true');
+    const qs = query.toString();
+    return requestJson<DiscoveryHookNextResponse>(
+      `/v1/session/${sessionId}/discovery-hooks/next${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  acceptDiscoveryHook: (sessionId: string, offerId: string) =>
+    requestJson<DiscoveryHookAcceptResponse>(
+      `/v1/session/${sessionId}/discovery-hooks/${offerId}/accept`,
+      { method: 'POST', body: JSON.stringify({ current_time_hhmm: '10:30' }) },
+    ),
+
+  declineDiscoveryHook: (sessionId: string, offerId: string) =>
+    requestJson<DiscoveryHookDeclineResponse>(
+      `/v1/session/${sessionId}/discovery-hooks/${offerId}/decline`,
+      { method: 'POST' },
+    ),
 
   updateLocation: (sessionId: string, payload: LocationUpdateRequest) =>
     requestJson<LocationUpdateResponse>(`/v1/session/${sessionId}/location`, {

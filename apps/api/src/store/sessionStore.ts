@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
+  DiscoveryHookOffer,
   FeedbackRequest,
   ScenicRoute,
   VisitEvent,
@@ -19,6 +20,7 @@ export interface SessionRecord {
   ledger: VisitEvent[];
   vouchers: Voucher[];
   feedback: StoredFeedback | null;
+  discovery_hooks: DiscoveryHookOffer[];
 }
 
 interface SnapshotPayload {
@@ -103,6 +105,7 @@ export class SessionStore {
       ledger: [],
       vouchers: [],
       feedback: null,
+      discovery_hooks: [],
     };
 
     this.records.set(sessionId, record);
@@ -177,6 +180,9 @@ export class SessionStore {
       this.records.clear();
       for (const rec of parsed.records) {
         if (rec?.session?.session_id) {
+          if (!Array.isArray(rec.discovery_hooks)) {
+            rec.discovery_hooks = [];
+          }
           this.purgeExpiredRawLocation(rec);
           this.records.set(rec.session.session_id, rec);
         }

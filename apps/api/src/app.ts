@@ -8,6 +8,7 @@ import { rewardRoutes } from './routes/rewards.js';
 import { routeRoutes } from './routes/route.js';
 import { crowdRoutes } from './routes/crowd.js';
 import { utilityRoutes } from './routes/utilities.js';
+import { discoveryHookRoutes } from './routes/discoveryHooks.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -38,6 +39,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(crowdRoutes, { prefix: '/v1' });
   await app.register(questRoutes, { prefix: '/v1' });
   await app.register(utilityRoutes, { prefix: '/v1' });
+  await app.register(discoveryHookRoutes, { prefix: '/v1' });
 
   return app;
 }

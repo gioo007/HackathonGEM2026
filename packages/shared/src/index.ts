@@ -5,11 +5,13 @@ import programmesData from './seed/programmes.json' with { type: 'json' };
 import amenitiesData from './seed/amenities.json' with { type: 'json' };
 import onboardingAndRewardsData from './seed/onboardingAndRewards.json' with { type: 'json' };
 import crowdHeatmapsData from './seed/crowdHeatmaps.json' with { type: 'json' };
+import discoveryHooksData from './seed/discoveryHooks.json' with { type: 'json' };
 
 import type {
   Amenity,
   Artifact,
   CrowdHeatmapPreset,
+  DiscoveryHookDefinition,
   GalleryNode,
   GateInfo,
   PanoramaNode,
@@ -40,6 +42,7 @@ export const SEED_PHARAOH_ARCHETYPES = onboardingAndRewardsData.pharaoh_archetyp
 export const SEED_POINT_RULES = onboardingAndRewardsData.point_rules;
 export const SEED_OFFERS = onboardingAndRewardsData.offers as RewardOffer[];
 export const SEED_CROWD_HEATMAPS = crowdHeatmapsData as CrowdHeatmapPreset[];
+export const SEED_DISCOVERY_HOOKS = discoveryHooksData as DiscoveryHookDefinition[];
 
 /**
  * Galleries that hold at least one must-see artifact.

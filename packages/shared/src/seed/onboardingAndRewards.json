@@ -149,7 +149,9 @@
     "fog_unlock": 20,
     "ramses_opening_quest": 25,
     "quiz_correct": 25,
-    "feedback_bonus": 15
+    "feedback_bonus": 15,
+    "discovery_hook_base": 15,
+    "discovery_hook_quiet_bonus": 10
   },
   "offers": [
     {

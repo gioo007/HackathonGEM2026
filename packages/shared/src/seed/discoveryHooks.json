@@ -1,0 +1,506 @@
+[
+  {
+    "hook_id": "hook-grandhall-fourcaves-artisans",
+    "source_gallery_id": "grand-hall",
+    "target_gallery_id": "four-caves",
+    "target_artifact_id": "art-cave-2-whisper",
+    "interest_tags": ["living_egypt", "literature", "family", "hidden_mysteries"],
+    "historical_connection": {
+      "en": "From Ramses II's royal monument to the candid sketches of the artisans who carved royal tombs.",
+      "ar": "من صرح رمسيس الثاني الملكي إلى الرسوم العفوية لحرفيي المقابر الملكية."
+    },
+    "question": {
+      "en": "3,000 years ago, royal tomb builders drew secret doodles and jokes on stone — want to see them?",
+      "ar": "قبل 3000 عام، رسم بناة المقابر الملكية نكاتاً ورسوماً ساخرة على الحجر — هل تريد رؤيتها؟"
+    },
+    "teaser_hint": {
+      "en": "Hidden inside GEM's quiet Four Caves.",
+      "ar": "مخبأة داخل الكهوف الأربعة الهادئة."
+    },
+    "arrival_reveal": {
+      "en": "In Cave II, Deir el-Medina's royal tomb artisans left behind humorous caricatures and everyday verse sketched on limestone flakes.",
+      "ar": "في الكهف الثاني، ترك حرفيو دير المدينة رسوماً طريفة وأبياتاً يومية على شقفات الحجر الجيري."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-grandhall-fourcaves-architecture",
+    "source_gallery_id": "grand-hall",
+    "target_gallery_id": "four-caves",
+    "target_artifact_id": "art-cave-4-echo",
+    "interest_tags": ["architecture", "photography", "low_sensory", "hidden_mysteries"],
+    "historical_connection": {
+      "en": "From the sunlit Grand Hall to the sculpted daylight and starlight ceilings of the Four Caves.",
+      "ar": "من البهو العظيم المضيء إلى هندسة الضوء وأسقف النجوم في الكهوف الأربعة."
+    },
+    "question": {
+      "en": "Most visitors walk right past 4 hidden limestone caves painted with ancient star maps — step inside?",
+      "ar": "يمر معظم الزوار بجوار 4 كهوف مخفية مرسومة بخرائط النجوم القديمة دون أن ينتبهوا — هل تدخلها؟"
+    },
+    "teaser_hint": {
+      "en": "Calm, quiet alcoves just 3 minutes from the Grand Hall.",
+      "ar": "كهوف هادئة على بُعد 3 دقائق فقط من البهو العظيم."
+    },
+    "arrival_reveal": {
+      "en": "Caves I and IV pair Egyptian blue star charts with angled skylights that turn daylight and shadow into living architecture.",
+      "ar": "يجمع الكهفان الأول والرابع بين خرائط النجوم باللون الأزرق المصري وفتحات السقف المائلة التي تحوّل الضوء والظل إلى عمارة نابضة."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-grandhall-predynastic-unity",
+    "source_gallery_id": "grand-hall",
+    "target_gallery_id": "gallery-predynastic",
+    "target_artifact_id": "art-narmer-replica-study",
+    "interest_tags": ["origins", "royal_icons", "hidden_mysteries"],
+    "historical_connection": {
+      "en": "From Ramses II's empire back to the very first stone symbols of a united Egypt.",
+      "ar": "من إمبراطورية رمسيس الثاني إلى أولى الرموز الحجرية لمصر الموحّدة."
+    },
+    "question": {
+      "en": "Before a single pyramid was ever built, one carved stone united all of Egypt — see where it started?",
+      "ar": "قبل بناء أي هرم في التاريخ، حجر منحوت واحد وحّد مصر كلها — هل ترى كيف بدأت القصة؟"
+    },
+    "teaser_hint": {
+      "en": "Carved siltstone palettes from the dawn of Nile civilization.",
+      "ar": "صلايات حجرية منحوتة من فجر حضارة النيل."
+    },
+    "arrival_reveal": {
+      "en": "Gallery 1's Predynastic ceremonial palettes carry the earliest royal symbols proclaiming the unity of Upper and Lower Egypt.",
+      "ar": "تحمل صلايات ما قبل الأسرات في القاعة 1 أقدم الرموز الملكية التي أعلنت وحدة مصر العليا والسفلى."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-grandhall-predynastic-river",
+    "source_gallery_id": "grand-hall",
+    "target_gallery_id": "gallery-predynastic",
+    "target_artifact_id": "art-naqada-vessels",
+    "interest_tags": ["living_egypt", "photography", "family"],
+    "historical_connection": {
+      "en": "From monumental Nile power to 5,500-year-old riverboats painted in ochre.",
+      "ar": "من عظمة النيل في البهو العظيم إلى قوارب النهر المرسومة منذ 5500 عام."
+    },
+    "question": {
+      "en": "5,500-year-old pottery painted with Nile boats and flamingos — older than the first pharaoh.",
+      "ar": "أوانٍ فخارية عمرها 5500 عام مرسومة بقوارب النيل وطيور النحام — أقدم من أول فرعون."
+    },
+    "teaser_hint": {
+      "en": "Delicate Naqada II ochre jars in calm Gallery 1.",
+      "ar": "أوانٍ فخارية دقيقة من حضارة نقادة الثانية في هدوء القاعة 1."
+    },
+    "arrival_reveal": {
+      "en": "Naqada II pottery captures a vivid river world of boats, sacred birds, and desert horizons centuries before Dynasty 1.",
+      "ar": "توثّق أواني نقادة الثانية عالماً نيلياً حياً من القوارب والطيور والآفاق الصحراوية قبل الأسرة الأولى بقرون."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-staircase-vista-photo",
+    "source_gallery_id": "grand-staircase",
+    "target_gallery_id": "pyramids-vista-corridor",
+    "target_artifact_id": "art-vista-alabaster-niche",
+    "interest_tags": ["photography", "architecture", "royal_icons"],
+    "historical_connection": {
+      "en": "From the Grand Staircase's Giza window to GEM's quietest alabaster pyramid frame.",
+      "ar": "من نافذة الدرج العظيم إلى أهدأ إطار من الألبستر يجمع الأهرامات الثلاثة."
+    },
+    "question": {
+      "en": "All three Great Pyramids lined up in one secret photo spot — with almost nobody around.",
+      "ar": "أهرامات الجيزة الثلاثة في زاوية تصوير سرية واحدة — بدون أي زحام تقريباً."
+    },
+    "teaser_hint": {
+      "en": "An overlooked alabaster corridor just two minutes away.",
+      "ar": "ممر ألبستر هادئ على بُعد دقيقتين فقط."
+    },
+    "arrival_reveal": {
+      "en": "The Secret Alabaster Pyramids Frame aligns Khufu, Khafre, and Menkaure through translucent stone in peaceful silence.",
+      "ar": "يؤطّر ممر الألبستر أهرامات خوفو وخفرع ومنقرع عبر جدران شفافة في هدوء تام."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-staircase-vista-calm",
+    "source_gallery_id": "grand-staircase",
+    "target_gallery_id": "pyramids-vista-corridor",
+    "target_artifact_id": "art-vista-alabaster-niche",
+    "interest_tags": ["low_sensory", "hidden_mysteries", "living_egypt"],
+    "historical_connection": {
+      "en": "A serene alabaster pause right after the Grand Staircase's 60 royal statues.",
+      "ar": "استراحة هادئة من الألبستر مباشرة بعد صعود الدرج العظيم."
+    },
+    "question": {
+      "en": "Need a breather? There’s a quiet glass corridor ahead where you can sit facing all 3 pyramids.",
+      "ar": "تحتاج استراحة هادئة؟ أمامك ممر زجاجي سري تجلس فيه مباشرة أمام الأهرامات الثلاثة."
+    },
+    "teaser_hint": {
+      "en": "GEM's calmest sunlit corridor overlooking Giza.",
+      "ar": "أهدأ ممر مضاء بنور الشمس يطل على هضبة الجيزة."
+    },
+    "arrival_reveal": {
+      "en": "The Pyramids Vista Quiet Corridor pairs shaded alabaster seating with an unobstructed panoramic view of all three pyramids.",
+      "ar": "يجمع ممر إطلالة الأهرامات الهادئ بين المقاعد المظللة وإطلالة بانورامية صافية على الأهرامات الثلاثة."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-staircase-oldkingdom-court",
+    "source_gallery_id": "grand-staircase",
+    "target_gallery_id": "gallery-old-kingdom",
+    "target_artifact_id": "art-hetepheres-canopy",
+    "interest_tags": ["pyramids", "royal_icons", "gold"],
+    "historical_connection": {
+      "en": "From gazing at Khufu's Great Pyramid to stepping inside his royal family's private court.",
+      "ar": "من تأمل هرم خوفو الأكبر إلى الدخول إلى عالم أسرته الملكية."
+    },
+    "question": {
+      "en": "Khufu’s mother traveled with a folding gold bedroom — and it survived 4,500 years.",
+      "ar": "كانت والدة الملك خوفو تسافر بغرفة نوم ذهبية قابلة للطي — ولا تزال سليمة بعد 4500 عام."
+    },
+    "teaser_hint": {
+      "en": "Royal portable furniture from the Age of Pyramids.",
+      "ar": "أثاث ملكي متنقل من عصر بناة الأهرام."
+    },
+    "arrival_reveal": {
+      "en": "Queen Hetepheres' gilded bed canopy was engineered to fold and travel wherever Pharaoh Khufu's court moved.",
+      "ar": "صُممت مظلة سرير الملكة حتب حرس المذهبة لتُفك وتُركّب أينما تنقل بلاط الملك خوفو."
+    },
+    "crowd_relief_eligible": false
+  },
+  {
+    "hook_id": "hook-staircase-oldkingdom-stone",
+    "source_gallery_id": "grand-staircase",
+    "target_gallery_id": "gallery-old-kingdom",
+    "target_artifact_id": "art-khafre-diorite",
+    "interest_tags": ["sculptures", "architecture"],
+    "historical_connection": {
+      "en": "From colossal limestone statues to mirror-polished Old Kingdom diorite.",
+      "ar": "من تماثيل الحجر الجيري الضخمة إلى الديوريت المصقول كالمرآة في الدولة القديمة."
+    },
+    "question": {
+      "en": "Carved by hand without steel from one of Earth’s hardest stones — and still mirror-smooth.",
+      "ar": "تمثال نُحت يدوياً بدون فولاذ في واحد من أصلب أحجار الأرض — ولا يزال مصقولاً كالمرآة."
+    },
+    "teaser_hint": {
+      "en": "Old Kingdom royal portraiture in dark polished diorite.",
+      "ar": "روائع النحت الملكي من الديوريت الداكن في عصر الأهرامات."
+    },
+    "arrival_reveal": {
+      "en": "Old Kingdom masters shaped Khafre's dark diorite gneiss using stone pounders and quartz sand, achieving a sheen that lasts 4,500 years.",
+      "ar": "صقل نحاتو الدولة القديمة تمثال خفرع من الديوريت الداكن بمطارق حجرية ورمال الكوارتز ليحتفظ ببريقه 4500 عام."
+    },
+    "crowd_relief_eligible": false
+  },
+  {
+    "hook_id": "hook-tut-newkingdom-amarna",
+    "source_gallery_id": "tutankhamun-main",
+    "target_gallery_id": "gallery-new-kingdom",
+    "target_artifact_id": "art-akhenaten-colossus",
+    "interest_tags": ["royal_icons", "sculptures", "architecture"],
+    "historical_connection": {
+      "en": "From Tutankhamun's Aten-lit throne to the rebel pharaoh who sparked the Amarna revolution.",
+      "ar": "من عرش توت عنخ آمون المضاء بأشعة آتون إلى الملك الثائر الذي أشعل ثورة العمارنة."
+    },
+    "question": {
+      "en": "Meet the rebel pharaoh who tore down Egypt’s old gods — forcing Tutankhamun to rebuild it all.",
+      "ar": "تعرّف على الملك الثائر الذي غيّر عقيدة مصر كلها — واضطر توت عنخ آمون لإعادة كل شيء بعده."
+    },
+    "teaser_hint": {
+      "en": "Bold Amarna monuments just east on Floor 2.",
+      "ar": "آثار العمارنة الجريئة شرقاً في الطابق الثاني."
+    },
+    "arrival_reveal": {
+      "en": "Akhenaten's Sandstone Colossus reveals the revolutionary Amarna art style that reshaped Egypt just before Tutankhamun's reign.",
+      "ar": "يكشف التمثال الضخم لإخناتون عن فن العمارنة الثوري الذي غيّر ملامح الفن المصري قبيل عهد توت عنخ آمون."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-tut-lateperiod-afterlife",
+    "source_gallery_id": "tutankhamun-main",
+    "target_gallery_id": "gallery-late-period",
+    "target_artifact_id": "art-book-of-dead",
+    "interest_tags": ["afterlife", "hidden_mysteries", "low_sensory"],
+    "historical_connection": {
+      "en": "From Tutankhamun's tomb treasures to the illustrated Book of the Dead scrolls in Gallery 5.",
+      "ar": "من كنوز مقبرة توت عنخ آمون إلى برديات كتاب الموتى المصورة في القاعة 5."
+    },
+    "question": {
+      "en": "In ancient Egypt, one feather decided if a pharaoh entered eternity — see the original scroll.",
+      "ar": "في مصر القديمة، ريشة واحدة كانت تقرر مصير قلب الملك إلى الأبد — شاهد البردية الأصلية."
+    },
+    "teaser_hint": {
+      "en": "Illuminated Book of the Dead papyri in hushed lighting.",
+      "ar": "برديات كتاب الموتى المصورة في إضاءة متحفية هادئة."
+    },
+    "arrival_reveal": {
+      "en": "In the Book of the Dead, every soul's heart was weighed against the Feather of Ma'at — the ancient symbol of truth and balance.",
+      "ar": "في كتاب الموتى، يُوزن قلب كل روح أمام ريشة ماعت — رمز الحق والعدل والتوازن."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-tut-lateperiod-bastet",
+    "source_gallery_id": "tutankhamun-main",
+    "target_gallery_id": "gallery-late-period",
+    "target_artifact_id": "art-bastet-bronze",
+    "interest_tags": ["living_egypt", "family", "gold"],
+    "historical_connection": {
+      "en": "From royal gold to the gold-ringed bronze cat guarding everyday Egyptian homes.",
+      "ar": "من الذهب الملكي إلى القطة البرونزية ذات الأقراط الذهبية حارسة البيوت المصرية."
+    },
+    "question": {
+      "en": "Egyptians loved cats so much they gave a bronze goddess real gold earrings — see her up close.",
+      "ar": "أحب المصريون القطط لدرجة أنهم صنعوا لها أقراطاً من الذهب الحقيقي — شاهدها عن قرب."
+    },
+    "teaser_hint": {
+      "en": "Goddess Bastet gleaming in calm, uncrowded Gallery 5.",
+      "ar": "تمثال الإلهة باستت يتألق في هدوء القاعة 5."
+    },
+    "arrival_reveal": {
+      "en": "The Bronze Cat of Bastet honored the beloved protector of Egyptian homes, music, and everyday joy.",
+      "ar": "يجسد تمثال القطة البرونزية للإلهة باستت حارسة البيوت والموسيقى والبهجة في مصر القديمة."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-oldkingdom-khufu-engineering",
+    "source_gallery_id": "gallery-old-kingdom",
+    "target_gallery_id": "khufu-boat-hall",
+    "target_artifact_id": "art-khufu-boat",
+    "interest_tags": ["architecture", "pyramids", "royal_icons"],
+    "historical_connection": {
+      "en": "From Khufu's family in Gallery 2 to his 43-meter cedarwood Solar Boat.",
+      "ar": "من أسرة خوفو في القاعة 2 إلى مركبه الشمسي المصنوع من خشب الأرز بطول 43 متراً."
+    },
+    "question": {
+      "en": "A 43-meter royal ship built 4,600 years ago with zero nails — and it’s still standing right ahead.",
+      "ar": "مركب ملكي بطول 43 متراً بُني قبل 4600 عام بدون مسمار واحد — ولا يزال واقفاً أمامك."
+    },
+    "teaser_hint": {
+      "en": "Pharaoh Khufu’s cedarwood Solar Boat awaits just north.",
+      "ar": "مركب الملك خوفو الشمسي بانتظارك شمالاً."
+    },
+    "arrival_reveal": {
+      "en": "Khufu's shipwrights interlocked 1,224 cedar planks with mortise-and-tenon joinery and ropes that swelled watertight in the river.",
+      "ar": "عشّق صناع مركب خوفو 1224 لوحاً من الأرز وربطوها بحبال الحلفا التي كانت تتمدد في الماء لتمنع التسرب."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-oldkingdom-khufu-hologram",
+    "source_gallery_id": "gallery-old-kingdom",
+    "target_gallery_id": "khufu-boat-hall",
+    "target_artifact_id": "art-khufu-holo-assembly",
+    "interest_tags": ["holograms", "family", "living_egypt"],
+    "historical_connection": {
+      "en": "Watching 4,600-year-old royal shipwright carpentry snap together in 3D.",
+      "ar": "مشاهدة براعة نجارة مركب خوفو تتجمع في الهواء بتقنية ثلاثية الأبعاد."
+    },
+    "question": {
+      "en": "Watch a 4,600-year-old royal ship snap together piece by piece in mid-air 3D.",
+      "ar": "شاهد مركباً ملكياً عمره 4600 عام يتجمع قطعة تلو الأخرى في الهواء بتقنية ثلاثية الأبعاد."
+    },
+    "teaser_hint": {
+      "en": "A 3D holographic engineering show inside the Khufu Pavilion.",
+      "ar": "عرض هولوجرام هندسي ثلاثي الأبعاد داخل جناح مركب خوفو."
+    },
+    "arrival_reveal": {
+      "en": "The holographic assembly animates how cedarwood joints and ropes locked Khufu's Solar Boat together from its sealed pit.",
+      "ar": "يعرض الهولوجرام كيف تعانقت أخشاب الأرز والحبال لإعادة بناء مركب خوفو بعد اكتشافه."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-kids-middlekingdom-senet",
+    "source_gallery_id": "childrens-hologram-wing",
+    "target_gallery_id": "gallery-middle-kingdom",
+    "target_artifact_id": "art-senet-board",
+    "interest_tags": ["family", "living_egypt", "interactive", "afterlife"],
+    "historical_connection": {
+      "en": "From modern interactive play to humanity's oldest real board game in Gallery 3.",
+      "ar": "من الألعاب التفاعلية الحديثة إلى أقدم لعبة لوحية حقيقية في تاريخ البشرية بالقاعة 3."
+    },
+    "question": {
+      "en": "Humanity’s oldest board game is 4,000 years old — and pharaohs were buried with it.",
+      "ar": "أقدم لعبة لوحية في تاريخ البشرية عمرها 4000 عام — وكان الفراعنة يُدفنون بها."
+    },
+    "teaser_hint": {
+      "en": "An ivory-and-ebony Senet board in calm Gallery 3.",
+      "ar": "لوحة لعبة السنت من العاج والأبنوس في هدوء القاعة 3."
+    },
+    "arrival_reveal": {
+      "en": "Senet was played on 30 squares both as a beloved family pastime and as a symbolic journey through the afterlife.",
+      "ar": "لُعبت السنت على 30 مربعاً للترفيه العائلي وكرمز للرحلة إلى العالم الآخر."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-kids-middlekingdom-meketre",
+    "source_gallery_id": "childrens-hologram-wing",
+    "target_gallery_id": "gallery-middle-kingdom",
+    "target_artifact_id": "art-meketre-models",
+    "interest_tags": ["literature", "living_egypt", "hidden_mysteries", "photography"],
+    "historical_connection": {
+      "en": "From digital reconstructions to 4,000-year-old painted miniature workshops.",
+      "ar": "من المجسمات الرقمية إلى ورش مكت رع الخشبية المصغرة التي عمرها 4000 عام."
+    },
+    "question": {
+      "en": "A 4,000-year-old miniature bakery, weaving room, and Nile boat — all carved in painted wood.",
+      "ar": "مخبز مصغر ومصنع نسيج وقارب نيلي من الخشب الملون — محفوظة بالكامل منذ 4000 عام."
+    },
+    "teaser_hint": {
+      "en": "Meketre’s vivid painted wooden models in Gallery 3.",
+      "ar": "نماذج ضيعة مكت رع الخشبية الملونة في القاعة 3."
+    },
+    "arrival_reveal": {
+      "en": "Meketre's miniature wooden workshops freeze everyday Middle Kingdom life — bakers, weavers, and Nile sailors — in vivid color.",
+      "ar": "تجمد مجسمات مكت رع الخشبية تفاصيل الحياة اليومية في الدولة الوسطى بألوان زاهية."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-newkingdom-grecoroman-portraits",
+    "source_gallery_id": "gallery-new-kingdom",
+    "target_gallery_id": "gallery-greco-roman",
+    "target_artifact_id": "art-fayum-portraits",
+    "interest_tags": ["photography", "living_egypt", "royal_icons"],
+    "historical_connection": {
+      "en": "From idealized royal statues to hauntingly lifelike Fayum beeswax portraits.",
+      "ar": "من التماثيل الملكية المثالية إلى بورتريهات الفيوم الشمعية النابضة بالحياة."
+    },
+    "question": {
+      "en": "2,000-year-old portraits so lifelike they look like photos — painted in melted beeswax.",
+      "ar": "لوحات عمرها ألفا عام بواقعية تشبه الصور الفوتوغرافية — مرسومة بشمع النحل المذاب."
+    },
+    "teaser_hint": {
+      "en": "The startlingly lifelike Fayum portraits in Gallery 6.",
+      "ar": "بورتريهات الفيوم المدهشة الواقعية في القاعة 6."
+    },
+    "arrival_reveal": {
+      "en": "Fayum encaustic artists blended warm pigmented beeswax to capture real faces of Roman-era Egypt with astonishing intimacy.",
+      "ar": "مزج فنانو الفيوم شمع النحل الملون الدافئ لتخليد وجوه حقيقية من مصر الرومانية بواقعية آسرة."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-newkingdom-grecoroman-mosaic",
+    "source_gallery_id": "gallery-new-kingdom",
+    "target_gallery_id": "gallery-greco-roman",
+    "target_artifact_id": "art-alexandria-mosaic",
+    "interest_tags": ["architecture", "hidden_mysteries", "sculptures"],
+    "historical_connection": {
+      "en": "Where Pharaonic artistry meets Alexandrian Hellenistic mosaics.",
+      "ar": "حيث يلتقي الفن الفرعوني بفسيفساء الإسكندرية الهلنستية."
+    },
+    "question": {
+      "en": "Thousands of tiny colored stones arranged into an entire ancient Nile scene — right under your eyes.",
+      "ar": "آلاف الأحجار الملونة الدقيقة تشكل مشهداً كاملاً لنهر النيل القديم — تحفة من الإسكندرية."
+    },
+    "teaser_hint": {
+      "en": "Alexandria’s Nilotic Floor Mosaic in calm Gallery 6.",
+      "ar": "فسيفساء مشهد النيل السكندرية في هدوء القاعة 6."
+    },
+    "arrival_reveal": {
+      "en": "The Nilotic Floor Mosaic arranges thousands of hand-cut limestone tesserae into a lively Hellenistic panorama of Nile wildlife.",
+      "ar": "تجمع فسيفساء مشهد النيل آلاف القطع الحجرية الملونة في لوحة هلنستية نابضة بالحياة النيلية."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-wildcard-fourcaves-relief",
+    "source_gallery_id": "*",
+    "target_gallery_id": "four-caves",
+    "target_artifact_id": "art-cave-3-lotus",
+    "interest_tags": ["hidden_mysteries", "low_sensory", "architecture", "photography"],
+    "historical_connection": {
+      "en": "A quiet limestone sanctuary celebrating the ancient Egyptian symbol of daily rebirth.",
+      "ar": "ملاذ جيري هادئ يحتفي برمز التجدد اليومي في مصر القديمة."
+    },
+    "question": {
+      "en": "Skip the crowd — 4 secret limestone caves full of rare treasures are wide open right now.",
+      "ar": "ابتعد عن الزحام — 4 كهوف جيرية سرية مليئة بالكنوز النادرة مفتوحة وهادئة الآن."
+    },
+    "teaser_hint": {
+      "en": "GEM’s quietest architectural alcove off the main spine.",
+      "ar": "أهدأ ملاذ معماري في المتحف بعيداً عن الزحام."
+    },
+    "arrival_reveal": {
+      "en": "Cave III's Sacred Lotus Sanctuary holds faience chalices shaped like blooming blue water lilies — ancient Egypt's emblem of dawn.",
+      "ar": "يضم الكهف الثالث كؤوس قاشاني على هيئة زهور اللوتس الزرقاء المتفتحة رمزاً لفجر كل يوم."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-wildcard-lateperiod-relief",
+    "source_gallery_id": "*",
+    "target_gallery_id": "gallery-late-period",
+    "target_artifact_id": "art-book-of-dead",
+    "interest_tags": ["afterlife", "hidden_mysteries", "low_sensory", "literature"],
+    "historical_connection": {
+      "en": "A tranquil chapter of painted coffins and ancient afterlife scrolls.",
+      "ar": "فصل هادئ من التوابيت المزخرفة وبرديات العالم الآخر."
+    },
+    "question": {
+      "en": "One of GEM’s quietest halls holds real Book of the Dead scrolls with their original colors intact.",
+      "ar": "واحدة من أهدأ قاعات المتحف تضم برديات كتاب الموتى الأصلية بألوانها الكاملة."
+    },
+    "teaser_hint": {
+      "en": "Dimly lit papyri and bronze figurines in peaceful Gallery 5.",
+      "ar": "برديات وتماثيل برونزية في أجواء القاعة 5 الهادئة."
+    },
+    "arrival_reveal": {
+      "en": "Gallery 5 preserves painted coffins, bronze deities, and illuminated Book of the Dead scrolls under gentle preservation lighting.",
+      "ar": "تحفظ القاعة 5 التوابيت المزخرفة والتماثيل البرونزية وبرديات كتاب الموتى تحت إضاءة هادئة."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-wildcard-middlekingdom-relief",
+    "source_gallery_id": "*",
+    "target_gallery_id": "gallery-middle-kingdom",
+    "target_artifact_id": "art-senet-board",
+    "interest_tags": ["living_egypt", "family", "interactive", "literature"],
+    "historical_connection": {
+      "en": "Stepping away from royal colossi into the warmth of everyday Egyptian life.",
+      "ar": "الابتعاد قليلاً عن التماثيل الضخمة نحو دفء الحياة اليومية المصرية."
+    },
+    "question": {
+      "en": "See real 4,000-year-old board games and miniature Nile boats — with zero crowd around them.",
+      "ar": "شاهد ألعاباً لوحية حقيقية ومجسمات لقوارب النيل عمرها 4000 عام — بعيداً عن أي زحام."
+    },
+    "teaser_hint": {
+      "en": "Painted miniature boats, bakeries, and ancient board games.",
+      "ar": "قوارب مصغرة ملونة ومخابز وألعاب لوحية قديمة."
+    },
+    "arrival_reveal": {
+      "en": "Gallery 3 pairs Meketre's painted estate models with an ivory Senet board — an intimate glimpse of Middle Kingdom life.",
+      "ar": "تجمع القاعة 3 بين مجسمات مكت رع الملونة ولوحة لعبة السنت في نافذة دافئة على الدولة الوسطى."
+    },
+    "crowd_relief_eligible": true
+  },
+  {
+    "hook_id": "hook-wildcard-vista-relief",
+    "source_gallery_id": "*",
+    "target_gallery_id": "pyramids-vista-corridor",
+    "target_artifact_id": "art-vista-alabaster-niche",
+    "interest_tags": ["photography", "architecture", "low_sensory", "pyramids"],
+    "historical_connection": {
+      "en": "GEM's quietest glass transition aligned directly with the Giza Plateau.",
+      "ar": "أهدأ ممر زجاجي في المتحف يتجه مباشرة نحو هضبة الجيزة."
+    },
+    "question": {
+      "en": "GEM’s best-kept secret: a quiet glass corridor framing all three Great Pyramids.",
+      "ar": "أجمل سر مخفي في المتحف: ممر زجاجي هادئ يجمع أهرامات الجيزة الثلاثة في إطار واحد."
+    },
+    "teaser_hint": {
+      "en": "Shaded alabaster niches framing Khufu, Khafre, and Menkaure.",
+      "ar": "مقاعد ألبستر مظللة تؤطّر أهرامات خوفو وخفرع ومنقرع."
+    },
+    "arrival_reveal": {
+      "en": "The Pyramids Vista Quiet Corridor frames all three Giza Pyramids through translucent alabaster in calm natural light.",
+      "ar": "يؤطّر ممر إطلالة الأهرامات الهادئ أهرامات الجيزة الثلاثة عبر الألبستر في ضوء طبيعي ساحر."
+    },
+    "crowd_relief_eligible": true
+  }
+]

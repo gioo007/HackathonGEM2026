@@ -18,6 +18,11 @@ import {
 } from '../services/fogOfWar.js';
 import { awardPointsIdempotent, getPointsSummary } from '../services/pointsLedger.js';
 import { crowdCameraAdapter } from '../adapters/crowdCameraAdapter.js';
+import {
+  completeAcceptedHookIfMatched,
+  findCrowdedUpcomingGallery,
+  suggestDiscoveryHook,
+} from '../services/discoveryHookEngine.js';
 
 /**
  * Automatically advances the visitor's active ScenicRoute when they complete
@@ -137,6 +142,23 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
           }
         : undefined;
 
+    // Complete any accepted discovery hook if the visitor has arrived at its destination
+    const completedDiscoveryHook = completeAcceptedHookIfMatched(record, activeGallery.gallery_id);
+    if (completedDiscoveryHook) {
+      pointsAwarded += completedDiscoveryHook.bonus_points_awarded;
+    }
+
+    // Proactively surface a curiosity-driven crowd redistribution hook if the upcoming stop is busy
+    const crowdedUpcomingId = findCrowdedUpcomingGallery(record);
+    const crowdRedistributionHook =
+      crowdedUpcomingId && crowdedUpcomingId !== activeGallery.gallery_id
+        ? suggestDiscoveryHook(record, {
+            sourceGalleryId: activeGallery.gallery_id,
+            trigger: 'crowd_redistribution',
+            crowdedUpcomingGalleryId: crowdedUpcomingId,
+          }).hook ?? undefined
+        : undefined;
+
     sessionStore.touch(record);
 
     const response: LocationUpdateResponse = {
@@ -147,6 +169,8 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
       total_points: getPointsSummary(record).availablePoints,
       nearby_artifacts: nearbyArtifacts,
       crowd_warning: crowdWarning,
+      crowd_redistribution_hook: crowdRedistributionHook,
+      completed_discovery_hook: completedDiscoveryHook,
     };
 
     return response;
@@ -184,13 +208,17 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
         points: SEED_POINT_RULES.fog_unlock,
       });
 
+      const completedHook = completeAcceptedHookIfMatched(record, gallery.gallery_id);
+      const totalAwarded = grant.awarded + (completedHook?.bonus_points_awarded ?? 0);
+
       sessionStore.touch(record);
 
       return {
         accepted: true,
         already_claimed: grant.alreadyClaimed,
-        points_awarded: grant.awarded,
-        total_points: grant.totalAvailable,
+        points_awarded: totalAwarded,
+        total_points: getPointsSummary(record).availablePoints,
+        completed_discovery_hook: completedHook,
         message: {
           en: grant.alreadyClaimed
             ? `${gallery.name_en} is already explored!`
@@ -245,16 +273,28 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
         session.completed_artifact_ids.push(artifact.id);
       }
       const routeProgress = advanceRouteStopIfMatched(record, artifact.gallery_id);
+      const completedHook = completeAcceptedHookIfMatched(record, artifact.gallery_id);
+      const crowdedUpcomingId = findCrowdedUpcomingGallery(record);
+      const nextDiscoveryHook = routeProgress.completedGalleryId
+        ? suggestDiscoveryHook(record, {
+            sourceGalleryId: routeProgress.completedGalleryId,
+            trigger: crowdedUpcomingId ? 'crowd_redistribution' : 'gallery_completed',
+            crowdedUpcomingGalleryId: crowdedUpcomingId ?? undefined,
+          }).hook ?? undefined
+        : undefined;
+
       sessionStore.touch(record);
 
       return {
         accepted: true,
         already_claimed: grant.alreadyClaimed,
         quiz_correct: true,
-        points_awarded: grant.awarded,
-        total_points: grant.totalAvailable,
+        points_awarded: grant.awarded + (completedHook?.bonus_points_awarded ?? 0),
+        total_points: getPointsSummary(record).availablePoints,
         completed_route_gallery_id: routeProgress.completedGalleryId,
         next_active_gallery_id: routeProgress.nextActiveGalleryId,
+        next_discovery_hook: nextDiscoveryHook,
+        completed_discovery_hook: completedHook,
         message: {
           en: grant.alreadyClaimed
             ? 'Quiz already completed — points already in your wallet!'
@@ -304,16 +344,28 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
     }
 
     const routeProgress = advanceRouteStopIfMatched(record, artifact.gallery_id);
+    const completedHook = completeAcceptedHookIfMatched(record, artifact.gallery_id);
+    const crowdedUpcomingId = findCrowdedUpcomingGallery(record);
+    const nextDiscoveryHook = routeProgress.completedGalleryId
+      ? suggestDiscoveryHook(record, {
+          sourceGalleryId: routeProgress.completedGalleryId,
+          trigger: crowdedUpcomingId ? 'crowd_redistribution' : 'gallery_completed',
+          crowdedUpcomingGalleryId: crowdedUpcomingId ?? undefined,
+        }).hook ?? undefined
+      : undefined;
+
     sessionStore.touch(record);
 
     return {
       accepted: true,
       already_claimed: grant.alreadyClaimed,
-      points_awarded: grant.awarded,
-      total_points: grant.totalAvailable,
+      points_awarded: grant.awarded + (completedHook?.bonus_points_awarded ?? 0),
+      total_points: getPointsSummary(record).availablePoints,
       unlocked_main_route: isRamsesOpening,
       completed_route_gallery_id: routeProgress.completedGalleryId,
       next_active_gallery_id: routeProgress.nextActiveGalleryId,
+      next_discovery_hook: nextDiscoveryHook,
+      completed_discovery_hook: completedHook,
       message: {
         en: isRamsesOpening
           ? 'Ramses II Opening Quest complete! Your personalized scenic route is now unlocked.'

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AmenityCategory, NearestAmenityResponse, VisitorSession } from '@gem/shared';
 import { apiClient } from './api/client.js';
 import { InteractiveGemMap } from './components/InteractiveGemMap.js';
+import { DiscoveryHooksPanel } from './components/DiscoveryHooksPanel.js';
 import { useI18n } from './i18n.js';
 
 type SliceTab = 'previsit' | 'onboarding' | 'route' | 'map' | 'wrapped';
@@ -106,15 +107,18 @@ export function App() {
         )}
 
         {activeTab === 'route' && (
-          <section className="card">
-            <h2>{t({ en: 'V3: Scenic Route & Crowd Heatmap Routing', ar: 'المسار المخصص وخريطة الازدحام' })}</h2>
-            <p>
-              {t({
-                en: 'Powered by ScenicRouteEngine + ready-to-use CrowdCamera heatmaps. Ready for timeline cards, live heatmap overlays, and automatic crowd-reroute notifications.',
-                ar: 'مدعوم بمحرك المسار المخصص وخرائط الازدحام الجاهزة مع إشعارات التعديل التلقائي للمسار.',
-              })}
-            </p>
-          </section>
+          <>
+            <section className="card">
+              <h2>{t({ en: 'V3: Scenic Route & Crowd Heatmap Routing', ar: 'المسار المخصص وخريطة الازدحام' })}</h2>
+              <p>
+                {t({
+                  en: 'Powered by ScenicRouteEngine + ready-to-use CrowdCamera heatmaps + Personalized Discovery Hooks.',
+                  ar: 'مدعوم بمحرك المسار المخصص وخرائط الازدحام وأسئلة الاستكشاف المخصصة.',
+                })}
+              </p>
+            </section>
+            <DiscoveryHooksPanel sessionId={session?.session_id} />
+          </>
         )}
 
         {activeTab === 'map' && (
