@@ -218,4 +218,41 @@ describe('Dev B Spatial Core — Routing, Heatmaps, Fog/Quests & 8-Category Util
     const p95 = durationsMs[Math.floor(durationsMs.length * 0.95)]!;
     assert.ok(p95 < 100, `Expected p95 reroute latency < 100ms, got ${p95.toFixed(2)}ms`);
   });
+
+  it('reads and updates the 2 live GPS artifact anchors and accepts gps location updates', async () => {
+    const initialRes = await app.inject({ method: 'GET', url: '/v1/gps/anchors' });
+    assert.equal(initialRes.statusCode, 200);
+    assert.equal(initialRes.json().anchors.length, 2);
+
+    const updateRes = await app.inject({
+      method: 'POST',
+      url: '/v1/gps/anchors',
+      payload: {
+        anchors: [
+          { slot: 1, artifact_id: 'art-ramses-ii', lat: 30.0131, lng: 31.2089, radius_m: 12 },
+          { slot: 2, artifact_id: 'art-tut-mask', lat: 30.01325, lng: 31.2091, radius_m: 12 },
+        ],
+      },
+    });
+    assert.equal(updateRes.statusCode, 200);
+    const saved = updateRes.json().anchors;
+    assert.equal(saved[0].lat, 30.0131);
+    assert.equal(saved[1].artifact_id, 'art-tut-mask');
+    assert.equal(saved[1].radius_m, 12);
+
+    const sRes = await app.inject({ method: 'POST', url: '/v1/session', payload: {} });
+    const sessionId: string = sRes.json().session_id;
+    const locRes = await app.inject({
+      method: 'POST',
+      url: `/v1/session/${sessionId}/location`,
+      payload: {
+        coords: { x: 150, y: 500 },
+        source: 'gps',
+        geo: { lat: 30.0131, lng: 31.2089 },
+        accuracy_m: 4.5,
+      },
+    });
+    assert.equal(locRes.statusCode, 200);
+    assert.equal(locRes.json().current_gallery_id, 'grand-hall');
+  });
 });

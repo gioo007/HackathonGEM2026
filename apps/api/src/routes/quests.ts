@@ -6,9 +6,12 @@ import {
   isMustSeeGallery,
   type CheckinRequest,
   type CheckinResponse,
+  type GpsArtifactAnchor,
+  type GpsAnchorsResponse,
   type LocationUpdateRequest,
   type LocationUpdateResponse,
   type SideQuestPrompt,
+  type UpdateGpsAnchorsRequest,
 } from '@gem/shared';
 import { sessionStore, type SessionRecord } from '../store/sessionStore.js';
 import {
@@ -57,9 +60,35 @@ function advanceRouteStopIfMatched(
 }
 
 /**
+ * Default 2-item GPS anchors positioned at the Grand Egyptian Museum courtyard (Giza).
+ * Visitors can overwrite these live from their phone via POST /v1/gps/anchors
+ * to test walking between 2 mapped artifacts anywhere in the world.
+ */
+let liveGpsAnchors: GpsArtifactAnchor[] = [
+  {
+    slot: 1,
+    artifact_id: 'art-ramses-ii',
+    lat: 29.99472,
+    lng: 31.11905,
+    radius_m: 10,
+    updated_at: new Date().toISOString(),
+  },
+  {
+    slot: 2,
+    artifact_id: 'art-tut-mask',
+    lat: 29.99492,
+    lng: 31.11928,
+    radius_m: 10,
+    updated_at: new Date().toISOString(),
+  },
+];
+
+/**
  * OWNER: Backend Dev B (V4: Live Location Fog-of-War Unlock & QR/Photo/Quiz Check-in)
  * Routes:
  *   GET  /v1/artifacts
+ *   GET  /v1/gps/anchors
+ *   POST /v1/gps/anchors
  *   POST /v1/session/:id/location
  *   POST /v1/session/:id/checkin
  */
@@ -68,6 +97,59 @@ export const questRoutes: FastifyPluginAsync = async (app) => {
     artifacts: SEED_ARTIFACTS,
     galleries: SEED_GALLERIES,
   }));
+
+  app.get('/gps/anchors', async (): Promise<GpsAnchorsResponse> => ({
+    anchors: liveGpsAnchors,
+    updated_at: liveGpsAnchors[0]?.updated_at ?? new Date().toISOString(),
+  }));
+
+  app.post<{ Body: UpdateGpsAnchorsRequest }>('/gps/anchors', async (req, reply) => {
+    const incoming = req.body?.anchors;
+    if (!Array.isArray(incoming) || incoming.length === 0 || incoming.length > 2) {
+      return reply.code(400).send({ error: 'Provide 1 or 2 GPS artifact anchors' });
+    }
+
+    const now = new Date().toISOString();
+    const sanitized: GpsArtifactAnchor[] = [];
+
+    for (const item of incoming) {
+      if (
+        (item.slot !== 1 && item.slot !== 2) ||
+        typeof item.lat !== 'number' ||
+        typeof item.lng !== 'number' ||
+        !Number.isFinite(item.lat) ||
+        !Number.isFinite(item.lng) ||
+        Math.abs(item.lat) > 90 ||
+        Math.abs(item.lng) > 180
+      ) {
+        return reply.code(400).send({ error: 'Invalid GPS anchor coordinates or slot' });
+      }
+      const artifactExists = SEED_ARTIFACTS.some((a) => a.id === item.artifact_id);
+      if (!artifactExists) {
+        return reply.code(404).send({ error: `Artifact ${item.artifact_id} not found` });
+      }
+
+      const radius =
+        typeof item.radius_m === 'number' && Number.isFinite(item.radius_m)
+          ? Math.min(100, Math.max(2, Math.round(item.radius_m)))
+          : 10;
+
+      sanitized.push({
+        slot: item.slot,
+        artifact_id: item.artifact_id,
+        lat: item.lat,
+        lng: item.lng,
+        radius_m: radius,
+        updated_at: now,
+      });
+    }
+
+    liveGpsAnchors = sanitized.sort((a, b) => a.slot - b.slot);
+    return {
+      anchors: liveGpsAnchors,
+      updated_at: now,
+    } satisfies GpsAnchorsResponse;
+  });
 
   // FR-17 & FR-19: Live indoor position update + Fog-of-War zone unlock + contextual side quests + dwell tracking
   app.post<{

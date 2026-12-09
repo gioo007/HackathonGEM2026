@@ -451,8 +451,34 @@ export interface Amenity {
 
 export interface LocationUpdateRequest {
   coords: Point2D;
-  source: 'indoor_ble_wifi' | 'simulated_walk' | 'qr_fallback';
+  source: 'indoor_ble_wifi' | 'simulated_walk' | 'qr_fallback' | 'gps';
+  geo?: GeoCoords;
+  accuracy_m?: number;
   dwell_seconds_delta?: number;
+}
+
+export interface GpsArtifactAnchor {
+  slot: 1 | 2;
+  artifact_id: string;
+  lat: number;
+  lng: number;
+  radius_m: number;
+  updated_at: string;
+}
+
+export interface GpsAnchorsResponse {
+  anchors: GpsArtifactAnchor[];
+  updated_at: string;
+}
+
+export interface UpdateGpsAnchorsRequest {
+  anchors: Array<{
+    slot: 1 | 2;
+    artifact_id: string;
+    lat: number;
+    lng: number;
+    radius_m: number;
+  }>;
 }
 
 export interface SideQuestPrompt {

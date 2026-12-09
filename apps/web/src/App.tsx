@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AmenityCategory, NearestAmenityResponse, VisitorSession } from '@gem/shared';
 import { apiClient } from './api/client.js';
+import { IndoorMap } from './components/IndoorMap.js';
 import { useI18n } from './i18n.js';
 
 type SliceTab = 'previsit' | 'onboarding' | 'route' | 'map' | 'wrapped';
@@ -18,8 +19,9 @@ const UTILITY_BUTTONS: Array<{ category: AmenityCategory; label: { en: string; a
 
 export function App() {
   const { lang, toggleLang, t } = useI18n();
-  const [activeTab, setActiveTab] = useState<SliceTab>('previsit');
+  const [activeTab, setActiveTab] = useState<SliceTab>('map');
   const [session, setSession] = useState<VisitorSession | null>(null);
+  const [points, setPoints] = useState<number>(0);
   const [apiStatus, setApiStatus] = useState<string>('checking...');
   const [dockOpen, setDockOpen] = useState(false);
   const [nearestResult, setNearestResult] = useState<NearestAmenityResponse | null>(null);
@@ -31,7 +33,21 @@ export function App() {
       .catch(() => setApiStatus('API offline'));
 
     const savedId = localStorage.getItem('gem_session_id');
-    if (!savedId) {
+    if (savedId) {
+      apiClient
+        .getWallet(savedId)
+        .then((w) => setPoints(w.available_points))
+        .catch(() => {
+          // Recreate session if server restarted without snapshot
+          apiClient
+            .createSession({ ticket_ref: 'GEM-DEMO-298', visit_date: '2026-12-10', language: lang })
+            .then((s) => {
+              localStorage.setItem('gem_session_id', s.session_id);
+              setSession(s);
+            })
+            .catch(() => undefined);
+        });
+    } else {
       apiClient
         .createSession({ ticket_ref: 'GEM-DEMO-298', visit_date: '2026-12-10', language: lang })
         .then((s) => {
@@ -62,7 +78,7 @@ export function App() {
           </h1>
           <div className="brand-sub">
             Hack Team 298 · {apiStatus}
-            {session ? ` · ${session.session_id}` : ''}
+            {points > 0 ? ` · ${points} pts` : ''}
           </div>
         </div>
         <button className="lang-btn" onClick={toggleLang} aria-label="Toggle language">
@@ -70,7 +86,7 @@ export function App() {
         </button>
       </header>
 
-      <main className="main-content">
+      <main className={`main-content ${activeTab === 'map' ? 'map-fullbleed' : ''}`}>
         {activeTab === 'previsit' && (
           <section className="card">
             <h2>{t({ en: 'V1: Pre-Visit Portal & Gate Planner', ar: 'بوابة ما قبل الزيارة والبوابات' })}</h2>
@@ -113,15 +129,7 @@ export function App() {
         )}
 
         {activeTab === 'map' && (
-          <section className="card">
-            <h2>{t({ en: 'V4: Indoor Fog-of-War Map & Quests', ar: 'الخريطة الداخلية والكهوف الأربعة والمهام' })}</h2>
-            <p>
-              {t({
-                en: 'Ready for Ramses II opening photo quest, foggy ? zones (Four Caves), QR pedestal check-ins, and simulated walk replay.',
-                ar: 'جاهز لمهمة رمسيس الثاني الافتتاحية وكشف ضباب الكهوف الأربعة ومسح رموز QR.',
-              })}
-            </p>
-          </section>
+          <IndoorMap session={session} onPointsUpdated={(total) => setPoints(total)} />
         )}
 
         {activeTab === 'wrapped' && (
@@ -147,34 +155,36 @@ export function App() {
         )}
       </main>
 
-      <div className="utility-dock-wrapper">
-        <div className="utility-dock">
-          <button
-            className="primary-btn"
-            style={{ width: '100%' }}
-            onClick={() => setDockOpen((v) => !v)}
-            aria-expanded={dockOpen}
-          >
-            {dockOpen
-              ? t({ en: 'Hide Essential Utilities & Safety Bar', ar: 'إخفاء شريط المرافق والأمان' })
-              : t({ en: 'Essential Utilities & Safety (8 Quick Actions)', ar: 'المرافق والأمان (8 اختصارات سريعة)' })}
-          </button>
+      {activeTab !== 'map' && (
+        <div className="utility-dock-wrapper">
+          <div className="utility-dock">
+            <button
+              className="primary-btn"
+              style={{ width: '100%' }}
+              onClick={() => setDockOpen((v) => !v)}
+              aria-expanded={dockOpen}
+            >
+              {dockOpen
+                ? t({ en: 'Hide Essential Utilities & Safety Bar', ar: 'إخفاء شريط المرافق والأمان' })
+                : t({ en: 'Essential Utilities & Safety (8 Quick Actions)', ar: 'المرافق والأمان (8 اختصارات سريعة)' })}
+            </button>
 
-          {dockOpen && (
-            <div className="utility-grid">
-              {UTILITY_BUTTONS.map((btn) => (
-                <button
-                  key={btn.category}
-                  className="utility-btn"
-                  onClick={() => handleUtilityTap(btn.category)}
-                >
-                  {t(btn.label)}
-                </button>
-              ))}
-            </div>
-          )}
+            {dockOpen && (
+              <div className="utility-grid">
+                {UTILITY_BUTTONS.map((btn) => (
+                  <button
+                    key={btn.category}
+                    className="utility-btn"
+                    onClick={() => handleUtilityTap(btn.category)}
+                  >
+                    {t(btn.label)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <nav className="bottom-nav" aria-label="Primary navigation">
         {(

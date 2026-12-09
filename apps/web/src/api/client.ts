@@ -1,12 +1,15 @@
 import type {
   AllNearestAmenitiesResponse,
   AmenityCategory,
+  Artifact,
   CheckinRequest,
   CheckinResponse,
   CreateSessionRequest,
   CrowdHeatmapPresetId,
   CrowdHeatmapSnapshot,
+  GalleryNode,
   GemWrappedResponse,
+  GpsAnchorsResponse,
   LocationUpdateRequest,
   LocationUpdateResponse,
   NearestAmenityResponse,
@@ -16,6 +19,7 @@ import type {
   RouteReplanRequest,
   ScenicRoute,
   TransportMode,
+  UpdateGpsAnchorsRequest,
   UpdateOnboardingRequest,
   VisitorSession,
   WalletResponse,
@@ -73,6 +77,17 @@ export const apiClient = {
     }>('/v1/demo/heatmap-preset', {
       method: 'POST',
       body: JSON.stringify({ preset_id: presetId, session_id: sessionId }),
+    }),
+
+  getArtifacts: () =>
+    requestJson<{ artifacts: Artifact[]; galleries: GalleryNode[] }>('/v1/artifacts'),
+
+  getGpsAnchors: () => requestJson<GpsAnchorsResponse>('/v1/gps/anchors'),
+
+  saveGpsAnchors: (payload: UpdateGpsAnchorsRequest) =>
+    requestJson<GpsAnchorsResponse>('/v1/gps/anchors', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 
   updateLocation: (sessionId: string, payload: LocationUpdateRequest) =>
