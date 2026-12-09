@@ -28,7 +28,7 @@ npm run dev
 
 ## Backend 2-Developer Split
 
-See the module ownership markers in `apps/api/src/`:
+For the full task checklists, owned endpoints, and cross-dev touchpoints, see **[BACKEND_PLAN.md](./BACKEND_PLAN.md)**.
 
 - **Backend Dev A — Lifecycle, Personalization & Post-Visit Economy (V1 + V2 + V5)**:
   - `src/routes/previsit.ts`, `src/routes/session.ts`, `src/routes/rewards.ts`
