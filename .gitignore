@@ -14,3 +14,7 @@ apps/api/data/
 .agents/
 files/
 research/
+pitch-deck/assets
+pitch-deck/pptx_assets
+pitch-deck/*.pdf
+pitch-deck/*.pptx
