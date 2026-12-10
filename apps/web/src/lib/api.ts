@@ -342,6 +342,7 @@ export const api = {
     groupType?: Visitor['groupType'];
     isReturning?: boolean;
     needs?: Visitor['needs'];
+    pharaohMatch?: Visitor['pharaohMatch'];
   }): Promise<Visitor> {
     if (!USE_MOCK) {
       return networkJson<Visitor>('/v1/session', {
@@ -365,6 +366,11 @@ export const api = {
       if (payload.groupType) existing.groupType = payload.groupType;
       if (typeof payload.isReturning === 'boolean') existing.isReturning = payload.isReturning;
       existing.needs = needs;
+      if (payload.pharaohMatch) {
+        existing.pharaohMatch = payload.pharaohMatch;
+        const quizTask = existing.profileTasks?.find((t) => t.id === 'pharaoh-quiz');
+        if (quizTask) quizTask.done = true;
+      }
       saveDb(db);
       return existing;
     }
@@ -378,9 +384,12 @@ export const api = {
       engagement: payload.engagement,
       interests,
       timeAvailableMinutes,
+      pharaohMatch: payload.pharaohMatch,
       points: 0,
       level: 'old-kingdom',
-      profileTasks: DEFAULT_PROFILE_TASKS.map((t) => ({ ...t })),
+      profileTasks: DEFAULT_PROFILE_TASKS.map((t) =>
+        payload.pharaohMatch && t.id === 'pharaoh-quiz' ? { ...t, done: true } : { ...t },
+      ),
       createdAt: new Date().toISOString(),
     };
     db.visitor = visitor;

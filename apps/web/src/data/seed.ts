@@ -742,31 +742,189 @@ export const INTEREST_OPTIONS = [
 ] as const;
 
 export const PHARAOH_MATCHES: Record<string, PharaohMatch> = {
-  ramses: {
-    id: 'ramses',
-    name: 'Ramses II',
-    blurb: 'Drawn to monumental scale, bold granite statuary, and unmistakable landmarks.',
-    portraitUrl: '/images/ramses-ii.jpg',
-  },
   hatshepsut: {
     id: 'hatshepsut',
     name: 'Queen Hatshepsut',
-    blurb: 'Drawn to refined architecture, sunlit sightlines, and stories of peaceful craft.',
+    falkPersona: 'explorer',
+    falkLabel: 'The Explorer',
+    blurb: 'Curiosity-first — drawn to sunlit sightlines, unexpected connections, and stories waiting just off the main hall.',
+    routeHint: 'Prioritizes discovery stops, varied eras, and hidden-gem detours.',
+    boostInterests: ['daily-life', 'quiet-gems'],
     portraitUrl: '/images/hatshepsut-sphinx.jpg',
+  },
+  ramses: {
+    id: 'ramses',
+    name: 'Ramses II',
+    falkPersona: 'experience-seeker',
+    falkLabel: 'The Experience Seeker',
+    blurb: 'Here for the unforgettable icons — towering granite colossi, golden treasures, and sweeping Pyramid views.',
+    routeHint: 'Leads with headline landmarks, monumental scale, and signature photo vistas.',
+    boostInterests: ['highlights', 'royalty', 'photography'],
+    portraitUrl: '/images/ramses-ii.jpg',
   },
   tutankhamun: {
     id: 'tutankhamun',
     name: 'Tutankhamun',
-    blurb: 'Captivated by fine goldsmithing, intricate inlays, and intimate royal detail.',
-    portraitUrl: '/images/pharaoh-tut.jpg',
+    falkPersona: 'facilitator',
+    falkLabel: 'The Storyteller',
+    blurb: 'Drawn to vivid craftsmanship and shareable wonders that spark conversation with the people you came with.',
+    routeHint: 'Highlights visual, story-rich stops and engaging galleries for shared discovery.',
+    boostInterests: ['family', 'daily-life', 'highlights'],
+    portraitUrl: '/images/tut-throne.jpg',
+  },
+  khufu: {
+    id: 'khufu',
+    name: 'Pharaoh Khufu',
+    falkPersona: 'professional-hobbyist',
+    falkLabel: 'The Master Builder',
+    blurb: 'Fascinated by how ancient Egypt actually worked — engineering, stone craft, and deeper historical detail.',
+    routeHint: 'Favors architectural feats, maker workshops, and craft-rich galleries.',
+    boostInterests: ['architecture', 'afterlife'],
+    portraitUrl: '/images/khufu-boat.jpg',
   },
   akhenaten: {
     id: 'akhenaten',
     name: 'Akhenaten',
-    blurb: 'Drawn off the beaten track to quiet alcoves, poetic reliefs, and calm light.',
+    falkPersona: 'recharger',
+    falkLabel: 'The Recharger',
+    blurb: 'Seeks calm light, quieter halls, and unhurried breathing room to pause and absorb the atmosphere.',
+    routeHint: 'Steers toward calmer galleries, quiet alcoves, and lower-crowd pacing.',
+    boostInterests: ['quiet-gems'],
+    preferQuiet: true,
     portraitUrl: '/images/four-caves.jpg',
   },
 };
+
+export interface OnboardingPersonaOption {
+  id: string;
+  label: string;
+  caption: string;
+  weights: Partial<Record<keyof typeof PHARAOH_MATCHES, number>>;
+}
+
+export interface OnboardingPersonaQuestion {
+  id: string;
+  question: string;
+  options: OnboardingPersonaOption[];
+}
+
+/**
+ * Compact 3-question onboarding personality quiz grounded in John H. Falk's 5
+ * Museum Visitor Identity Personas (Explorer, Experience Seeker, Facilitator,
+ * Professional/Hobbyist, Recharger), paired with ancient Egyptian rulers.
+ */
+export const ONBOARDING_PERSONA_QUESTIONS: OnboardingPersonaQuestion[] = [
+  {
+    id: 'pq1',
+    question: 'When you step into a great museum, what pulls you in first?',
+    options: [
+      {
+        id: 'pq1-icons',
+        label: 'The legendary icons',
+        caption: 'Show me the wonders I came to see',
+        weights: { ramses: 2, tutankhamun: 1 },
+      },
+      {
+        id: 'pq1-curious',
+        label: 'A curious side doorway',
+        caption: 'Following clues and unexpected corners',
+        weights: { hatshepsut: 2, khufu: 1 },
+      },
+      {
+        id: 'pq1-craft',
+        label: 'How it was built',
+        caption: 'Engineering, tools, and ancient technique',
+        weights: { khufu: 2, hatshepsut: 1 },
+      },
+      {
+        id: 'pq1-calm',
+        label: 'A quiet shaft of light',
+        caption: 'Space to slow down and take it in',
+        weights: { akhenaten: 2, hatshepsut: 1 },
+      },
+    ],
+  },
+  {
+    id: 'pq2',
+    question: 'What makes a visit feel truly memorable?',
+    options: [
+      {
+        id: 'pq2-share',
+        label: 'Sharing "look at that!" moments',
+        caption: 'Vivid pieces that spark conversation',
+        weights: { tutankhamun: 2, ramses: 1 },
+      },
+      {
+        id: 'pq2-surprise',
+        label: 'Uncovering something surprising',
+        caption: 'Leaving with stories I never expected',
+        weights: { hatshepsut: 2, akhenaten: 1 },
+      },
+      {
+        id: 'pq2-deep',
+        label: 'Going deeper on fewer pieces',
+        caption: 'Real craft and historical context',
+        weights: { khufu: 2, akhenaten: 1 },
+      },
+      {
+        id: 'pq2-best',
+        label: 'Seeing the masterpieces at their best',
+        caption: 'Unforgettable scale and golden detail',
+        weights: { ramses: 2, tutankhamun: 1 },
+      },
+    ],
+  },
+  {
+    id: 'pq3',
+    question: 'Pick your ideal rhythm for today:',
+    options: [
+      {
+        id: 'pq3-still',
+        label: 'Unhurried & peaceful',
+        caption: 'Skip noisy crowds, savor calm halls',
+        weights: { akhenaten: 2, khufu: 1 },
+      },
+      {
+        id: 'pq3-lively',
+        label: 'Lively & visual',
+        caption: 'Engaging stops that keep everyone hooked',
+        weights: { tutankhamun: 2, ramses: 1 },
+      },
+      {
+        id: 'pq3-wander',
+        label: 'Follow my curiosity',
+        caption: 'A smart backbone with tempting detours',
+        weights: { hatshepsut: 2, tutankhamun: 1 },
+      },
+      {
+        id: 'pq3-grand',
+        label: 'Hit the grand highlights',
+        caption: 'Epic views and iconic landmarks',
+        weights: { ramses: 2, khufu: 1 },
+      },
+    ],
+  },
+];
+
+export function resolveOnboardingPersona(
+  answers: Array<OnboardingPersonaOption['weights']>,
+): PharaohMatch {
+  const scores: Record<string, number> = {
+    hatshepsut: 0,
+    ramses: 0,
+    tutankhamun: 0,
+    khufu: 0,
+    akhenaten: 0,
+  };
+  for (const weights of answers) {
+    for (const [key, pts] of Object.entries(weights)) {
+      scores[key] = (scores[key] ?? 0) + (pts ?? 0);
+    }
+  }
+  const winnerKey =
+    Object.entries(scores).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'hatshepsut';
+  return PHARAOH_MATCHES[winnerKey] ?? PHARAOH_MATCHES.hatshepsut!;
+}
 
 export const PHARAOH_QUIZ_QUESTIONS = [
   {

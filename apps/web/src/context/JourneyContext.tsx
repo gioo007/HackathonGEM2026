@@ -44,6 +44,7 @@ export interface OnboardingDraft {
   isReturning: boolean;
   needs: VisitorNeed[];
   interests: string[];
+  pharaohMatch?: Visitor['pharaohMatch'];
 }
 
 const DEFAULT_ONBOARDING_DRAFT: OnboardingDraft = {
@@ -355,6 +356,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
         groupType: merged.groupType,
         isReturning: merged.isReturning,
         needs: merged.needs,
+        pharaohMatch: merged.pharaohMatch,
       });
       const createdRoute = await api.createRoute({
         visitorId: created.id,

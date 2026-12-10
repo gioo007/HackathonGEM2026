@@ -7,10 +7,10 @@ import { useJourney } from '@/context/JourneyContext';
 
 export function OnboardingProgress({
   step,
-  total = 3,
+  total = 4,
   backHref,
 }: {
-  step: 1 | 2 | 3;
+  step: 1 | 2 | 3 | 4;
   total?: number;
   backHref?: string;
 }) {

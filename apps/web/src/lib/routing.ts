@@ -295,7 +295,8 @@ export function generateScenicRoute(params: {
   const budget = Math.min(requestedBudget, remainingUntilClose);
 
   const accessibleOnly = isStepFreeVisitor(visitor.needs);
-  const isQuietRoute = visitor.needs.includes('lowSensory');
+  const persona = visitor.pharaohMatch;
+  const isQuietRoute = visitor.needs.includes('lowSensory') || Boolean(persona?.preferQuiet);
   const needsSeating = visitor.needs.includes('avoidStairs') || visitor.needs.includes('wheelchair');
   const excluded = new Set(params.excludedArtifactIds ?? []);
   const completedIds = new Set(params.completedArtifactIds ?? []);
@@ -305,6 +306,12 @@ export function generateScenicRoute(params: {
   for (const tag of interests) {
     for (const id of INTEREST_ARTIFACT_MAP[tag] ?? []) {
       preferredSet.add(id);
+    }
+  }
+  const personaPreferredSet = new Set<string>();
+  for (const tag of persona?.boostInterests ?? []) {
+    for (const id of INTEREST_ARTIFACT_MAP[tag] ?? []) {
+      personaPreferredSet.add(id);
     }
   }
   const familySet = new Set(INTEREST_ARTIFACT_MAP.family ?? []);
@@ -393,9 +400,18 @@ export function generateScenicRoute(params: {
   const scoreOptional = (art: Artifact): number => {
     let s = 0;
     if (preferredSet.has(art.id)) s += 10;
+    if (personaPreferredSet.has(art.id)) s += 5;
     if (pinned.has(art.galleryId)) s += 8;
     if (visitor.groupType === 'family' && familySet.has(art.id)) s += 7;
     if (visitor.isReturning && hiddenGemsSet.has(art.id)) s += 6;
+    if (persona?.falkPersona === 'facilitator' && familySet.has(art.id)) s += 4;
+    if (
+      persona?.falkPersona === 'professional-hobbyist' &&
+      ['art-menkaure-triad', 'art-artisan-ostracon', 'art-book-of-dead', 'art-senusret-pillars'].includes(art.id)
+    ) {
+      s += 5;
+    }
+    if (persona?.falkPersona === 'explorer' && hiddenGemsSet.has(art.id)) s += 4;
     const gal = SEED_GALLERIES.find((g) => g.id === art.galleryId);
     if (isQuietRoute && gal?.accessibility.quiet) s += 8;
     if (isQuietRoute && gal && !gal.accessibility.quiet) s -= 4;
@@ -486,11 +502,15 @@ export function generateScenicRoute(params: {
 
   const accessibilityNote = buildAccessibilityNote(visitor.needs, built.stops);
 
+  const personaPhrase = persona
+    ? ` Tuned for ${persona.name}${persona.falkLabel ? ` (${persona.falkLabel})` : ''}.`
+    : '';
+
   const explainer = crowdAlertMessage
     ? crowdAlertMessage
     : isQuietRoute
-      ? 'A calmer scenic path favoring quiet galleries and lower-crowd stops.'
-      : `A scenic ${built.stops.length}-stop arc from the Grand Hall up to the Giza Pyramids horizon.`;
+      ? `A calmer scenic path favoring quiet galleries and lower-crowd stops.${personaPhrase}`
+      : `A scenic ${built.stops.length}-stop arc from the Grand Hall up to the Giza Pyramids horizon.${personaPhrase}`;
 
   const explainerLong =
     `We ordered these ${built.stops.length} stops for discovery rather than shortest path, starting in the Grand Hall with Ramses II and climbing through the chronological galleries.` +

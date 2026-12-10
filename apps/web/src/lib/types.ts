@@ -21,11 +21,23 @@ export type VisitorLevel =
   | 'new-kingdom'
   | 'ptolemaic';
 
+export type FalkPersonaId =
+  | 'explorer'
+  | 'experience-seeker'
+  | 'facilitator'
+  | 'professional-hobbyist'
+  | 'recharger';
+
 export interface PharaohMatch {
   id: string;
   name: string;
   blurb: string;
   portraitUrl: string;
+  falkPersona?: FalkPersonaId;
+  falkLabel?: string;
+  routeHint?: string;
+  boostInterests?: string[];
+  preferQuiet?: boolean;
 }
 
 export interface Avatar {

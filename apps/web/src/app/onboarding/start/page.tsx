@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Check } from '@phosphor-icons/react';
 import { OnboardingProgress } from '@/components/OnboardingProgress';
-import { Button, ErrorBanner } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Primitives';
 import { ENGAGEMENT_LIST } from '@/config/engagement';
 import { THEME_LIST } from '@/config/themes';
 import { useJourney } from '@/context/JourneyContext';
@@ -16,36 +16,11 @@ const SHORT_MODE_DESC: Record<string, string> = {
 };
 
 /**
- * Onboarding 3 of 3 — Theme & Engagement Picker + Build My Route.
+ * Onboarding 3 of 4 — Theme & Engagement Picker.
  */
 export default function OnboardingStyleStepPage() {
   const router = useRouter();
-  const {
-    theme,
-    setTheme,
-    engagement,
-    setEngagement,
-    initVisitorAndRoute,
-  } = useJourney();
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleBuildRoute() {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await initVisitorAndRoute(theme, engagement);
-      router.push('/route');
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach the server. Your route is ready locally.',
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  const { theme, setTheme, engagement, setEngagement } = useJourney();
 
   return (
     <div className="flex-1 flex flex-col justify-between px-gutter py-6 gap-6">
@@ -132,15 +107,10 @@ export default function OnboardingStyleStepPage() {
           </div>
         </section>
 
-        <ErrorBanner
-          message={error}
-          actionLabel="Continue with saved route"
-          onAction={() => router.push('/route')}
-        />
       </div>
 
-      <Button fullWidth onClick={handleBuildRoute} disabled={submitting}>
-        {submitting ? 'Building your route…' : 'Build my route'}
+      <Button fullWidth onClick={() => router.push('/onboarding/persona')}>
+        Continue
       </Button>
     </div>
   );

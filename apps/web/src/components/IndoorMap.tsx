@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Anchor,
+  ArrowBendUpLeft,
+  ArrowBendUpRight,
   ArrowRight,
+  ArrowUp,
   Camera,
   ChatCircleText,
   Check,
@@ -18,7 +21,10 @@ import {
   LockSimple,
   MapPin,
   MapTrifold,
+  Minus,
+  Plus,
   SlidersHorizontal,
+  Sparkle,
   UserCircle,
   Wheelchair,
   X,
@@ -29,13 +35,20 @@ import { TutankhamunQueueControl } from '@/components/TutankhamunQueueControl';
 import { MustSeeTag } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
 import {
+  CAVE_TO_CORRIDOR_NODE,
+  CORRIDOR_NODES,
+  CORRIDOR_STREETS,
+  findCorridorPath,
+  GALLERY_TO_CORRIDOR_NODE,
+  getGalleryCorridorPoint,
+  nearestCorridorNode,
+} from '@/data/corridorMap';
+import {
   ERA_META,
+  GALLERY_AMENITY_ICONS,
   GALLERY_POLYGONS,
-  GEM_BUILDING_OUTLINE_SVG,
-  GEM_SITE_GARDENS,
-  GEM_SITE_LANDMARKS,
-  GEM_SITE_PLAZA_SVG,
-  GEM_STAIR_ROOMS,
+  getHeatmapTone,
+  getZoneOccupancy,
   MAP_VIEWBOX_H,
   MAP_VIEWBOX_W,
   OFFICIAL_GEM_ZONES,
@@ -43,10 +56,8 @@ import {
   type OfficialMapZone,
 } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_FACILITIES, SEED_GALLERIES } from '@/data/seed';
-import { getCrowdBand } from '@/lib/crowd';
 import { loadMapViewportState, saveMapViewportState } from '@/lib/mapState';
 import {
-  buildCorridorWaypoints,
   getLegDirections,
   getRemainingRouteStats,
 } from '@/lib/navigation';
@@ -80,7 +91,7 @@ type SensorState = 'idle' | 'granted' | 'denied' | 'unsupported';
 type ControlMode = 'sensors' | 'sim';
 
 const PX_PER_METER = 48;
-const DEFAULT_ZOOM = 0.62;
+const DEFAULT_ZOOM = 0.74;
 
 const FLOORS: Array<{ value: Floor; shortLabel: string; ariaLabel: string }> = [
   { value: 0, shortLabel: 'Ground', ariaLabel: 'Ground floor' },
@@ -221,7 +232,9 @@ export function IndoorMap({
   const [toolsSheetOpen, setToolsSheetOpen] = useState(false);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [selectedStopArtifactId, setSelectedStopArtifactId] = useState<string | null>(null);
+  const [selectedDiscoveryOpen, setSelectedDiscoveryOpen] = useState(false);
   const [manualFloorChosen, setManualFloorChosen] = useState(false);
+  const [showSideRoutes, setShowSideRoutes] = useState(true);
 
   // Room scale & PDR geometry (same interface for demo path & phone sensors)
   const [scalePreset, setScalePreset] = useState<RoomScalePreset>('compact');
@@ -245,11 +258,11 @@ export function IndoorMap({
   const [headingDeg, setHeadingDeg] = useState<number>(0);
   const [stepCount, setStepCount] = useState<number>(0);
 
-  // Camera framed to read the hall, player, and upcoming route in one second
+  // Camera framed to read the 12 galleries, heatmap, player, and upcoming route in one second
   const [followPlayer, setFollowPlayer] = useState<boolean>(false);
   const [cameraCenter, setCameraCenter] = useState<MeterPoint>(() => ({
-    x: BASE_HALL_WIDTH_M * 0.48,
-    y: BASE_HALL_HEIGHT_M * 0.56,
+    x: BASE_HALL_WIDTH_M * ROOM_SCALE_CONFIG.compact.multiplier * 0.5,
+    y: BASE_HALL_HEIGHT_M * ROOM_SCALE_CONFIG.compact.multiplier * 0.5,
   }));
   const [zoomScale, setZoomScale] = useState<number>(DEFAULT_ZOOM);
   const [toast, setToast] = useState<string | null>(null);
@@ -310,7 +323,12 @@ export function IndoorMap({
 
   useEffect(() => {
     const saved = loadMapViewportState();
-    if (saved.zoom && saved.zoom >= 0.45 && saved.zoom <= 2.4 && saved.zoom !== 1) {
+    if (
+      saved.zoom &&
+      saved.zoom >= 0.65 &&
+      saved.zoom <= 2.4 &&
+      saved.zoom !== 1
+    ) {
       setZoomScale(saved.zoom);
     }
   }, []);
@@ -343,14 +361,18 @@ export function IndoorMap({
     const seenByGallery: Record<string, number> = {};
     return route.stops.map((stop) => {
       const poly = GALLERY_POLYGONS[stop.galleryId];
+      const corrPt = getGalleryCorridorPoint(stop.galleryId);
       const occ = seenByGallery[stop.galleryId] ?? 0;
       seenByGallery[stop.galleryId] = occ + 1;
-      const normCenter: [number, number] = poly
-        ? [
-            Math.min(0.92, poly.center[0] + occ * 0.045),
-            Math.max(0.08, poly.center[1] - occ * 0.03),
-          ]
-        : [0.22, 0.8];
+      const baseNorm: [number, number] = corrPt
+        ? [corrPt[0] / MAP_VIEWBOX_W, corrPt[1] / MAP_VIEWBOX_H]
+        : poly
+          ? poly.center
+          : [0.5, 0.8];
+      const normCenter: [number, number] = [
+        Math.min(0.92, baseNorm[0] + occ * 0.032),
+        Math.max(0.08, baseNorm[1] - occ * 0.025),
+      ];
       const pos = normToMeters(normCenter, hallWidthM, hallHeightM);
       const artifact = SEED_ARTIFACTS.find((a) => a.id === stop.artifactId) ?? SEED_ARTIFACTS[0]!;
       const gallery = SEED_GALLERIES.find((g) => g.id === stop.galleryId);
@@ -366,6 +388,7 @@ export function IndoorMap({
         quest,
         pos,
         normCenter,
+        corridorNodeId: GALLERY_TO_CORRIDOR_NODE[stop.galleryId] ?? 'hub-grand-hall',
         done,
         distanceM,
         bearing,
@@ -465,8 +488,8 @@ export function IndoorMap({
     setHeadingDeg(0);
     setPlayerPos(anchor);
     setCameraCenter({
-      x: hallWidthM * 0.48,
-      y: hallHeightM * 0.56,
+      x: hallWidthM * 0.5,
+      y: hallHeightM * 0.52,
     });
     setZoomScale(DEFAULT_ZOOM);
     setStepCount(0);
@@ -483,8 +506,8 @@ export function IndoorMap({
       setDetectionRadiusM(cfg.defaultRadiusM);
       setPlayerPos(nextAnchor);
       setCameraCenter({
-        x: BASE_HALL_WIDTH_M * cfg.multiplier * 0.48,
-        y: BASE_HALL_HEIGHT_M * cfg.multiplier * 0.56,
+        x: BASE_HALL_WIDTH_M * cfg.multiplier * 0.5,
+        y: BASE_HALL_HEIGHT_M * cfg.multiplier * 0.52,
       });
       setStepCount(0);
       setFollowPlayer(false);
@@ -669,9 +692,10 @@ export function IndoorMap({
     dragRef.current = null;
     if (!drag || drag.moved) return;
 
-    if (selectedStopArtifactId || selectedZoneId) {
+    if (selectedStopArtifactId || selectedZoneId || selectedDiscoveryOpen) {
       setSelectedStopArtifactId(null);
       setSelectedZoneId(null);
+      setSelectedDiscoveryOpen(false);
       return;
     }
 
@@ -753,32 +777,167 @@ export function IndoorMap({
     scaleCandidates.find((m) => m * pxPerMeterOnScreen >= 38) ?? scaleCandidates[scaleCandidates.length - 1]!;
   const scaleBarPx = Math.round(scaleMeters * pxPerMeterOnScreen);
 
-  // Route polylines + direction chevrons spaced every ~80 screen px
+  // Street-snapped Google Maps-style personalized route (blue) + direction chevrons + ETA callout
   const routeGeometry = useMemo(() => {
     const completed: string[] = [];
     const upcoming: string[] = [];
+    let activeLegPoly: string | null = null;
+    let activeLegMid: { x: number; y: number } | null = null;
     const chevrons: ChevronMarker[] = [];
-    const chevronSpacingSvg = 80 / Math.max(0.45, zoomScale);
+    const chevronSpacingSvg = 68 / Math.max(0.5, zoomScale);
+
+    const toPixel = ([vx, vy]: [number, number]): [number, number] => [
+      vx * brochureScaleX,
+      vy * brochureScaleY,
+    ];
 
     for (let i = 0; i < routePoints.length - 1; i++) {
       const a = routePoints[i]!;
       const b = routePoints[i + 1]!;
-      const pixelPts: Array<[number, number]> = buildCorridorWaypoints(
-        a.normCenter,
-        b.normCenter,
-      ).map(([nx, ny]) => [nx * mapWidthPx, ny * mapHeightPx]);
+      const rawPath = findCorridorPath(a.corridorNodeId, b.corridorNodeId);
+      const pixelPts: Array<[number, number]> =
+        rawPath.length >= 2
+          ? rawPath.map(toPixel)
+          : [
+              [a.pos.x * PX_PER_METER, a.pos.y * PX_PER_METER],
+              [b.pos.x * PX_PER_METER, b.pos.y * PX_PER_METER],
+            ];
       const ptsStr = pixelPts
         .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
         .join(' ');
       if (a.done && b.done) {
         completed.push(ptsStr);
       } else {
-        upcoming.push(ptsStr);
+        const isActiveLeg = activeStopPoint?.stop.id === b.stop.id;
+        if (isActiveLeg) {
+          activeLegPoly = ptsStr;
+          const midIdx = Math.floor(pixelPts.length / 2);
+          const p1 = pixelPts[Math.max(0, midIdx - 1)]!;
+          const p2 = pixelPts[midIdx]!;
+          activeLegMid = {
+            x: (p1[0] + p2[0]) / 2,
+            y: (p1[1] + p2[1]) / 2,
+          };
+        } else {
+          upcoming.push(ptsStr);
+        }
         chevrons.push(...samplePolylineChevrons(pixelPts, chevronSpacingSvg));
       }
     }
-    return { completed, upcoming, chevrons };
-  }, [routePoints, mapWidthPx, mapHeightPx, zoomScale]);
+
+    // If first stop isn't visited yet, also draw active blue walking path from player dot -> first stop
+    if (!activeLegPoly && activeStopPoint) {
+      const playerVx = (playerPos.x * PX_PER_METER) / brochureScaleX;
+      const playerVy = (playerPos.y * PX_PER_METER) / brochureScaleY;
+      const startNode = nearestCorridorNode(playerVx, playerVy);
+      const rawPath = findCorridorPath(startNode, activeStopPoint.corridorNodeId);
+      const pixelPts: Array<[number, number]> = [
+        [playerPos.x * PX_PER_METER, playerPos.y * PX_PER_METER],
+        ...rawPath.map(toPixel),
+      ];
+      if (pixelPts.length >= 2) {
+        activeLegPoly = pixelPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+        const midIdx = Math.floor(pixelPts.length / 2);
+        const p1 = pixelPts[Math.max(0, midIdx - 1)]!;
+        const p2 = pixelPts[midIdx]!;
+        activeLegMid = { x: (p1[0] + p2[0]) / 2, y: (p1[1] + p2[1]) / 2 };
+        chevrons.push(...samplePolylineChevrons(pixelPts, chevronSpacingSvg));
+      }
+    }
+
+    return { completed, upcoming, activeLegPoly, activeLegMid, chevrons };
+  }, [routePoints, activeStopPoint, playerPos, brochureScaleX, brochureScaleY, zoomScale]);
+
+  // Yellow Side-Quest & Suggested Exploratory Routes branching off the walkable streets
+  const exploratoryRoutes = useMemo(() => {
+    const toPixel = ([vx, vy]: [number, number]): [number, number] => [
+      vx * brochureScaleX,
+      vy * brochureScaleY,
+    ];
+
+    const caveBranches = SIDE_AREAS.map((area) => {
+      const mapping = CAVE_TO_CORRIDOR_NODE[area.id];
+      const rawPath = mapping
+        ? findCorridorPath(mapping.anchorNode, mapping.caveNode)
+        : [];
+      const pixelPts = rawPath.map(toPixel);
+      const endPt = pixelPts[pixelPts.length - 1] ?? [
+        area.center[0] * mapWidthPx,
+        area.center[1] * mapHeightPx,
+      ];
+      return {
+        id: area.id,
+        kind: 'cave' as const,
+        shortLabel: area.shortTag,
+        title: area.name,
+        cleared: clearedSideAreas.includes(area.id),
+        polyStr: pixelPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
+        pinX: endPt[0],
+        pinY: endPt[1],
+      };
+    });
+
+    // Suggested exploratory detour from currentDiscoveryHook (or quiet Gallery 09 / 03 spur)
+    let suggestedBranch: {
+      id: string;
+      label: string;
+      sublabel: string;
+      polyStr: string;
+      pinX: number;
+      pinY: number;
+      isHook: boolean;
+      targetZoneId: string;
+    } | null = null;
+
+    if (currentDiscoveryHook) {
+      const targetNode =
+        GALLERY_TO_CORRIDOR_NODE[currentDiscoveryHook.targetWebGalleryId] ??
+        GALLERY_TO_CORRIDOR_NODE[currentDiscoveryHook.targetSharedGalleryId] ??
+        'hub-09';
+      const anchorNode = activeStopPoint?.corridorNodeId ?? 'ce-r2';
+      const rawPath = findCorridorPath(anchorNode, targetNode);
+      if (rawPath.length >= 2) {
+        const pixelPts = rawPath.map(toPixel);
+        const endPt = pixelPts[pixelPts.length - 1]!;
+        suggestedBranch = {
+          id: `detour-${currentDiscoveryHook.offerId}`,
+          label: `Suggested · +${currentDiscoveryHook.walkMinutes}m`,
+          sublabel: currentDiscoveryHook.targetGalleryName,
+          polyStr: pixelPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
+          pinX: endPt[0],
+          pinY: endPt[1],
+          isHook: true,
+          targetZoneId: 'gal-09',
+        };
+      }
+    } else {
+      const rawPath = findCorridorPath('ce-r1', 'hub-03');
+      if (rawPath.length >= 2) {
+        const pixelPts = rawPath.map(toPixel);
+        const endPt = pixelPts[pixelPts.length - 1]!;
+        suggestedBranch = {
+          id: 'detour-gal-03',
+          label: 'Explore · Gal 03',
+          sublabel: 'Quiet beliefs wing',
+          polyStr: pixelPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
+          pinX: endPt[0],
+          pinY: endPt[1],
+          isHook: false,
+          targetZoneId: 'gal-03',
+        };
+      }
+    }
+
+    return { caveBranches, suggestedBranch };
+  }, [
+    brochureScaleX,
+    brochureScaleY,
+    mapWidthPx,
+    mapHeightPx,
+    clearedSideAreas,
+    currentDiscoveryHook,
+    activeStopPoint,
+  ]);
 
   const tappedStopPoint = selectedStopArtifactId
     ? routePoints.find((p) => p.artifact.id === selectedStopArtifactId) ?? null
@@ -905,9 +1064,9 @@ export function IndoorMap({
             viewBox={`0 0 ${mapWidthPx} ${mapHeightPx}`}
             className="pdr-floor-svg"
             role="img"
-            aria-label="Grand Egyptian Museum interactive floor map"
+            aria-label="Grand Egyptian Museum Google Maps style indoor walking navigation map"
           >
-            {/* Warm paper map ground */}
+            {/* Clean cartographic base ground */}
             <rect
               x={0}
               y={0}
@@ -916,65 +1075,40 @@ export function IndoorMap({
               fill="var(--gem-map-ground)"
             />
 
-            {/* Architectural building footprint & gallery zones */}
+            {/* ==============================================================
+                GOOGLE MAPS INDOOR LAYER: GALLERY BLOCKS + WALKABLE STREETS
+               ============================================================== */}
             <g transform={`scale(${brochureScaleX}, ${brochureScaleY})`}>
-              <polygon
-                points={GEM_SITE_PLAZA_SVG}
-                fill="var(--gem-surface-alt)"
-                fillOpacity={0.55}
-              />
-
-              {GEM_SITE_GARDENS.map((g) => (
-                <polygon
-                  key={g.id}
-                  points={g.svgPoints}
-                  fill="var(--gem-secondary)"
-                  fillOpacity={0.14}
-                  stroke="var(--gem-border)"
-                  strokeWidth="0.8"
-                  pointerEvents="none"
-                />
-              ))}
-
-              {GEM_SITE_LANDMARKS.map((lm) => (
-                <g key={lm.id} transform={`translate(${lm.x}, ${lm.y})`} pointerEvents="none">
-                  {lm.kind === 'parking' ? (
-                    <rect
-                      x={-9}
-                      y={-7}
-                      width={18}
-                      height={14}
-                      rx={3}
-                      fill="var(--gem-surface-alt)"
-                      stroke="var(--gem-border)"
-                      strokeWidth="0.8"
-                    />
-                  ) : (
-                    <circle
-                      r={5}
-                      fill="var(--gem-surface-alt)"
-                      stroke="var(--gem-border)"
-                      strokeWidth="0.8"
-                    />
-                  )}
-                </g>
-              ))}
-
-              {/* Main GEM building outline */}
-              <polygon
-                points={GEM_BUILDING_OUTLINE_SVG}
-                fill="var(--gem-map-gallery)"
-                fillOpacity={0.95}
-                stroke="var(--gem-map-stroke)"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-
-              {/* Official gallery bays */}
+              {/* LAYER 1: Clean architectural gallery blocks (quiet Google Maps indoor rooms) */}
               {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((z) => {
                 const isSelected = selectedZoneId === z.id;
-                const isStaircase = z.id === 'zone-grand-staircase';
-                const isBuilding = z.kind === 'building';
+                const isGallery = z.kind === 'gallery';
+                const shortRoomTitle =
+                  z.id === 'gal-08'
+                    ? 'Tutankhamun'
+                    : z.id === 'gal-02'
+                      ? 'Old Kingdom'
+                      : z.id === 'gal-06'
+                        ? 'Middle Kingdom'
+                        : z.id === 'gal-11'
+                          ? 'New Kingdom'
+                          : z.id === 'gal-12'
+                            ? 'Graeco-Roman'
+                            : z.id === 'gal-01'
+                              ? 'Early Society'
+                              : z.id === 'gal-03'
+                                ? 'Early Beliefs'
+                                : z.id === 'gal-04'
+                                  ? 'Beliefs'
+                                  : z.id === 'gal-05'
+                                    ? 'Kingship'
+                                    : z.id === 'gal-07'
+                                      ? 'Artisans'
+                                      : z.id === 'gal-09'
+                                        ? 'Temples'
+                                        : z.id === 'gal-10'
+                                          ? 'Vista Hall'
+                                          : z.code;
 
                 return (
                   <g
@@ -986,117 +1120,300 @@ export function IndoorMap({
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedStopArtifactId(null);
+                      setSelectedDiscoveryOpen(false);
                       setSelectedZoneId((cur) => (cur === z.id ? null : z.id));
                     }}
                     style={{ cursor: 'pointer' }}
                   >
                     <polygon
                       points={z.svgPoints}
-                      fill={
-                        isSelected
-                          ? 'var(--gem-surface-alt)'
-                          : isBuilding
-                            ? 'var(--gem-surface)'
-                            : 'var(--gem-bg)'
-                      }
-                      fillOpacity={isSelected ? 0.95 : 0.72}
-                      stroke={isSelected ? 'var(--gem-accent)' : 'var(--gem-map-stroke)'}
-                      strokeOpacity={isSelected ? 1 : 0.75}
-                      strokeWidth={isSelected ? 2 : 0.9}
+                      fill={isSelected ? 'var(--gem-surface-alt)' : 'var(--gem-surface)'}
+                      fillOpacity={0.94}
+                      stroke={isSelected ? '#1A73E8' : 'var(--gem-border)'}
+                      strokeWidth={isSelected ? 2 : 1}
                       strokeLinejoin="round"
                     />
-
-                    {isStaircase && (
-                      <g stroke="var(--gem-map-stroke)" strokeWidth="0.9" strokeOpacity="0.7" pointerEvents="none">
-                        <line x1={z.labelX - 14} y1={z.labelY + 14} x2={z.labelX + 12} y2={z.labelY + 24} />
-                        <line x1={z.labelX - 11} y1={z.labelY + 5} x2={z.labelX + 15} y2={z.labelY + 15} />
-                        <line x1={z.labelX - 8} y1={z.labelY - 4} x2={z.labelX + 18} y2={z.labelY + 6} />
-                        <line x1={z.labelX - 5} y1={z.labelY - 13} x2={z.labelX + 21} y2={z.labelY - 3} />
-                      </g>
+                    <text
+                      x={z.labelX}
+                      y={z.labelY - (isGallery ? 2 : -3)}
+                      textAnchor="middle"
+                      fontSize={isGallery ? '9.5' : '8'}
+                      fontWeight="700"
+                      fill="var(--gem-text-muted)"
+                      opacity={0.85}
+                      pointerEvents="none"
+                    >
+                      {isGallery ? `Gal ${z.code}` : z.code}
+                    </text>
+                    {isGallery && (
+                      <text
+                        x={z.labelX}
+                        y={z.labelY + 9}
+                        textAnchor="middle"
+                        fontSize="7.4"
+                        fontWeight="500"
+                        fill="var(--gem-text-muted)"
+                        opacity={0.72}
+                        pointerEvents="none"
+                      >
+                        {shortRoomTitle}
+                      </text>
                     )}
                   </g>
                 );
               })}
 
-              {/* Staircase side rooms */}
-              {GEM_STAIR_ROOMS.map((room) => (
-                <polygon
-                  key={room.id}
-                  points={room.svgPoints}
-                  fill="var(--gem-bg)"
-                  fillOpacity={0.92}
-                  stroke="var(--gem-map-stroke)"
-                  strokeWidth="0.9"
-                  data-map-interactive="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={room.label}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    router.push(`/visit/stop/${room.artifactId}`);
-                  }}
-                  style={{ cursor: 'pointer' }}
-                />
-              ))}
-
-              {/* Fog only in playful engagement level, only on off-route side alcoves, never over route */}
-              {engagementConfig.showFog &&
-                OFFICIAL_GEM_ZONES.filter((z) => z.kind === 'cave').map((z) => {
-                  const isFogged = !clearedSideAreas.includes(z.id);
-                  const isSelected = selectedZoneId === z.id;
+              {/* LAYER 2: Walkable Indoor Streets / Paths (Google Maps cased pedestrian avenues) */}
+              {/* 2A: Outer street casing */}
+              <g pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                {CORRIDOR_STREETS.map((st) => {
+                  const pts = st.nodeIds
+                    .map((id) => CORRIDOR_NODES[id])
+                    .filter(Boolean)
+                    .map((n) => `${n!.x.toFixed(1)},${n!.y.toFixed(1)}`)
+                    .join(' ');
+                  const width =
+                    st.kind === 'avenue'
+                      ? 16
+                      : st.kind === 'crosswalk'
+                        ? 13
+                        : st.kind === 'exploratory'
+                          ? 8
+                          : 9;
                   return (
-                    <polygon
-                      key={z.id}
-                      points={z.svgPoints}
-                      fill={isFogged ? 'var(--gem-map-fog)' : 'var(--gem-secondary)'}
-                      fillOpacity={isFogged ? 0.82 : 0.45}
-                      stroke={isSelected ? 'var(--gem-accent)' : 'var(--gem-border-strong)'}
-                      strokeWidth={isSelected ? 2 : 1.1}
-                      data-map-interactive="true"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={z.name}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedStopArtifactId(null);
-                        setSelectedZoneId((cur) => (cur === z.id ? null : z.id));
-                      }}
-                      style={{ cursor: 'pointer' }}
+                    <polyline
+                      key={`casing-${st.id}`}
+                      points={pts}
+                      stroke="var(--gem-border-strong)"
+                      strokeOpacity={st.kind === 'exploratory' ? 0.35 : 0.55}
+                      strokeWidth={width}
                     />
                   );
                 })}
+              </g>
+
+              {/* 2B: Inner bright walkable pavement */}
+              <g pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                {CORRIDOR_STREETS.map((st) => {
+                  const pts = st.nodeIds
+                    .map((id) => CORRIDOR_NODES[id])
+                    .filter(Boolean)
+                    .map((n) => `${n!.x.toFixed(1)},${n!.y.toFixed(1)}`)
+                    .join(' ');
+                  const width =
+                    st.kind === 'avenue'
+                      ? 12.5
+                      : st.kind === 'crosswalk'
+                        ? 9.8
+                        : st.kind === 'exploratory'
+                          ? 5.5
+                          : 6.5;
+                  return (
+                    <polyline
+                      key={`pave-${st.id}`}
+                      points={pts}
+                      stroke="var(--gem-bg)"
+                      strokeWidth={width}
+                    />
+                  );
+                })}
+              </g>
+
+              {/* 2C: Subtle Google Maps street labels aligned along main corridors */}
+              <g pointerEvents="none">
+                {CORRIDOR_STREETS.filter((st) => st.name).map((st) => {
+                  const idx = st.labelSegmentIndex ?? 0;
+                  const a = CORRIDOR_NODES[st.nodeIds[idx] ?? ''];
+                  const b = CORRIDOR_NODES[st.nodeIds[idx + 1] ?? ''];
+                  if (!a || !b) return null;
+                  const mx = (a.x + b.x) / 2;
+                  const my = (a.y + b.y) / 2;
+                  let deg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+                  if (deg > 90) deg -= 180;
+                  if (deg < -90) deg += 180;
+                  return (
+                    <text
+                      key={`stlbl-${st.id}`}
+                      x={mx}
+                      y={my}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      transform={`rotate(${deg.toFixed(1)}, ${mx.toFixed(1)}, ${my.toFixed(1)})`}
+                      fontSize="6.8"
+                      fontWeight="600"
+                      letterSpacing="0.4"
+                      fill="var(--gem-text-muted)"
+                      opacity={0.78}
+                    >
+                      {st.name}
+                    </text>
+                  );
+                })}
+              </g>
+
+              {/* Subtle Google Maps indoor amenity icons (WC & step-free lifts) */}
+              <g pointerEvents="none">
+                {GALLERY_AMENITY_ICONS.map((am) => (
+                  <g
+                    key={am.id}
+                    transform={`translate(${am.x.toFixed(1)}, ${am.y.toFixed(1)})`}
+                    opacity={0.78}
+                  >
+                    <circle
+                      r={6.5}
+                      fill="var(--gem-bg)"
+                      stroke="var(--gem-border-strong)"
+                      strokeWidth="0.8"
+                    />
+                    <text
+                      x={0}
+                      y={2.5}
+                      textAnchor="middle"
+                      fontSize="6"
+                      fontWeight="700"
+                      fill="var(--gem-text-muted)"
+                    >
+                      {am.kind === 'wc' ? 'WC' : '♿'}
+                    </text>
+                  </g>
+                ))}
+              </g>
             </g>
 
-            {/* Completed route legs: muted */}
+            {/* ==============================================================
+                YELLOW ROUTES: SIDE QUESTS & SUGGESTED EXPLORATORY PATHS
+               ============================================================== */}
+            {showSideRoutes && (
+              <g>
+                {exploratoryRoutes.caveBranches.map((branch) =>
+                  branch.polyStr ? (
+                    <g key={`exp-${branch.id}`} pointerEvents="none">
+                      <polyline
+                        points={branch.polyStr}
+                        fill="none"
+                        stroke="#B06000"
+                        strokeWidth={7.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeOpacity={0.85}
+                      />
+                      <polyline
+                        points={branch.polyStr}
+                        fill="none"
+                        stroke="#FBBC04"
+                        strokeWidth={4.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <polyline
+                        points={branch.polyStr}
+                        fill="none"
+                        stroke="#FFF8E1"
+                        strokeWidth={1.6}
+                        strokeDasharray="2 9"
+                        strokeLinecap="round"
+                      />
+                    </g>
+                  ) : null,
+                )}
+
+                {exploratoryRoutes.suggestedBranch && (
+                  <g pointerEvents="none">
+                    <polyline
+                      points={exploratoryRoutes.suggestedBranch.polyStr}
+                      fill="none"
+                      stroke="#B06000"
+                      strokeWidth={8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeOpacity={0.9}
+                    />
+                    <polyline
+                      points={exploratoryRoutes.suggestedBranch.polyStr}
+                      fill="none"
+                      stroke="#FBBC04"
+                      strokeWidth={5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <polyline
+                      points={exploratoryRoutes.suggestedBranch.polyStr}
+                      fill="none"
+                      stroke="#FFF8E1"
+                      strokeWidth={1.8}
+                      strokeDasharray="2 9"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                )}
+              </g>
+            )}
+
+            {/* ==============================================================
+                BLUE ROUTE: YOUR PERSONALIZED WALKING ROUTE (GOOGLE MAPS BLUE)
+               ============================================================== */}
+            {/* Completed personalized route segments */}
             {routeGeometry.completed.map((pts, i) => (
               <polyline
                 key={`done-${i}`}
                 points={pts}
                 fill="none"
-                stroke="var(--gem-border-strong)"
-                strokeWidth={2.5}
-                strokeDasharray="6 6"
-                strokeLinecap="round"
-                opacity={0.75}
-                pointerEvents="none"
-              />
-            ))}
-
-            {/* Upcoming route legs: 4px accent line */}
-            {routeGeometry.upcoming.map((pts, i) => (
-              <polyline
-                key={`up-${i}`}
-                points={pts}
-                fill="none"
-                stroke="var(--gem-accent)"
-                strokeWidth={4}
+                stroke="#8AB4F8"
+                strokeWidth={5}
+                strokeDasharray="7 7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                opacity={0.78}
                 pointerEvents="none"
               />
             ))}
 
-            {/* Direction chevrons every ~80px along the route */}
+            {/* Later upcoming personalized route segments (Google Maps cased blue) */}
+            {routeGeometry.upcoming.map((pts, i) => (
+              <g key={`up-${i}`} pointerEvents="none">
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke="#1557B0"
+                  strokeWidth={10}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity={0.9}
+                />
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke="#4285F4"
+                  strokeWidth={6.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            ))}
+
+            {/* Active next-stop walking leg (vivid Google Maps navigation blue) */}
+            {routeGeometry.activeLegPoly && (
+              <g pointerEvents="none">
+                <polyline
+                  points={routeGeometry.activeLegPoly}
+                  fill="none"
+                  stroke="#0D47A1"
+                  strokeWidth={11.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <polyline
+                  points={routeGeometry.activeLegPoly}
+                  fill="none"
+                  stroke="#1A73E8"
+                  strokeWidth={7.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            )}
+
+            {/* White directional walking chevrons along the blue route */}
             {routeGeometry.chevrons.map((ch, idx) => (
               <g
                 key={`chev-${idx}`}
@@ -1104,172 +1421,349 @@ export function IndoorMap({
                 pointerEvents="none"
               >
                 <path
-                  d="M -4.5,-4.5 L 5,0 L -4.5,4.5 Z"
-                  fill="var(--gem-accent)"
-                  stroke="var(--gem-map-ground)"
-                  strokeWidth="1.2"
+                  d="M -3.6,-3.6 L 4.2,0 L -3.6,3.6"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </g>
             ))}
 
-            {/* Stop Markers:
-                - Next stop: ONLY element with a halo
-                - Stop after next: solid
-                - All other upcoming stops: hairline outline
-                - Visited stops: muted, stay visible
-                - Must-see: ochre lock glyph at numeral size
-                - Labels ONLY on next two stops or the selected stop */}
+            {/* Google Maps-style floating ETA pill on the active blue leg */}
+            {routeGeometry.activeLegMid && legDirections && (
+              <g
+                transform={`translate(${routeGeometry.activeLegMid.x.toFixed(1)}, ${(routeGeometry.activeLegMid.y - 16).toFixed(1)})`}
+                pointerEvents="none"
+              >
+                <rect
+                  x={-42}
+                  y={-11}
+                  width={84}
+                  height={22}
+                  rx={11}
+                  fill="#FFFFFF"
+                  stroke="#1A73E8"
+                  strokeWidth="1.6"
+                />
+                <text
+                  x={0}
+                  y={3.6}
+                  textAnchor="middle"
+                  fontSize="10.5"
+                  fontWeight="700"
+                  fill="#1557B0"
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {legDirections.walkMinutes} min · {legDirections.totalMetres}m
+                </text>
+              </g>
+            )}
+
+            {/* ==============================================================
+                YELLOW SIDE-QUEST & EXPLORATORY DESTINATION PINS
+               ============================================================== */}
+            {showSideRoutes &&
+              exploratoryRoutes.caveBranches.map((branch) => (
+                <g
+                  key={`pin-${branch.id}`}
+                  transform={`translate(${branch.pinX.toFixed(1)}, ${branch.pinY.toFixed(1)})`}
+                  data-map-interactive="true"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Side quest: ${branch.title}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedStopArtifactId(null);
+                    setSelectedDiscoveryOpen(false);
+                    setSelectedZoneId(branch.id);
+                  }}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <circle
+                    r={11.5}
+                    fill={branch.cleared ? '#FEF7E0' : '#FBBC04'}
+                    stroke="#B06000"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={0}
+                    y={3.8}
+                    textAnchor="middle"
+                    fontSize="10.5"
+                    fontWeight="800"
+                    fill="#3E2723"
+                    pointerEvents="none"
+                  >
+                    {branch.cleared ? '✓' : '★'}
+                  </text>
+                  <g transform="translate(0, 15)" pointerEvents="none">
+                    <rect
+                      x={-26}
+                      y={0}
+                      width={52}
+                      height={15}
+                      rx={5}
+                      fill="#FEF7E0"
+                      stroke="#B06000"
+                      strokeWidth="0.9"
+                    />
+                    <text
+                      x={0}
+                      y={10.5}
+                      textAnchor="middle"
+                      fontSize="8.5"
+                      fontWeight="700"
+                      fill="#5D3A00"
+                    >
+                      {branch.shortLabel}
+                    </text>
+                  </g>
+                </g>
+              ))}
+
+            {showSideRoutes && exploratoryRoutes.suggestedBranch && (
+              <g
+                transform={`translate(${exploratoryRoutes.suggestedBranch.pinX.toFixed(1)}, ${exploratoryRoutes.suggestedBranch.pinY.toFixed(1)})`}
+                data-map-interactive="true"
+                role="button"
+                tabIndex={0}
+                aria-label={exploratoryRoutes.suggestedBranch.label}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedStopArtifactId(null);
+                  if (exploratoryRoutes.suggestedBranch?.isHook) {
+                    setSelectedZoneId(null);
+                    setSelectedDiscoveryOpen(true);
+                  } else {
+                    setSelectedDiscoveryOpen(false);
+                    setSelectedZoneId(exploratoryRoutes.suggestedBranch?.targetZoneId ?? 'gal-03');
+                  }
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <circle r={13} fill="#FBBC04" stroke="#B06000" strokeWidth="2.2" />
+                <text
+                  x={0}
+                  y={4}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="800"
+                  fill="#3E2723"
+                  pointerEvents="none"
+                >
+                  ✦
+                </text>
+                <g transform="translate(0, 16)" pointerEvents="none">
+                  <rect
+                    x={-48}
+                    y={0}
+                    width={96}
+                    height={17}
+                    rx={6}
+                    fill="#FEF7E0"
+                    stroke="#B06000"
+                    strokeWidth="1.1"
+                  />
+                  <text
+                    x={0}
+                    y={11.5}
+                    textAnchor="middle"
+                    fontSize="9"
+                    fontWeight="700"
+                    fill="#5D3A00"
+                  >
+                    {exploratoryRoutes.suggestedBranch.label}
+                  </text>
+                </g>
+              </g>
+            )}
+
+            {/* ==============================================================
+                BLUE ROUTE STOP PINS (GOOGLE MAPS RED TARGET + BLUE WAYPOINTS)
+               ============================================================== */}
             {routePoints.map((pt) => {
               const cx = pt.pos.x * PX_PER_METER;
               const cy = pt.pos.y * PX_PER_METER;
               const isNext = activeStopPoint?.stop.id === pt.stop.id && !pt.done;
               const isSecondNext = secondStopPoint?.stop.id === pt.stop.id && !pt.done;
               const isSelected = selectedStopArtifactId === pt.artifact.id;
-              const onSelectedFloor = pt.floor === floor;
               const showLabel = isNext || isSecondNext || isSelected;
               const labelText = shortArtifactLabel(pt.artifact.name);
-              const labelW = Math.max(76, labelText.length * 6.4 + 16);
+              const labelW = Math.max(82, labelText.length * 6.5 + 18);
 
               return (
-                <g
-                  key={pt.stop.id}
-                  transform={`translate(${cx}, ${cy})`}
-                  opacity={onSelectedFloor || isNext || isSelected ? 1 : 0.42}
-                >
-                  {/* Halo strictly on the next stop only */}
-                  {isNext && (
-                    <circle
-                      r={24}
-                      fill="var(--gem-accent)"
-                      fillOpacity={0.18}
-                      stroke="var(--gem-accent)"
-                      strokeWidth={1.6}
-                      strokeOpacity={0.55}
-                      pointerEvents="none"
-                    />
-                  )}
-
-                  <g
-                    data-map-interactive="true"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Stop ${pt.stop.order}: ${pt.artifact.name}${pt.stop.mustSee ? ', must-see' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedZoneId(null);
-                      setSelectedStopArtifactId(pt.artifact.id);
-                      setHintOpen(false);
-                      setPuzzleError(null);
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <circle
-                      r={isNext ? 15 : isSecondNext ? 13 : 12}
-                      fill={
-                        pt.done
-                          ? 'var(--gem-surface-alt)'
-                          : isNext
-                            ? 'var(--gem-accent)'
-                            : isSecondNext
-                              ? 'var(--gem-text)'
-                              : 'var(--gem-bg)'
-                      }
-                      stroke={
-                        pt.done
-                          ? 'var(--gem-border)'
-                          : isNext || isSecondNext
-                            ? 'var(--gem-bg)'
-                            : 'var(--gem-border-strong)'
-                      }
-                      strokeWidth={isNext ? 2.2 : 1.6}
-                    />
-
-                    {/* Stop numeral (tabular) or subtle check for visited */}
-                    {pt.done ? (
-                      <path
-                        d="M -4,0.3 L -1.2,3.2 L 4.4,-3"
-                        fill="none"
-                        stroke="var(--gem-text-muted)"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                <g key={pt.stop.id} transform={`translate(${cx}, ${cy})`}>
+                  {/* Next destination: Google Maps signature red teardrop pin */}
+                  {isNext ? (
+                    <g
+                      data-map-interactive="true"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Next stop ${pt.stop.order}: ${pt.artifact.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedZoneId(null);
+                        setSelectedDiscoveryOpen(false);
+                        setSelectedStopArtifactId(pt.artifact.id);
+                        setHintOpen(false);
+                        setPuzzleError(null);
+                      }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <circle
+                        r={24}
+                        fill="#1A73E8"
+                        fillOpacity={0.16}
+                        stroke="#1A73E8"
+                        strokeWidth={1.4}
+                        strokeOpacity={0.45}
                         pointerEvents="none"
                       />
-                    ) : (
+                      {/* Red Google Maps teardrop marker anchored at (0,0) */}
+                      <path
+                        d="M 0,2 C -11,-10 -15,-16 -15,-23 A 15,15 0 1 1 15,-23 C 15,-16 11,-10 0,2 Z"
+                        fill="#EA4335"
+                        stroke="#FFFFFF"
+                        strokeWidth="2.2"
+                      />
+                      <circle cx={0} cy={-23} r={7.5} fill="#FFFFFF" pointerEvents="none" />
                       <text
                         x={0}
-                        y={4}
+                        y={-19.2}
                         textAnchor="middle"
-                        fontSize={isNext ? 12 : 11}
-                        fontWeight={700}
-                        fill={
-                          isNext
-                            ? 'var(--gem-accent-text)'
-                            : isSecondNext
-                              ? 'var(--gem-bg)'
-                              : 'var(--gem-text)'
-                        }
+                        fontSize="11"
+                        fontWeight="800"
+                        fill="#B31412"
                         style={{ fontVariantNumeric: 'tabular-nums' }}
                         pointerEvents="none"
                       >
                         {pt.stop.order}
                       </text>
-                    )}
-
-                    {/* Must-see ochre lock glyph at numeral size */}
-                    {pt.stop.mustSee && (
-                      <g transform="translate(12, -12)" pointerEvents="none">
-                        <circle
-                          r={8}
-                          fill="var(--gem-bg)"
-                          stroke="var(--gem-warn)"
-                          strokeWidth="1.4"
-                        />
+                      {pt.stop.mustSee && (
+                        <g transform="translate(14, -33)" pointerEvents="none">
+                          <circle r={8} fill="#FFFFFF" stroke="var(--gem-warn)" strokeWidth="1.4" />
+                          <path
+                            d="M -2.5,-0.5 V -2.4 A 2.5 2.5 0 0 1 2.5,-2.4 V -0.5"
+                            fill="none"
+                            stroke="var(--gem-warn)"
+                            strokeWidth="1.4"
+                            strokeLinecap="round"
+                          />
+                          <rect x={-3.6} y={-0.6} width={7.2} height={5.4} rx={1.2} fill="var(--gem-warn)" />
+                        </g>
+                      )}
+                      {showLabel && (
+                        <g transform="translate(0, 10)" pointerEvents="none">
+                          <rect
+                            x={-labelW / 2}
+                            y={0}
+                            width={labelW}
+                            height={22}
+                            rx={7}
+                            fill="var(--gem-bg)"
+                            stroke="#EA4335"
+                            strokeWidth={1.4}
+                          />
+                          <text
+                            x={0}
+                            y={14.5}
+                            textAnchor="middle"
+                            fontSize={11}
+                            fontWeight={700}
+                            fill="var(--gem-text)"
+                          >
+                            {labelText}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  ) : (
+                    <g
+                      data-map-interactive="true"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Stop ${pt.stop.order}: ${pt.artifact.name}${pt.stop.mustSee ? ', must-see' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedZoneId(null);
+                        setSelectedDiscoveryOpen(false);
+                        setSelectedStopArtifactId(pt.artifact.id);
+                        setHintOpen(false);
+                        setPuzzleError(null);
+                      }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <circle
+                        r={isSecondNext ? 13 : 11.5}
+                        fill={pt.done ? '#E8F0FE' : '#FFFFFF'}
+                        stroke={pt.done ? '#8AB4F8' : '#1A73E8'}
+                        strokeWidth={isSecondNext ? 3 : 2.4}
+                      />
+                      {pt.done ? (
                         <path
-                          d="M -2.5,-0.5 V -2.4 A 2.5 2.5 0 0 1 2.5,-2.4 V -0.5"
+                          d="M -4,0.3 L -1.2,3.2 L 4.4,-3"
                           fill="none"
-                          stroke="var(--gem-warn)"
-                          strokeWidth="1.4"
+                          stroke="#1A73E8"
+                          strokeWidth="2.2"
                           strokeLinecap="round"
+                          strokeLinejoin="round"
+                          pointerEvents="none"
                         />
-                        <rect
-                          x={-3.6}
-                          y={-0.6}
-                          width={7.2}
-                          height={5.4}
-                          rx={1.2}
-                          fill="var(--gem-warn)"
-                        />
-                      </g>
-                    )}
-
-                    {/* Label strictly for next two stops or selected stop */}
-                    {showLabel && (
-                      <g transform={`translate(0, ${isNext ? 22 : 19})`} pointerEvents="none">
-                        <rect
-                          x={-labelW / 2}
-                          y={0}
-                          width={labelW}
-                          height={20}
-                          rx={6}
-                          fill="var(--gem-bg)"
-                          stroke={isNext ? 'var(--gem-accent)' : 'var(--gem-border-strong)'}
-                          strokeWidth={1.1}
-                        />
+                      ) : (
                         <text
                           x={0}
-                          y={13.5}
+                          y={4}
                           textAnchor="middle"
-                          fontSize={10.5}
-                          fontWeight={600}
-                          fill="var(--gem-text)"
+                          fontSize={11.5}
+                          fontWeight={800}
+                          fill="#1557B0"
+                          style={{ fontVariantNumeric: 'tabular-nums' }}
+                          pointerEvents="none"
                         >
-                          {labelText}
+                          {pt.stop.order}
                         </text>
-                      </g>
-                    )}
-                  </g>
+                      )}
+                      {pt.stop.mustSee && (
+                        <g transform="translate(11, -11)" pointerEvents="none">
+                          <circle r={7.5} fill="#FFFFFF" stroke="var(--gem-warn)" strokeWidth="1.4" />
+                          <path
+                            d="M -2.2,-0.5 V -2.2 A 2.2 2.2 0 0 1 2.2,-2.2 V -0.5"
+                            fill="none"
+                            stroke="var(--gem-warn)"
+                            strokeWidth="1.3"
+                            strokeLinecap="round"
+                          />
+                          <rect x={-3.3} y={-0.6} width={6.6} height={5} rx={1.1} fill="var(--gem-warn)" />
+                        </g>
+                      )}
+                      {showLabel && (
+                        <g transform="translate(0, 17)" pointerEvents="none">
+                          <rect
+                            x={-labelW / 2}
+                            y={0}
+                            width={labelW}
+                            height={20}
+                            rx={6}
+                            fill="var(--gem-bg)"
+                            stroke="#1A73E8"
+                            strokeWidth={1.1}
+                          />
+                          <text
+                            x={0}
+                            y={13.5}
+                            textAnchor="middle"
+                            fontSize={10.5}
+                            fontWeight={600}
+                            fill="var(--gem-text)"
+                          >
+                            {labelText}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  )}
                 </g>
               );
             })}
@@ -1283,39 +1777,40 @@ export function IndoorMap({
                   <circle
                     r={8}
                     fill="var(--gem-secondary)"
-                    stroke="var(--gem-bg)"
-                    strokeWidth={1.8}
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
                   />
-                  <circle r={2.6} fill="var(--gem-bg)" />
+                  <circle r={2.6} fill="#FFFFFF" />
                 </g>
               );
             })}
 
-            {/* Location dot: the single pulsing element in the app */}
+            {/* Google Maps-style pulsing blue location dot + directional heading cone */}
             <g
               transform={`translate(${playerPos.x * PX_PER_METER}, ${playerPos.y * PX_PER_METER})`}
               pointerEvents="none"
             >
               <g transform={`rotate(${headingDeg.toFixed(1)})`}>
                 <path
-                  d="M 0 0 L -18 -40 A 44 44 0 0 1 18 -40 Z"
-                  fill="var(--gem-text)"
-                  fillOpacity="0.16"
+                  d="M 0 0 L -22 -48 A 52 52 0 0 1 22 -48 Z"
+                  fill="#4285F4"
+                  fillOpacity="0.26"
                 />
               </g>
               <circle
-                r={18}
-                fill="none"
-                stroke="var(--gem-text)"
+                r={20}
+                fill="#4285F4"
+                fillOpacity="0.18"
+                stroke="#4285F4"
                 strokeWidth="1.5"
-                strokeOpacity="0.5"
+                strokeOpacity="0.55"
                 className="pdr-radar-svg"
               />
               <circle
-                r={8.5}
-                fill="var(--gem-text)"
-                stroke="var(--gem-bg)"
-                strokeWidth="2.5"
+                r={9.5}
+                fill="#1A73E8"
+                stroke="#FFFFFF"
+                strokeWidth="3"
               />
             </g>
           </svg>
@@ -1323,55 +1818,119 @@ export function IndoorMap({
       </div>
 
       {/* ===================================================================
-          OVERLAYS 1 & 2: TOP-LEFT SCALE BAR + 3-SEGMENT FLOOR CONTROL
+          TOP GOOGLE MAPS TURN-BY-TURN BANNER + FLOOR CONTROL
          =================================================================== */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-full max-w-[430px] px-gutter flex items-center justify-between gap-2 pointer-events-none">
-        {/* Overlay 1: Small scale bar, once, top-left */}
-        <div
-          aria-label={`Map scale ${scaleMeters} metres`}
-          className="pointer-events-auto rounded-control bg-bg border border-hairline-strong shadow-sheet px-2.5 py-2 flex items-center gap-2"
-        >
-          <span
-            className="block h-[2px] bg-ink border-x border-ink"
-            style={{ width: `${Math.min(72, Math.max(28, scaleBarPx))}px` }}
-            aria-hidden="true"
-          />
-          <span className="text-micro text-ink tabular-nums normal-case tracking-normal font-semibold">
-            {scaleMeters} m
-          </span>
-        </div>
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-full max-w-[430px] px-gutter space-y-2 pointer-events-none">
+        {legDirections && activeStopPoint && !allStopsDone && (
+          <div className="pointer-events-auto rounded-card bg-accent text-accent-ink shadow-sheet px-3.5 py-2.5 flex items-center gap-3">
+            <span className="w-9 h-9 rounded-control bg-bg/15 flex items-center justify-center shrink-0">
+              {legDirections.steps[0]?.maneuver === 'left' ? (
+                <ArrowBendUpLeft size={20} weight="bold" aria-hidden="true" />
+              ) : legDirections.steps[0]?.maneuver === 'right' ? (
+                <ArrowBendUpRight size={20} weight="bold" aria-hidden="true" />
+              ) : (
+                <ArrowUp size={20} weight="bold" aria-hidden="true" />
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-label font-semibold leading-snug truncate">
+                {legDirections.steps[0]?.instruction ?? `Walk to ${activeStopPoint.artifact.name}`}
+              </p>
+              <p className="text-micro normal-case tracking-normal opacity-85 truncate tabular-nums">
+                {legDirections.walkMinutes} min · {legDirections.totalMetres} m · Stop{' '}
+                {activeStopPoint.stop.order} ({activeStopPoint.artifact.name})
+              </p>
+            </div>
+          </div>
+        )}
 
-        {/* Overlay 2: 3-segment floor control, one row, always in the same place */}
-        <div
-          role="group"
-          aria-label="Select floor"
-          className="pointer-events-auto inline-flex rounded-control bg-bg border border-hairline-strong shadow-sheet p-0.5"
-        >
-          {FLOORS.map((f) => {
-            const active = floor === f.value;
-            return (
-              <button
-                key={f.value}
-                type="button"
-                aria-pressed={active}
-                aria-label={f.ariaLabel}
-                onClick={() => handleSelectFloor(f.value)}
-                className={`min-h-[40px] px-3 rounded-[10px] text-label font-medium cursor-pointer transition-colors duration-quiet ${
-                  active
-                    ? 'bg-accent text-accent-ink'
-                    : 'bg-transparent text-ink hover:bg-surface'
-                }`}
-              >
-                {f.shortLabel}
-              </button>
-            );
-          })}
+        <div className="flex items-center justify-between gap-2">
+          {/* Scale bar */}
+          <div
+            aria-label={`Map scale ${scaleMeters} metres`}
+            className="pointer-events-auto rounded-control bg-bg border border-hairline-strong shadow-sheet px-2.5 py-1.5 flex items-center gap-2"
+          >
+            <span
+              className="block h-[2px] bg-ink border-x border-ink"
+              style={{ width: `${Math.min(64, Math.max(24, scaleBarPx))}px` }}
+              aria-hidden="true"
+            />
+            <span className="text-micro text-ink tabular-nums normal-case tracking-normal font-semibold">
+              {scaleMeters} m
+            </span>
+          </div>
+
+          {/* 3-segment floor control */}
+          <div
+            role="group"
+            aria-label="Select floor"
+            className="pointer-events-auto inline-flex rounded-control bg-bg border border-hairline-strong shadow-sheet p-0.5"
+          >
+            {FLOORS.map((f) => {
+              const active = floor === f.value;
+              return (
+                <button
+                  key={f.value}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={f.ariaLabel}
+                  onClick={() => handleSelectFloor(f.value)}
+                  className={`min-h-[36px] px-2.5 rounded-[10px] text-label font-medium cursor-pointer transition-colors duration-quiet ${
+                    active
+                      ? 'bg-accent text-accent-ink'
+                      : 'bg-transparent text-ink hover:bg-surface'
+                  }`}
+                >
+                  {f.shortLabel}
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </div>
+
+      {/* Right-side Google Maps floating controls: Zoom + / -, Recenter, Galleries Map */}
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+        <button
+          type="button"
+          aria-label="Zoom in"
+          onClick={() => setZoomScale((z) => Math.min(2.2, Number((z + 0.18).toFixed(2))))}
+          className="w-10 h-10 rounded-control bg-bg border border-hairline-strong text-ink shadow-sheet flex items-center justify-center cursor-pointer"
+        >
+          <Plus size={18} weight="bold" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          onClick={() => setZoomScale((z) => Math.max(0.48, Number((z - 0.18).toFixed(2))))}
+          className="w-10 h-10 rounded-control bg-bg border border-hairline-strong text-ink shadow-sheet flex items-center justify-center cursor-pointer"
+        >
+          <Minus size={18} weight="bold" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Recenter on my location"
+          onClick={() => {
+            setFollowPlayer(true);
+            setCameraCenter(playerPos);
+          }}
+          className="w-10 h-10 rounded-control bg-bg border border-hairline-strong text-ink shadow-sheet flex items-center justify-center cursor-pointer"
+        >
+          <CrosshairSimple size={18} weight="regular" aria-hidden="true" />
+        </button>
+        <Link
+          href="/galleries?view=map"
+          aria-label="Open galleries heatmap floorplan"
+          title="Galleries & Heatmap"
+          className="w-10 h-10 rounded-control bg-bg border border-hairline-strong text-ink shadow-sheet flex items-center justify-center"
+        >
+          <MapTrifold size={18} weight="regular" aria-hidden="true" />
+        </Link>
       </div>
 
       {/* Transient toast (not a persistent overlay) */}
       {toast && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div className="absolute top-28 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
           <div className="px-3.5 py-1.5 rounded-pill bg-bg border border-hairline-strong text-label text-ink shadow-sheet">
             {toast}
           </div>
@@ -1379,10 +1938,54 @@ export function IndoorMap({
       )}
 
       {/* ===================================================================
-          OVERLAY 3: SINGLE BOTTOM CALL TO ACTION (strictly 1 card at a time)
+          BOTTOM ROUTE LEGEND (BLUE ROUTE + YELLOW SIDE QUESTS) + CTA CARD
          =================================================================== */}
-      <div className="absolute bottom-[68px] left-1/2 -translate-x-1/2 z-20 w-full max-w-[430px] px-gutter pointer-events-none">
-        {activePopupStop ? (
+      <div className="absolute bottom-[68px] left-1/2 -translate-x-1/2 z-20 w-full max-w-[430px] px-gutter pointer-events-none space-y-2">
+        {/* Compact route color key + toggle for yellow side-quest/exploratory routes */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="pointer-events-auto min-h-[36px] inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-bg border border-hairline-strong shadow-sheet text-label text-ink">
+            <span className="w-4 h-1.5 rounded-full bg-[#1A73E8] inline-block" aria-hidden="true" />
+            <span className="font-semibold">Your route</span>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showSideRoutes}
+            onClick={() => setShowSideRoutes((v) => !v)}
+            className={`pointer-events-auto min-h-[36px] inline-flex items-center gap-2 px-3 py-1.5 rounded-control border shadow-sheet text-label font-semibold cursor-pointer transition-colors duration-quiet ${
+              showSideRoutes
+                ? 'bg-bg text-ink border-[#B06000]'
+                : 'bg-surface text-ink-muted border-hairline'
+            }`}
+          >
+            <Sparkle
+              size={14}
+              weight={showSideRoutes ? 'fill' : 'regular'}
+              className="text-[#D97706]"
+              aria-hidden="true"
+            />
+            <span className="w-3.5 h-1.5 rounded-full bg-[#FBBC04] border border-[#B06000] inline-block" aria-hidden="true" />
+            <span>Side quests</span>
+          </button>
+        </div>
+
+        {selectedDiscoveryOpen && currentDiscoveryHook ? (
+          <div className="pointer-events-auto animate-sheet-in">
+            <DiscoveryHookCard
+              offer={currentDiscoveryHook}
+              onAccept={async (offer) => {
+                await acceptDiscoveryHook(offer);
+                setSelectedDiscoveryOpen(false);
+                flashToast(`Added ${offer.targetGalleryName} to your route`);
+              }}
+              onDecline={(offer) => {
+                declineDiscoveryHook(offer);
+                setSelectedDiscoveryOpen(false);
+              }}
+            />
+          </div>
+        ) : activePopupStop ? (
           <section
             aria-live="polite"
             className="pointer-events-auto rounded-card bg-bg border border-hairline-strong p-4 shadow-sheet space-y-3 animate-sheet-in"
@@ -1598,9 +2201,16 @@ export function IndoorMap({
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-label text-ink-muted">
-                  {ERA_META[selectedZone.era].years} ·{' '}
-                  {getCrowdBand(crowd?.galleries[selectedZone.galleryId]?.occupancy).label}
+                <p className="text-label text-ink-muted inline-flex items-center gap-1.5">
+                  <span>{ERA_META[selectedZone.era].years} ·</span>
+                  <span
+                    className="w-2 h-2 rounded-full inline-block shrink-0"
+                    style={{
+                      backgroundColor: getHeatmapTone(getZoneOccupancy(selectedZone, crowd)).dot,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span>{getHeatmapTone(getZoneOccupancy(selectedZone, crowd)).label}</span>
                 </p>
                 <h2 className="font-display text-subhead text-ink truncate">
                   {selectedZone.name}

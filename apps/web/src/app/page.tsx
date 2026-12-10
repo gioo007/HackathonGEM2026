@@ -3,7 +3,7 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, Ticket } from '@phosphor-icons/react';
+import { ArrowRight, Camera, Ticket } from '@phosphor-icons/react';
 import { LinkButton } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
 import { MUSEUM_HOURS } from '@/lib/museumHours';
@@ -56,13 +56,17 @@ function LandingContent() {
             </p>
           </header>
 
-          {/* Single primary action */}
+          {/* Primary action + 360° preview */}
           <div className="space-y-3">
             {hasActiveVisit ? (
               <>
                 <LinkButton href="/route" variant="primary" fullWidth>
                   <span>Open my plan</span>
                   <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                </LinkButton>
+                <LinkButton href="/map/site/3d" variant="secondary" fullWidth>
+                  <Camera size={17} weight="regular" aria-hidden="true" />
+                  <span>Preview in 360°</span>
                 </LinkButton>
                 <div className="flex items-center justify-between pt-1">
                   <Link
@@ -80,10 +84,16 @@ function LandingContent() {
                 </div>
               </>
             ) : (
-              <LinkButton href="/onboarding/theme" variant="primary" fullWidth>
-                <span>Plan my visit</span>
-                <ArrowRight size={16} weight="bold" aria-hidden="true" />
-              </LinkButton>
+              <>
+                <LinkButton href="/onboarding/theme" variant="primary" fullWidth>
+                  <span>Plan my visit</span>
+                  <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                </LinkButton>
+                <LinkButton href="/map/site/3d" variant="secondary" fullWidth>
+                  <Camera size={17} weight="regular" aria-hidden="true" />
+                  <span>Preview in 360°</span>
+                </LinkButton>
+              </>
             )}
           </div>
         </div>

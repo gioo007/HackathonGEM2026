@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Check,
   Clock,
@@ -20,11 +21,20 @@ import type { Floor } from '@/lib/types';
  * Museum Map & Galleries (/galleries) — Section 5.1 #5.
  * Browsable without profile. Supports List + Map view, crowd badges, and pinning galleries.
  */
-export default function GalleriesPage() {
+function GalleriesPageContent() {
+  const searchParams = useSearchParams();
   const { crowd, route, pinnedGalleries } = useJourney();
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'map'>(() =>
+    searchParams.get('view') === 'map' ? 'map' : 'list',
+  );
   const [floorFilter, setFloorFilter] = useState<'all' | Floor>('all');
   const [mapFloor, setMapFloor] = useState<Floor>(0);
+
+  useEffect(() => {
+    if (searchParams.get('view') === 'map') {
+      setViewMode('map');
+    }
+  }, [searchParams]);
 
   const visibleGalleries =
     floorFilter === 'all'
@@ -185,5 +195,13 @@ export default function GalleriesPage() {
         </LinkButton>
       </div>
     </div>
+  );
+}
+
+export default function GalleriesPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-body text-ink-muted">Loading galleries…</div>}>
+      <GalleriesPageContent />
+    </Suspense>
   );
 }

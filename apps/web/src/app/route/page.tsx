@@ -482,8 +482,8 @@ export default function RouteRevealPage() {
               <LinkButton href="/visit/ask" variant="tertiary" className="text-label px-0">
                 {isAr ? 'تعديل المسار' : STRINGS.visit.adjustRouteLabel}
               </LinkButton>
-              <LinkButton href="/visit" variant="tertiary" className="text-label px-0">
-                {isAr ? 'عرض الخريطة' : STRINGS.route.mapCta}
+              <LinkButton href="/galleries?view=map" variant="tertiary" className="text-label px-0">
+                {isAr ? 'عرض خريطة القاعات' : STRINGS.route.mapCta}
               </LinkButton>
               <LinkButton href="/onboarding/theme" variant="tertiary" className="text-label px-0">
                 {isAr ? 'إعدادات الزيارة' : 'Accessibility & pace'}
