@@ -21,14 +21,14 @@ export interface VirtualArtifactSpot {
 export type RoomScalePreset = 'compact' | 'hall';
 
 /**
- * Matches the exact 580x420 (29:21) aspect ratio of the official GEM brochure layout
+ * Matches the exact 560x658 true aspect ratio of the traced GEM building footprint
  * in `src/data/floorplan.ts`, so every normalized [nx, ny] coordinate maps 1:1 to meters.
  */
-export const BASE_HALL_WIDTH_M = 29;
-export const BASE_HALL_HEIGHT_M = 21;
+export const BASE_HALL_WIDTH_M = 28;
+export const BASE_HALL_HEIGHT_M = 32.9;
 
-/** Main Entrance / Atrium anchor (normalized ~[0.23, 0.89]) */
-export const START_ANCHOR_BASE: MeterPoint = { x: 6.67, y: 18.69 };
+/** Main Entrance / Grand Hall anchor (normalized ~[0.3203, 0.8233]) */
+export const START_ANCHOR_BASE: MeterPoint = { x: 8.97, y: 27.09 };
 
 export const ROOM_SCALE_CONFIG: Record<
   RoomScalePreset,

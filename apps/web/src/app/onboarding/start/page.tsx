@@ -2,35 +2,49 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Clock, Compass, MapPin } from '@phosphor-icons/react';
+import { Check } from '@phosphor-icons/react';
 import { OnboardingProgress } from '@/components/OnboardingProgress';
 import { Button, ErrorBanner } from '@/components/ui/Primitives';
+import { ENGAGEMENT_LIST } from '@/config/engagement';
+import { THEME_LIST } from '@/config/themes';
 import { useJourney } from '@/context/JourneyContext';
-import { STRINGS } from '@/lib/strings';
+import { requestMotionAndCompassPermission } from '@/lib/sensors';
+
+const SHORT_MODE_DESC: Record<string, string> = {
+  quiet: 'Just the route & map.',
+  curious: 'Route + short stories at each stop.',
+  playful: 'Live map quests, points & hidden caves.',
+};
 
 /**
- * Onboarding 3 of 3 — Hard cap screen (Section 5.2.1).
- * No name, age, needs, interests, quiz, or avatar asked here.
- * One primary button "Start my visit", and one quiet hook line underneath.
+ * Onboarding 3 of 3 — Compact Style Picker (Theme + Guide Mode) + Build My Route.
  */
-export default function OnboardingStartPage() {
+export default function OnboardingStyleStepPage() {
   const router = useRouter();
-  const { theme, themeConfig, engagement, engagementConfig, initVisitorAndRoute } =
-    useJourney();
+  const {
+    theme,
+    setTheme,
+    engagement,
+    setEngagement,
+    initVisitorAndRoute,
+  } = useJourney();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleStart() {
+  async function handleBuildRoute() {
+    // Request phone motion & compass permission synchronously on this tap (required by iOS Safari)
+    // so live indoor walking is already authorized when the route page and live map open.
+    const sensorPermPromise = requestMotionAndCompassPermission().catch(() => undefined);
     setSubmitting(true);
     setError(null);
     try {
-      await initVisitorAndRoute(theme, engagement);
+      await Promise.all([initVisitorAndRoute(theme, engagement), sensorPermPromise]);
       router.push('/route');
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Could not reach the server. Your default route is ready locally.',
+          : 'Could not reach the server. Your route is ready locally.',
       );
     } finally {
       setSubmitting(false);
@@ -38,49 +52,93 @@ export default function OnboardingStartPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col justify-between px-gutter py-5 gap-6">
-      <div className="space-y-6">
-        <OnboardingProgress step={3} />
+    <div className="flex-1 flex flex-col justify-between px-gutter py-4 gap-5">
+      <div className="space-y-5">
+        <OnboardingProgress step={3} backHref="/onboarding/engagement" />
 
-        <div className="space-y-2">
-          <h1 className="font-display text-display text-ink gem-double-rule">
-            {STRINGS.onboarding.startTitle}
+        <div>
+          <h1 className="font-display text-[1.6rem] leading-tight text-ink">
+            Pick your style
           </h1>
-          <p className="text-body text-ink-muted pt-2 max-w-[65ch]">
-            {STRINGS.onboarding.startDefaultsSummary}
+          <p className="text-[13px] text-ink-muted mt-1">
+            Switch look or mode anytime later.
           </p>
         </div>
 
-        {/* Clean architectural summary of defaults */}
-        <div className="rounded-card bg-surface border border-hairline p-4 space-y-3">
-          <div className="flex items-center gap-3">
-            <Clock size={20} weight="regular" className="text-ink shrink-0" aria-hidden="true" />
-            <div>
-              <p className="text-body text-ink font-medium">2 hours</p>
-              <p className="text-label text-ink-muted">Paced for scenic viewing, not rushing</p>
-            </div>
+        {/* Compact Theme Row */}
+        <section className="space-y-2">
+          <p className="text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
+            Look
+          </p>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Visual theme">
+            {THEME_LIST.map((item) => {
+              const selected = theme === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setTheme(item.id)}
+                  className={`min-h-[56px] px-2.5 py-2 rounded-control border flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors duration-quiet ${
+                    selected
+                      ? 'bg-surface border-gold shadow-soft'
+                      : 'bg-surface/60 border-hairline hover:bg-surface'
+                  }`}
+                >
+                  <div className="flex items-center gap-1" aria-hidden="true">
+                    {item.swatches.map((hex) => (
+                      <span
+                        key={hex}
+                        className="w-3 h-3 rounded-full border border-black/20"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-[13px] font-medium text-ink">{item.name}</span>
+                </button>
+              );
+            })}
           </div>
-          <div className="border-t border-hairline" />
-          <div className="flex items-center gap-3">
-            <MapPin size={20} weight="regular" className="text-ink shrink-0" aria-hidden="true" />
-            <div>
-              <p className="text-body text-ink font-medium">Starting at the Grand Hall</p>
-              <p className="text-label text-ink-muted">First stop: Ramses II at the entrance</p>
-            </div>
+        </section>
+
+        {/* Compact Guide Mode Rows */}
+        <section className="space-y-2">
+          <p className="text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
+            Experience
+          </p>
+          <div className="space-y-2" role="radiogroup" aria-label="Guide style">
+            {ENGAGEMENT_LIST.map((item) => {
+              const selected = engagement === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setEngagement(item.id)}
+                  className={`w-full text-left px-3.5 py-3 rounded-control border flex items-center justify-between gap-3 cursor-pointer transition-colors duration-quiet ${
+                    selected
+                      ? 'bg-accent text-accent-ink border-accent'
+                      : 'bg-surface text-ink border-hairline hover:bg-surface-alt'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold leading-tight">{item.name}</p>
+                    <p
+                      className={`text-[12px] mt-0.5 ${
+                        selected ? 'opacity-85' : 'text-ink-muted'
+                      }`}
+                    >
+                      {SHORT_MODE_DESC[item.id] ?? item.oneLine}
+                    </p>
+                  </div>
+                  {selected && <Check size={16} weight="bold" className="shrink-0" aria-hidden="true" />}
+                </button>
+              );
+            })}
           </div>
-          <div className="border-t border-hairline" />
-          <div className="flex items-center gap-3">
-            <Compass size={20} weight="regular" className="text-ink shrink-0" aria-hidden="true" />
-            <div>
-              <p className="text-body text-ink font-medium">
-                {themeConfig.name} · {engagementConfig.name}
-              </p>
-              <p className="text-label text-ink-muted">
-                {engagementConfig.oneLine}
-              </p>
-            </div>
-          </div>
-        </div>
+        </section>
 
         <ErrorBanner
           message={error}
@@ -89,14 +147,9 @@ export default function OnboardingStartPage() {
         />
       </div>
 
-      <div className="space-y-3 pt-2">
-        <Button fullWidth onClick={handleStart} disabled={submitting}>
-          {submitting ? 'Building your route...' : STRINGS.onboarding.startPrimaryCta}
-        </Button>
-        <p className="text-label text-ink-muted text-left">
-          {STRINGS.onboarding.startHookLine}
-        </p>
-      </div>
+      <Button fullWidth onClick={handleBuildRoute} disabled={submitting}>
+        {submitting ? 'Building your route...' : 'Build my route'}
+      </Button>
     </div>
   );
 }

@@ -53,9 +53,9 @@ export const ENGAGEMENTS: Record<Engagement, EngagementConfig> = {
   playful: {
     id: 'playful',
     name: 'Playful',
-    oneLine: 'Make it a game. Quests, points, fog.',
-    sampleLine: 'Quest unlocked: find the dyad. +25 points.',
-    defaultHomeMode: 'quests',
+    oneLine: 'Live map quests, points & hidden caves.',
+    sampleLine: 'Walk near Ramses II to pop up your first quest.',
+    defaultHomeMode: 'map',
     showQuestLayer: true,
     reframeQuestsAsNotes: false,
     showFog: true,

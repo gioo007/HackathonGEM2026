@@ -23,21 +23,25 @@ export default function RouteWhyPage() {
     (id) => INTEREST_OPTIONS.find((opt) => opt.id === id)?.label ?? id,
   );
 
+  const groupLabels: Record<string, string> = {
+    solo: 'Solo explorer',
+    couple: 'Friends / Couple',
+    family: 'Family & Kids',
+    group: 'Group visit',
+  };
+
   const inputs = [
     {
       icon: Sparkle,
-      label: 'Interests used',
+      label: 'Your interests',
       value: interestLabels.join(', '),
-      detail:
-        visitor?.interests.length === 1 && visitor.interests[0] === 'highlights'
-          ? 'Default highlights used so you could start in under 20 seconds. Personalize anytime in Profile.'
-          : 'Weighted toward the topics you chose in your profile.',
+      detail: 'Directly weighted from your setup choices to pick the most relevant galleries and stories.',
     },
     {
       icon: Clock,
-      label: 'Time available',
-      value: `${visitor?.timeAvailableMinutes ?? 120} minutes`,
-      detail: 'Balances viewing time and walking transitions so you never sprint past major works.',
+      label: 'Time & group',
+      value: `${visitor?.timeAvailableMinutes ?? 120} min · ${groupLabels[visitor?.groupType ?? 'solo'] ?? 'Solo'}${visitor?.isReturning ? ' · Returning' : ' · First visit'}`,
+      detail: 'Balances viewing time and walking transitions so you realistically enjoy every stop.',
     },
     {
       icon: ShieldCheck,
@@ -45,7 +49,7 @@ export default function RouteWhyPage() {
       value:
         visitor && visitor.needs.length > 0
           ? visitor.needs.join(', ')
-          : 'Standard step-free friendly defaults',
+          : 'Standard step-free friendly',
       detail:
         route?.accessibilityNote ??
         'All main galleries include step-free lift links and bench niches along the route.',

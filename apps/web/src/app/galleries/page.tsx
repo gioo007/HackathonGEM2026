@@ -181,7 +181,7 @@ export default function GalleriesPage() {
 
       <div className="px-gutter pt-2">
         <LinkButton href="/onboarding/theme" variant="primary" fullWidth>
-          Do the 20-second setup now
+          Plan my visit
         </LinkButton>
       </div>
     </div>

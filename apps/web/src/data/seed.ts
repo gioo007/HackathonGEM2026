@@ -629,20 +629,20 @@ export const ARRIVAL_GATE_MAP: Record<ArrivalMode, string> = {
 };
 
 export const SEED_FACILITIES: Facility[] = [
-  { id: 'fac-wc-m-0', type: 'toilet', label: "Men's restroom · Grand Hall North", floor: 0, point: [0.22, 0.34], accessible: true },
-  { id: 'fac-wc-w-0', type: 'toilet', label: "Women's restroom · Grand Hall North", floor: 0, point: [0.27, 0.34], accessible: true },
-  { id: 'fac-wc-acc-0', type: 'toilet-accessible', label: 'Accessible restroom · Grand Hall & Caves', floor: 0, point: [0.33, 0.34], accessible: true },
-  { id: 'fac-seat-0', type: 'seating', label: 'Quiet limestone benches · Cave 1 Alcove', floor: 0, point: [0.56, 0.31], accessible: true },
-  { id: 'fac-meet-0', type: 'meeting-point', label: 'Assembly point A · Palm Court', floor: 0, point: [0.38, 0.66], accessible: true },
-  { id: 'fac-exit-0', type: 'exit', label: 'Emergency & main exit · North-1', floor: 0, point: [0.13, 0.42], accessible: true },
-  { id: 'fac-clinic-0', type: 'clinic', label: 'First Aid Clinic & Ambulance Bay', floor: 0, point: [0.18, 0.69], accessible: true },
-  { id: 'fac-sec-0', type: 'security', label: 'Security & Lost Child Desk', floor: 0, point: [0.16, 0.56], accessible: true },
-  { id: 'fac-rest-0', type: 'restaurant', label: "Khufu's Terrace Café", floor: 0, point: [0.74, 0.78], accessible: true },
-  { id: 'fac-shop-0', type: 'shop', label: 'GEM Official Souvenir Shop', floor: 0, point: [0.42, 0.80], accessible: true },
-  { id: 'fac-wc-acc-1', type: 'toilet-accessible', label: 'Accessible restroom · Level 1 Lift Hub', floor: 1, point: [0.46, 0.49], accessible: true },
-  { id: 'fac-seat-1', type: 'seating', label: 'Gallery 3 quiet rest benches', floor: 1, point: [0.64, 0.78], accessible: true },
-  { id: 'fac-wc-acc-2', type: 'toilet-accessible', label: 'Accessible restroom · Level 2 Vista', floor: 2, point: [0.54, 0.58], accessible: true },
-  { id: 'fac-exit-2', type: 'exit', label: 'Emergency exit · East Staircase 2', floor: 2, point: [0.89, 0.38], accessible: true },
+  { id: 'fac-wc-m-0', type: 'toilet', label: "Men's restroom · Grand Hall", floor: 0, point: [0.30, 0.79], accessible: true },
+  { id: 'fac-wc-w-0', type: 'toilet', label: "Women's restroom · Grand Hall", floor: 0, point: [0.39, 0.81], accessible: true },
+  { id: 'fac-wc-acc-0', type: 'toilet-accessible', label: 'Accessible restroom · Grand Hall', floor: 0, point: [0.34, 0.77], accessible: true },
+  { id: 'fac-seat-0', type: 'seating', label: 'Quiet limestone benches · Atrium', floor: 0, point: [0.44, 0.66], accessible: true },
+  { id: 'fac-meet-0', type: 'meeting-point', label: 'Assembly point · Hanging Obelisk Plaza', floor: 0, point: [0.18, 0.44], accessible: true },
+  { id: 'fac-exit-0', type: 'exit', label: 'Main entrance & exit · Grand Hall', floor: 0, point: [0.26, 0.84], accessible: true },
+  { id: 'fac-clinic-0', type: 'clinic', label: 'First Aid Clinic · Atrium West', floor: 0, point: [0.27, 0.76], accessible: true },
+  { id: 'fac-sec-0', type: 'security', label: 'Security & Information Desk', floor: 0, point: [0.29, 0.82], accessible: true },
+  { id: 'fac-rest-0', type: 'restaurant', label: 'Atrium Cafés & Dining Promenade', floor: 0, point: [0.45, 0.77], accessible: true },
+  { id: 'fac-shop-0', type: 'shop', label: 'GEM Official Souvenir Shop', floor: 0, point: [0.41, 0.81], accessible: true },
+  { id: 'fac-wc-acc-1', type: 'toilet-accessible', label: 'Accessible restroom · Grand Staircase L1', floor: 1, point: [0.41, 0.67], accessible: true },
+  { id: 'fac-seat-1', type: 'seating', label: 'Gallery 06 quiet rest benches', floor: 1, point: [0.51, 0.56], accessible: true },
+  { id: 'fac-wc-acc-2', type: 'toilet-accessible', label: 'Accessible restroom · Main Galleries', floor: 2, point: [0.52, 0.38], accessible: true },
+  { id: 'fac-exit-2', type: 'exit', label: 'Emergency exit · Pyramids Steps', floor: 2, point: [0.59, 0.25], accessible: true },
 ];
 
 export const SEED_PROGRAMMES: Programme[] = [

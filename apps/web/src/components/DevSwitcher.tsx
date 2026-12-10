@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { SlidersHorizontal, X, ArrowCounterClockwise } from '@phosphor-icons/react';
 import { ENGAGEMENT_LIST } from '@/config/engagement';
 import { THEME_LIST } from '@/config/themes';
@@ -16,6 +16,14 @@ import { useJourney } from '@/context/JourneyContext';
 export function DevSwitcher() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  const isFullMap = pathname === '/visit';
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener('gem:open-demo', onOpen);
+    return () => window.removeEventListener('gem:open-demo', onOpen);
+  }, []);
   const {
     theme,
     setTheme,
@@ -31,20 +39,22 @@ export function DevSwitcher() {
 
   return (
     <>
-      <div className="print:hidden flex items-center justify-between gap-2 px-gutter py-1.5 bg-surface/70 border-b border-hairline text-[12px]">
-        <span className="uppercase tracking-[0.12em] text-ink-muted font-medium truncate">
-          Grand Egyptian Museum
-        </span>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open demo controls"
-          className="min-h-[32px] px-2.5 rounded-full bg-bg border border-hairline-strong text-ink text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-surface-alt cursor-pointer shrink-0 whitespace-nowrap"
-        >
-          <SlidersHorizontal size={14} weight="regular" aria-hidden="true" />
-          <span>Demo</span>
-        </button>
-      </div>
+      {!isFullMap && (
+        <div className="print:hidden flex items-center justify-between gap-2 px-gutter py-1 bg-surface/60 border-b border-hairline text-[11px]">
+          <span className="uppercase tracking-[0.12em] text-ink-muted font-medium truncate">
+            GEM
+          </span>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open demo controls"
+            className="min-h-[28px] px-2.5 rounded-full bg-bg border border-hairline-strong text-ink text-[11px] font-medium inline-flex items-center gap-1 hover:bg-surface-alt cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <SlidersHorizontal size={13} weight="regular" aria-hidden="true" />
+            <span>Demo</span>
+          </button>
+        </div>
+      )}
 
       {open && (
         <div

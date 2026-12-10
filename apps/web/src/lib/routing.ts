@@ -1,5 +1,6 @@
 import { SEED_ARTIFACTS, SEED_GALLERIES, SEED_QUESTS } from '@/data/seed';
 import type { CrowdSnapshot, Route, Stop, Visitor } from '@/lib/types';
+import { walkLegBetween } from '@/data/galleryGraph';
 
 /**
  * Client-side scenic routing engine (Section 9 & 10).
@@ -86,14 +87,20 @@ export function generateScenicRoute(params: {
   const excluded = new Set(params.excludedArtifactIds ?? []);
   const interests = visitor.interests.length > 0 ? visitor.interests : ['highlights'];
   const isQuietRoute = visitor.needs.includes('lowSensory');
+  const needsStepFree =
+    visitor.needs.includes('wheelchair') ||
+    visitor.needs.includes('stepFree') ||
+    visitor.needs.includes('avoidStairs');
 
-  // Score candidate artifacts
+  // Score candidate artifacts using real visitor answers: interests, group, returning status, needs, and pinned galleries
   const preferredSet = new Set<string>();
   for (const tag of interests) {
     for (const id of INTEREST_ARTIFACT_MAP[tag] ?? []) {
       preferredSet.add(id);
     }
   }
+  const familySet = new Set(INTEREST_ARTIFACT_MAP.family ?? []);
+  const hiddenGemsSet = new Set(INTEREST_ARTIFACT_MAP['quiet-gems'] ?? []);
 
   // Always start with Ramses II (Stop 1 never reordered)
   const ramses = SEED_ARTIFACTS.find((a) => a.id === 'art-ramses-ii')!;
@@ -103,33 +110,46 @@ export function generateScenicRoute(params: {
     return true;
   });
 
-  // Sort by interest match + must-see + quiet preference + pinned galleries
+  // Sort by interest match + group + returning + must-see + quiet preference + pinned galleries
   const pinned = new Set(params.pinnedGalleryIds ?? []);
   const scored = [...others].sort((a, b) => {
     const scoreOf = (art: typeof a) => {
       let s = 0;
-      if (art.mustSee) s += 4;
-      if (preferredSet.has(art.id)) s += 5;
-      if (pinned.has(art.galleryId)) s += 6;
+      if (preferredSet.has(art.id)) s += 8;
+      if (pinned.has(art.galleryId)) s += 7;
+      if (visitor.groupType === 'family' && familySet.has(art.id)) s += 5;
+      if (visitor.isReturning) {
+        if (hiddenGemsSet.has(art.id)) s += 6;
+        if (!art.mustSee) s += 3;
+      } else if (art.mustSee) {
+        s += 4;
+      }
       const gal = SEED_GALLERIES.find((g) => g.id === art.galleryId);
-      if (isQuietRoute && gal?.accessibility.quiet) s += 5;
+      if (isQuietRoute && gal?.accessibility.quiet) s += 6;
       if (isQuietRoute && gal && !gal.accessibility.quiet) s -= 2;
+      if (visitor.needs.includes('avoidStairs') && gal?.accessibility.seating) s += 2;
       return s;
     };
     return scoreOf(b) - scoreOf(a);
   });
 
-  // Pack stops within time budget (aim for 5-8 stops on 120m, 3 stops on 30m)
+  // Pack stops realistically to match the visitor's available time budget
   const chosen = [ramses];
-  let minutesUsed = ramses.minutes + 4;
-  const maxStops = budget <= 35 ? 3 : budget <= 60 ? 5 : 7;
+  // The visitor starts in the Grand Hall, where the first stop is: no walk to reach it.
+  let minutesUsed = ramses.minutes;
+  let lastGalleryId = ramses.galleryId;
+  const maxStops =
+    budget <= 45 ? 3 : budget <= 65 ? 4 : budget <= 95 ? 5 : budget <= 130 ? 6 : 8;
 
   for (const art of scored) {
     if (chosen.length >= maxStops) break;
-    const walkMin = 4;
-    if (minutesUsed + art.minutes + walkMin <= budget + 8) {
+    const walkMin = walkLegBetween(lastGalleryId, art.galleryId, {
+      stepFreeOnly: needsStepFree,
+    }).minutes;
+    if (minutesUsed + art.minutes + walkMin <= budget + 10) {
       chosen.push(art);
       minutesUsed += art.minutes + walkMin;
+      lastGalleryId = art.galleryId;
     }
   }
 
@@ -164,8 +184,14 @@ export function generateScenicRoute(params: {
     const promotedGallery = SEED_GALLERIES.find((g) => g.id === promotedArt.galleryId);
 
     // Estimate pushed arrival clock
-    const calmDuration =
-      ramses.minutes + calmStops.reduce((sum, item) => sum + item.minutes + 4, 0);
+    const calmDuration = calmStops.reduce((sum, item, index) => {
+      const previousGalleryId = index === 0 ? ramses.galleryId : calmStops[index - 1]!.galleryId;
+      return (
+        sum +
+        walkLegBetween(previousGalleryId, item.galleryId, { stepFreeOnly: needsStepFree }).minutes +
+        item.minutes
+      );
+    }, ramses.minutes);
     const pushedClock = formatClock(startClock + calmDuration);
 
     rerouteReason = `${movedGallery?.name ?? 'Gallery 4'} is busy right now, so we moved it to ${pushedClock} and put ${promotedGallery?.name ?? 'the Grand Staircase'} first.`;
@@ -176,8 +202,12 @@ export function generateScenicRoute(params: {
   let totalWalkMetres = 0;
 
   const stops: Stop[] = finalArtifacts.map((art, index) => {
-    const walkMin = index === 0 ? 0 : index === 1 ? 3 : 4;
-    totalWalkMetres += walkMin * 65;
+    const previousArt = index === 0 ? null : finalArtifacts[index - 1]!;
+    const leg = previousArt
+      ? walkLegBetween(previousArt.galleryId, art.galleryId, { stepFreeOnly: needsStepFree })
+      : { minutes: 0, metres: 0 };
+    const walkMin = leg.minutes;
+    totalWalkMetres += leg.metres;
     cursorMin += walkMin;
     const stopStart = formatClock(cursorMin);
     cursorMin += art.minutes;
@@ -221,7 +251,7 @@ export function generateScenicRoute(params: {
       visitorId: visitor.id,
       stops,
       totalMinutes,
-      walkingMetres: Math.max(180, totalWalkMetres),
+      walkingMetres: totalWalkMetres,
       explainer,
       explainerLong,
       crowdStatus: crowd.status,

@@ -74,30 +74,30 @@ export function HelpDock({
     <>
       <nav
         aria-label="Help and museum facilities"
-        className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-full max-w-[430px] bg-bg border-t border-hairline px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-full max-w-[430px] bg-bg/95 backdrop-blur-md border-t border-hairline px-2.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))]"
       >
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           <DockButton
-            icon={<Toilet size={20} weight="regular" aria-hidden="true" />}
+            icon={<Toilet size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.toilets}
             active={openCategory === 'toilets' || isFiltered(['toilet', 'toilet-accessible'])}
             onClick={() => openDock('toilets', ['toilet', 'toilet-accessible'])}
           />
           <DockButton
-            icon={<Armchair size={20} weight="regular" aria-hidden="true" />}
+            icon={<Armchair size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.rest}
             active={openCategory === 'rest' || isFiltered(['seating', 'restaurant', 'meeting-point'])}
             onClick={() => openDock('rest', ['seating', 'restaurant', 'meeting-point'])}
           />
           <DockButton
-            icon={<FirstAid size={20} weight="regular" aria-hidden="true" />}
+            icon={<FirstAid size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.help}
             urgent
             active={openCategory === 'clinic' || isFiltered(['clinic', 'security'])}
             onClick={() => openDock('clinic', ['clinic', 'security'])}
           />
           <DockButton
-            icon={<SignOut size={20} weight="regular" aria-hidden="true" />}
+            icon={<SignOut size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.exits}
             urgent
             active={openCategory === 'exits' || isFiltered(['exit'])}
@@ -264,7 +264,7 @@ function DockButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`min-h-[48px] rounded-control flex flex-col items-center justify-center gap-0.5 border transition-colors duration-quiet cursor-pointer ${
+      className={`min-h-[42px] rounded-control flex flex-col items-center justify-center gap-0.5 border transition-colors duration-quiet cursor-pointer ${
         active
           ? 'bg-accent text-accent-ink border-accent'
           : urgent
@@ -273,7 +273,7 @@ function DockButton({
       }`}
     >
       {icon}
-      <span className="text-[12px] leading-tight font-medium">{label}</span>
+      <span className="text-[11px] leading-tight font-medium">{label}</span>
     </button>
   );
 }
