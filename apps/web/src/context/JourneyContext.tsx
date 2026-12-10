@@ -8,6 +8,8 @@ import {
   getCachedMockState,
   getDevFlags,
   getLevelMeta,
+  joinTutankhamunViewingQueue,
+  leaveTutankhamunViewingQueue,
   resetMockSession,
   resetToOpeningDemoState,
   setDevFlags,
@@ -29,6 +31,7 @@ import type {
   Route,
   TextScale,
   ThemeId,
+  TutankhamunQueueTicket,
   Visitor,
   VisitorLevel,
   VisitorNeed,
@@ -88,6 +91,7 @@ interface JourneyContextValue {
   declinedHookIds: string[];
   acceptedHookIds: string[];
   currentDiscoveryHook: DiscoveryHookClientOffer | null;
+  tutankhamunQueue: TutankhamunQueueTicket | null;
 
   theme: ThemeId;
   themeConfig: ThemeConfig;
@@ -145,6 +149,8 @@ interface JourneyContextValue {
   unlockVoucher: (tierId: string) => Promise<Voucher | null>;
   pinGallery: (galleryId: string) => void;
   pinProgramme: (programmeId: string) => void;
+  joinTutankhamunQueue: () => void;
+  leaveTutankhamunQueue: () => void;
   resetDemo: () => Promise<void>;
 }
 
@@ -189,6 +195,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [pinnedProgrammes, setPinnedProgrammes] = useState<string[]>([]);
   const [declinedHookIds, setDeclinedHookIds] = useState<string[]>([]);
   const [acceptedHookIds, setAcceptedHookIds] = useState<string[]>([]);
+  const [tutankhamunQueue, setTutankhamunQueue] = useState<TutankhamunQueueTicket | null>(null);
   const [flags, setFlags] = useState<DevFlags>(getDevFlags());
 
   const [levelUpBanner, setLevelUpBanner] = useState<VisitorLevel | null>(null);
@@ -208,6 +215,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setPinnedProgrammes(cached.pinnedProgrammes);
     setDeclinedHookIds(cached.declinedHookIds);
     setAcceptedHookIds(cached.acceptedHookIds);
+    setTutankhamunQueue(cached.tutankhamunQueue ?? null);
   }, []);
 
   // Hydrate from localStorage on mount + register online/offline listeners + SW
@@ -641,6 +649,26 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setPinnedProgrammes(togglePinnedProgramme(programmeId));
   }, []);
 
+  const joinTutankhamunQueue = useCallback(() => {
+    const tutStop = route?.stops.find((s) => s.galleryId === 'gal-tutankhamun');
+    const occ = crowd?.galleries['gal-tutankhamun']?.occupancy ?? 0.65;
+    const ticket = joinTutankhamunViewingQueue({
+      occupancy: occ,
+      crowdStatus: crowd?.status ?? 'estimated',
+      plannedStartTime: tutStop?.startTime ?? route?.stops[0]?.startTime,
+    });
+    setTutankhamunQueue(ticket);
+    setAriaAnnouncement(
+      `Joined Tutankhamun viewing queue. Ticket ${ticket.ticketCode}, estimated return window ${ticket.returnWindow}.`,
+    );
+  }, [route, crowd]);
+
+  const leaveTutankhamunQueue = useCallback(() => {
+    leaveTutankhamunViewingQueue();
+    setTutankhamunQueue(null);
+    setAriaAnnouncement('Left the Tutankhamun viewing queue.');
+  }, []);
+
   const resetDemo = useCallback(async () => {
     resetMockSession();
     setPrefs(DEFAULT_PREFS);
@@ -690,6 +718,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       declinedHookIds,
       acceptedHookIds,
       currentDiscoveryHook,
+      tutankhamunQueue,
       theme: prefs.theme,
       themeConfig,
       engagement: prefs.engagement,
@@ -728,6 +757,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       unlockVoucher,
       pinGallery,
       pinProgramme,
+      joinTutankhamunQueue,
+      leaveTutankhamunQueue,
       resetDemo,
     }),
     [
@@ -750,6 +781,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       declinedHookIds,
       acceptedHookIds,
       currentDiscoveryHook,
+      tutankhamunQueue,
       prefs,
       themeConfig,
       engagementConfig,
@@ -780,6 +812,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       unlockVoucher,
       pinGallery,
       pinProgramme,
+      joinTutankhamunQueue,
+      leaveTutankhamunQueue,
       resetDemo,
     ],
   );

@@ -25,6 +25,7 @@ import {
 } from '@phosphor-icons/react';
 import { DiscoveryHookCard } from '@/components/DiscoveryHookCard';
 import { ProfileSheet } from '@/components/ProfileSheet';
+import { TutankhamunQueueControl } from '@/components/TutankhamunQueueControl';
 import { MustSeeTag } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
 import {
@@ -1415,6 +1416,10 @@ export function IndoorMap({
                 <X size={18} weight="regular" aria-hidden="true" />
               </button>
             </div>
+
+            {activePopupStop.stop.galleryId === 'gal-tutankhamun' && (
+              <TutankhamunQueueControl variant="compact" />
+            )}
 
             {!activePopupStop.done ? (
               <div className="space-y-3">

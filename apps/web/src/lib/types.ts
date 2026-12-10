@@ -306,5 +306,15 @@ export interface CrowdProvider {
   getSnapshot(): Promise<CrowdSnapshot>;
 }
 
+export interface TutankhamunQueueTicket {
+  ticketCode: string;
+  galleryId: 'gal-tutankhamun';
+  joinedAt: string;
+  estimatedWaitMinutes: number;
+  returnWindow: string;
+  aheadCount: number;
+  crowdStatus: 'live' | 'estimated' | 'simulated' | 'unavailable';
+}
+
 export type ArrivalMode = 'taxi' | 'uber' | 'car' | 'bus' | 'metro';
 export type TextScale = 'normal' | 'large' | 'xlarge';

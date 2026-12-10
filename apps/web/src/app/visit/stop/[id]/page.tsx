@@ -14,6 +14,7 @@ import {
 import { DiscoveryHookCard } from '@/components/DiscoveryHookCard';
 import { HelpDock } from '@/components/HelpDock';
 import { StopAudioPlayer } from '@/components/StopAudioPlayer';
+import { TutankhamunQueueControl } from '@/components/TutankhamunQueueControl';
 import {
   BackBar,
   Button,
@@ -161,6 +162,11 @@ function StopDetailContent({ id }: { id: string }) {
 
         {/* Beat 6 — Integrated offline audio guide for this stop */}
         <StopAudioPlayer artifactId={artifact.id} visitor={visitor} />
+
+        {/* Virtual viewing queue for Tutankhamun Galleries */}
+        {artifact.galleryId === 'gal-tutankhamun' && (
+          <TutankhamunQueueControl variant="panel" />
+        )}
 
         {/* Curatorial notes driven by engagement level */}
         {engagementConfig.copyDensity === 'terse' && (

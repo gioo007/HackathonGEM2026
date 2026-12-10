@@ -9,6 +9,7 @@ import {
   Wheelchair,
 } from '@phosphor-icons/react';
 import { DiscoveryHookCard } from '@/components/DiscoveryHookCard';
+import { TutankhamunQueueControl } from '@/components/TutankhamunQueueControl';
 import {
   ErrorBanner,
   LinkButton,
@@ -441,6 +442,12 @@ export default function RouteRevealPage() {
                         </p>
                       </div>
                     </Link>
+
+                    {/* Virtual queue action shown once for the Tutankhamun Galleries */}
+                    {stop.galleryId === 'gal-tutankhamun' &&
+                      route.stops.findIndex((s) => s.galleryId === 'gal-tutankhamun') === idx && (
+                        <TutankhamunQueueControl variant="inline" lang={lang} />
+                      )}
                   </li>
                 );
               })}

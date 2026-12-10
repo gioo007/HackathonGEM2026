@@ -33,6 +33,7 @@ import type {
   ReplanSummary,
   Route,
   ThemeId,
+  TutankhamunQueueTicket,
   Visitor,
   VisitorLevel,
   Voucher,
@@ -67,6 +68,7 @@ interface MockDbState {
   pinnedProgrammes: string[];
   declinedHookIds: string[];
   acceptedHookIds: string[];
+  tutankhamunQueue: TutankhamunQueueTicket | null;
   feedbackSubmitted: boolean;
 }
 
@@ -127,6 +129,7 @@ function emptyDb(): MockDbState {
     pinnedProgrammes: [],
     declinedHookIds: [],
     acceptedHookIds: [],
+    tutankhamunQueue: null,
     feedbackSubmitted: false,
   };
 }
@@ -246,6 +249,67 @@ export async function resetToOpeningDemoState(): Promise<{
   });
   const crowd = await api.getCrowdSnapshot();
   return { visitor, route, crowd };
+}
+
+export function estimateTutankhamunQueueWait(occupancy: number): {
+  waitMinutes: number;
+  aheadCount: number;
+} {
+  if (occupancy >= 0.75) {
+    return { waitMinutes: 30, aheadCount: 42 };
+  }
+  if (occupancy >= 0.55) {
+    return { waitMinutes: 18, aheadCount: 24 };
+  }
+  return { waitMinutes: 8, aheadCount: 10 };
+}
+
+function parseClockMinutes(clock?: string): number {
+  if (!clock) return 10 * 60 + 30;
+  const match = clock.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return 10 * 60 + 30;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function formatClockHHMM(totalMin: number): string {
+  const clamped = ((totalMin % (24 * 60)) + 24 * 60) % (24 * 60);
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+export function joinTutankhamunViewingQueue(params: {
+  occupancy: number;
+  crowdStatus: CrowdSnapshot['status'];
+  plannedStartTime?: string;
+}): TutankhamunQueueTicket {
+  const db = loadDb();
+  if (db.tutankhamunQueue) {
+    return db.tutankhamunQueue;
+  }
+  const { waitMinutes, aheadCount } = estimateTutankhamunQueueWait(params.occupancy);
+  const baseClock = parseClockMinutes(params.plannedStartTime);
+  const returnStart = baseClock + waitMinutes;
+  const returnEnd = returnStart + 15;
+  const seedNum = 100 + ((aheadCount + (db.route?.stops.length ?? 4)) % 89);
+  const ticket: TutankhamunQueueTicket = {
+    ticketCode: `TK-${seedNum}`,
+    galleryId: 'gal-tutankhamun',
+    joinedAt: new Date().toISOString(),
+    estimatedWaitMinutes: waitMinutes,
+    returnWindow: `${formatClockHHMM(returnStart)}–${formatClockHHMM(returnEnd)}`,
+    aheadCount,
+    crowdStatus: params.crowdStatus,
+  };
+  db.tutankhamunQueue = ticket;
+  saveDb(db);
+  return ticket;
+}
+
+export function leaveTutankhamunViewingQueue(): void {
+  const db = loadDb();
+  db.tutankhamunQueue = null;
+  saveDb(db);
 }
 
 export function togglePinnedGallery(galleryId: string): string[] {
