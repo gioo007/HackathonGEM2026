@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your GEM, Your Way — 5-Minute Pitch Deck (Hack Team 298)</title>
+
+    <!-- Google Fonts: Distinctive Editorial Serif + Geometric Sans + Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (THEME)
+           Preserves the Brown, Gold & Crimson Egyptian
+           editorial identity of the Canva deck.
+           =========================================== */
+        :root {
+            --stage-bg: #16110d;
+            --slide-bg: #FBF0C4;
+            --slide-bg-deep: #F4E2A4;
+            --card-cream: #FFFDF3;
+            --ink-brown: #5E4229;
+            --ink-dark: #3B2818;
+            --ink-muted: #7C5E42;
+            --crimson: #9A1B30;
+            --crimson-deep: #7A1324;
+            --gold: #C89B3C;
+            --gold-bright: #E5BD63;
+            --emerald: #1B6B52;
+            --white: #FFFFFF;
+
+            /* Typography — authored at 1920x1080 */
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --font-arabic: 'Cairo', sans-serif;
+
+            /* Motion */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
+            --duration-normal: 0.72s;
+            --duration-morph: 0.85s;
+        }
+
+        /* ===========================================
+           BASE RESET
+           =========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+            box-shadow: 0 32px 120px rgba(0, 0, 0, 0.65);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls,
+            .edit-hotzone,
+            .edit-toggle,
+            .notes-drawer,
+            .morph-overlay {
+                display: none !important;
+            }
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           ATMOSPHERE & PAPYRUS TEXTURE LAYER
+           Warm sunlit limestone + subtle architectural grid
+           =========================================== */
+        .slide {
+            font-family: var(--font-body);
+            color: var(--ink-brown);
+            background:
+                radial-gradient(ellipse 900px 650px at 14% 18%, rgba(255, 252, 235, 0.75) 0%, transparent 70%),
+                radial-gradient(ellipse 800px 600px at 88% 85%, rgba(224, 193, 120, 0.28) 0%, transparent 70%),
+                linear-gradient(135deg, #FCF3CC 0%, #F9EBB8 55%, #F5E2A4 100%);
+        }
+
+        /* Delicate papyrus grain & geometric architectural lines */
+        .slide::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.055;
+            background-image:
+                linear-gradient(30deg, var(--ink-brown) 1px, transparent 1px),
+                linear-gradient(150deg, var(--ink-brown) 1px, transparent 1px);
+            background-size: 96px 96px;
+            z-index: 0;
+        }
+
+        /* Subtle crimson architectural ink-slash accent (from Canva motif) */
+        .ink-accent {
+            position: absolute;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.8s var(--ease-out-expo) 0.2s, transform 0.8s var(--ease-out-expo) 0.2s;
+        }
+        .slide.visible .ink-accent {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ===========================================
+           TYPOGRAPHY & SHARED EDITORIAL COMPONENTS
+           =========================================== */
+        .display-title {
+            font-family: var(--font-display);
+            font-weight: 500;
+            color: var(--ink-brown);
+            line-height: 0.92;
+            letter-spacing: -0.02em;
+        }
+
+        .display-italic {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-weight: 400;
+            color: var(--crimson);
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 30px;
+            border: 2px solid var(--ink-brown);
+            border-radius: 999px;
+            background: rgba(255, 253, 243, 0.72);
+            backdrop-filter: blur(8px);
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--ink-brown);
+            z-index: 6;
+        }
+
+        .pill-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--crimson);
+            box-shadow: 0 0 0 4px rgba(154, 27, 48, 0.16);
+        }
+
+        .section-eyebrow {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--crimson);
+        }
+
+        .crimson-panel {
+            background: linear-gradient(145deg, #A31D33 0%, #861427 100%);
+            color: var(--white);
+            box-shadow: 0 24px 60px rgba(84, 15, 27, 0.28);
+            position: relative;
+        }
+
+        .crimson-panel::after {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border: 1px solid rgba(229, 189, 99, 0.26);
+            pointer-events: none;
+        }
+
+        .cream-card {
+            background: var(--card-cream);
+            border: 2px solid var(--ink-brown);
+            box-shadow: 0 14px 36px rgba(94, 66, 41, 0.10);
+        }
+
+        .crimson-card {
+            background: linear-gradient(145deg, #A31D33 0%, #861427 100%);
+            border: 2px solid var(--crimson-deep);
+            color: var(--white);
+            box-shadow: 0 16px 38px rgba(122, 19, 36, 0.24);
+        }
+
+        /* Photo frame styling with museum caption badge */
+        .gem-photo-frame {
+            position: relative;
+            overflow: hidden;
+            background: #1a1410;
+            box-shadow: 0 22px 54px rgba(59, 40, 24, 0.24);
+        }
+
+        .gem-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 6s ease-out;
+        }
+
+        .slide.visible .gem-photo-frame img.ken-burns {
+            transform: scale(1.045);
+        }
+
+        .photo-caption {
+            position: absolute;
+            left: 18px;
+            top: 16px;
+            padding: 8px 16px;
+            background: rgba(24, 17, 12, 0.78);
+            backdrop-filter: blur(8px);
+            border-left: 3px solid var(--gold-bright);
+            color: #FFF7E0;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            z-index: 3;
+        }
+
+        .photo-caption.caption-br {
+            top: auto;
+            left: auto;
+            right: 22px;
+            bottom: 22px;
+            border-left: none;
+            border-right: 3px solid var(--gold-bright);
+        }
+
+        .photo-caption.caption-bl {
+            top: auto;
+            bottom: 16px;
+            left: 18px;
+        }
+
+        /* ===========================================
+           STAGGERED REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.93);
+            transition: opacity 0.85s var(--ease-out-expo),
+                        transform 0.85s var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-left,
+        .slide.visible .reveal-right,
+        .slide.visible .reveal-scale {
+            opacity: 1;
+            transform: none;
+        }
+
+        .d1 { transition-delay: 0.08s; }
+        .d2 { transition-delay: 0.18s; }
+        .d3 { transition-delay: 0.28s; }
+        .d4 { transition-delay: 0.38s; }
+        .d5 { transition-delay: 0.48s; }
+        .d6 { transition-delay: 0.58s; }
+
+        /* ===========================================
+           MAGIC-MOVE MORPH OVERLAY LAYER
+           Cross-slide FLIP morphing for Ramses II,
+           Tutankhamun's Mask, Crimson panels & photos.
+           =========================================== */
+        .morph-overlay {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            pointer-events: none;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .morph-actor {
+            position: absolute;
+            will-change: transform, width, height, border-radius, clip-path, opacity;
+            overflow: hidden;
+            transform-origin: 0 0;
+            box-shadow: 0 28px 70px rgba(45, 25, 12, 0.36);
+        }
+
+        .morph-actor .morph-img-from,
+        .morph-actor .morph-img-to {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .morph-actor .morph-img-to {
+            opacity: 0;
+            transition: opacity var(--duration-morph) var(--ease-morph);
+        }
+
+        .morph-actor.morphing .morph-img-to {
+            opacity: 1;
+        }
+
+        .morph-actor .morph-shimmer {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(229, 189, 99, 0.45) 50%, transparent 75%);
+            transform: translateX(-120%);
+            transition: transform 0.9s var(--ease-morph);
+            pointer-events: none;
+        }
+
+        .morph-actor.morphing .morph-shimmer {
+            transform: translateX(120%);
+        }
+
+        /* Temporarily hide target during flight so morph ghost lands seamlessly */
+        .morph-hidden {
+            opacity: 0 !important;
+            transition: none !important;
+        }
+
+        /* ===========================================
+           IN-SLIDE ICONIC MORPH WIDGET
+           Ramses II <-> Tutankhamun's Mask live morph
+           =========================================== */
+        .iconic-morph-stage {
+            position: relative;
+            overflow: hidden;
+            background: #14100d;
+            cursor: pointer;
+        }
+
+        .iconic-morph-stage img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1.15s var(--ease-morph),
+                        transform 1.15s var(--ease-morph),
+                        clip-path 1.15s var(--ease-morph),
+                        filter 1.15s var(--ease-morph);
+        }
+
+        .iconic-morph-stage .layer-ramses {
+            opacity: 1;
+            transform: scale(1);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            filter: contrast(1.04) saturate(1.06);
+        }
+
+        .iconic-morph-stage .layer-tut {
+            opacity: 0;
+            transform: scale(1.12);
+            clip-path: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%);
+            filter: brightness(1.15) contrast(1.08);
+        }
+
+        .iconic-morph-stage.morphed-tut .layer-ramses {
+            opacity: 0;
+            transform: scale(1.08);
+            clip-path: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%);
+        }
+
+        .iconic-morph-stage.morphed-tut .layer-tut {
+            opacity: 1;
+            transform: scale(1);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            filter: brightness(1) contrast(1.06);
+        }
+
+        .morph-gold-beam {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -20%;
+            width: 140px;
+            background: linear-gradient(90deg, transparent, rgba(229, 189, 99, 0.72), transparent);
+            transform: skewX(-16deg) translateX(0);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .iconic-morph-stage.beam-sweep .morph-gold-beam {
+            animation: goldBeamSweep 1.15s var(--ease-morph) forwards;
+        }
+
+        @keyframes goldBeamSweep {
+            0% { left: -20%; opacity: 0; }
+            25% { opacity: 1; }
+            75% { opacity: 0.9; }
+            100% { left: 120%; opacity: 0; }
+        }
+
+        .morph-pill-control {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            z-index: 6;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(229, 189, 99, 0.7);
+            background: rgba(22, 15, 10, 0.78);
+            backdrop-filter: blur(8px);
+            color: #FFF4D2;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+
+        .morph-pill-control:hover {
+            background: rgba(154, 27, 48, 0.92);
+            transform: translateY(-2px);
+        }
+
+        /* ===========================================
+           SLIDE-SPECIFIC LAYOUTS (1920x1080 FIXED)
+           =========================================== */
+
+        /* --- SLIDE 1: COVER --- */
+        #slide-1 .s1-badge { position: absolute; left: 108px; top: 72px; }
+        #slide-1 .s1-hero-photo {
+            position: absolute;
+            left: 1120px;
+            top: 0;
+            width: 800px;
+            height: 1080px;
+            z-index: 2;
+        }
+        #slide-1 .s1-eyebrow {
+            position: absolute;
+            left: 112px;
+            top: 204px;
+            font-family: var(--font-display);
+            font-size: 76px;
+            font-weight: 500;
+            color: var(--ink-brown);
+            z-index: 4;
+        }
+        #slide-1 .s1-title {
+            position: absolute;
+            left: 104px;
+            top: 278px;
+            font-size: 224px;
+            z-index: 4;
+            white-space: nowrap;
+        }
+        #slide-1 .s1-crimson-bar {
+            position: absolute;
+            left: 108px;
+            top: 662px;
+            width: 1410px;
+            height: 318px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 36px 52px 36px 84px;
+        }
+        #slide-1 .s1-subtitle {
+            width: 680px;
+            font-size: 37px;
+            line-height: 1.38;
+            font-weight: 400;
+            color: #FFFDF6;
+        }
+        #slide-1 .s1-inset-photo {
+            width: 530px;
+            height: 234px;
+            border: 2px solid rgba(229, 189, 99, 0.5);
+        }
+        #slide-1 .s1-meta-strip {
+            position: absolute;
+            left: 112px;
+            top: 562px;
+            display: flex;
+            gap: 28px;
+            z-index: 4;
+        }
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ink-muted);
+            letter-spacing: 0.04em;
+        }
+        .meta-chip span {
+            color: var(--crimson);
+            font-weight: 800;
+        }
+
+        /* --- SLIDE 2: THE HOOK (0:00-0:45) --- */
+        #slide-2 .s2-title-top {
+            position: absolute;
+            left: 108px;
+            top: 78px;
+            font-size: 162px;
+            z-index: 4;
+        }
+        #slide-2 .s2-title-mid {
+            position: absolute;
+            left: 112px;
+            top: 230px;
+            font-size: 158px;
+            z-index: 4;
+        }
+        #slide-2 .s2-title-bot {
+            position: absolute;
+            left: 280px;
+            top: 256px;
+            font-size: 152px;
+            z-index: 4;
+        }
+        #slide-2 .s2-stat-row {
+            position: absolute;
+            left: 112px;
+            top: 438px;
+            display: flex;
+            gap: 36px;
+            z-index: 4;
+        }
+        .stat-mini {
+            border-left: 3px solid var(--crimson);
+            padding-left: 16px;
+        }
+        .stat-mini strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--ink-dark);
+            line-height: 1;
+        }
+        .stat-mini small {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+        #slide-2 .s2-crimson-card {
+            position: absolute;
+            left: 1030px;
+            top: 64px;
+            width: 782px;
+            height: 492px;
+            padding: 54px 62px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 24px;
+        }
+        #slide-2 .s2-card-kicker {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+        }
+        #slide-2 .s2-card-body {
+            font-size: 25px;
+            line-height: 1.56;
+            color: #FFFBF0;
+        }
+        #slide-2 .s2-card-twist {
+            padding-top: 18px;
+            border-top: 1px solid rgba(229, 189, 99, 0.35);
+            font-size: 22px;
+            line-height: 1.5;
+            color: #FDE9B8;
+        }
+        #slide-2 .s2-pano {
+            position: absolute;
+            left: 0;
+            top: 556px;
+            width: 1920px;
+            height: 524px;
+            z-index: 2;
+        }
+
+        /* --- SLIDE 3: 3-STAGE ARCHITECTURE (0:45-1:45) --- */
+        #slide-3 .s3-title {
+            position: absolute;
+            left: 108px;
+            top: 76px;
+            font-size: 134px;
+            z-index: 4;
+        }
+        #slide-3 .s3-subtitle {
+            position: absolute;
+            left: 112px;
+            top: 232px;
+            width: 1040px;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            line-height: 1.5;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            z-index: 4;
+        }
+        #slide-3 .s3-grid {
+            position: absolute;
+            left: 108px;
+            top: 360px;
+            width: 1040px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            z-index: 4;
+        }
+        .arch-card {
+            padding: 32px 36px;
+            min-height: 254px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s ease;
+        }
+        .arch-card:hover {
+            transform: translateY(-6px);
+        }
+        .arch-card .card-step {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            opacity: 0.78;
+            margin-bottom: 10px;
+        }
+        .arch-card h3 {
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            line-height: 1.05;
+        }
+        .arch-card p {
+            font-size: 21px;
+            line-height: 1.5;
+        }
+        #slide-3 .s3-tut-hero {
+            position: absolute;
+            left: 1212px;
+            top: 298px;
+            width: 600px;
+            height: 702px;
+            z-index: 3;
+            border: 2px solid rgba(200, 155, 60, 0.55);
+        }
+        #slide-3 .s3-timing-pill {
+            position: absolute;
+            right: 108px;
+            top: 86px;
+        }
+
+        /* --- SLIDE 4: INSIDE THE MUSEUM --- */
+        #slide-4 .s4-title {
+            position: absolute;
+            left: 108px;
+            top: 68px;
+            font-size: 158px;
+            z-index: 4;
+        }
+        #slide-4 .s4-subtitle {
+            position: absolute;
+            left: 112px;
+            top: 382px;
+            width: 840px;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            line-height: 1.5;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            z-index: 4;
+        }
+        #slide-4 .s4-photo {
+            position: absolute;
+            left: 108px;
+            top: 492px;
+            width: 1030px;
+            height: 516px;
+            z-index: 3;
+        }
+        #slide-4 .s4-stack {
+            position: absolute;
+            left: 1216px;
+            top: 76px;
+            width: 596px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            z-index: 4;
+        }
+        .stack-card {
+            padding: 28px 34px;
+            min-height: 214px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .stack-card h3 {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.05;
+        }
+        .stack-card p {
+            font-size: 20px;
+            line-height: 1.48;
+        }
+
+        /* --- SLIDE 5: POINTS & GEM WRAPPED --- */
+        #slide-5 .s5-title-top {
+            position: absolute;
+            left: 108px;
+            top: 78px;
+            font-size: 158px;
+            z-index: 4;
+        }
+        #slide-5 .s5-amp {
+            position: absolute;
+            left: 118px;
+            top: 222px;
+            font-size: 142px;
+            z-index: 4;
+        }
+        #slide-5 .s5-title-bot {
+            position: absolute;
+            left: 266px;
+            top: 238px;
+            font-size: 132px;
+            z-index: 4;
+        }
+        #slide-5 .s5-body {
+            position: absolute;
+            left: 112px;
+            top: 406px;
+            width: 840px;
+            font-size: 25px;
+            line-height: 1.56;
+            color: var(--ink-dark);
+            z-index: 4;
+        }
+        #slide-5 .s5-caves-photo {
+            position: absolute;
+            left: 108px;
+            top: 584px;
+            width: 862px;
+            height: 416px;
+            z-index: 3;
+        }
+        #slide-5 .s5-ramses-night {
+            position: absolute;
+            left: 1066px;
+            top: 0;
+            width: 746px;
+            height: 696px;
+            z-index: 3;
+        }
+        #slide-5 .s5-crimson-box {
+            position: absolute;
+            left: 1066px;
+            top: 696px;
+            width: 746px;
+            height: 304px;
+            padding: 38px 54px;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 14px;
+        }
+        #slide-5 .s5-crimson-box h4 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+        }
+        #slide-5 .s5-crimson-box p {
+            font-size: 25px;
+            line-height: 1.52;
+            color: #FFFDF6;
+        }
+
+        /* --- SLIDE 6: LIVE DEMO PART 1 (1:45-2:45) --- */
+        #slide-6 .s6-title-top {
+            position: absolute;
+            left: 108px;
+            top: 64px;
+            font-size: 162px;
+            z-index: 4;
+        }
+        #slide-6 .s6-title-mid {
+            position: absolute;
+            left: 112px;
+            top: 204px;
+            font-size: 144px;
+            z-index: 4;
+        }
+        #slide-6 .s6-title-bot {
+            position: absolute;
+            left: 268px;
+            top: 222px;
+            font-size: 136px;
+            z-index: 4;
+        }
+        #slide-6 .s6-map-stage {
+            position: absolute;
+            left: 108px;
+            top: 420px;
+            width: 846px;
+            height: 588px;
+            z-index: 3;
+            border: 2px solid var(--ink-brown);
+        }
+        /* Interactive Thermal Heat Signature Overlay on Slide 6 */
+        .heat-overlay {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s var(--ease-morph);
+            background:
+                radial-gradient(circle 145px at 42% 46%, rgba(220, 38, 38, 0.72) 0%, rgba(234, 88, 12, 0.42) 48%, transparent 74%),
+                radial-gradient(circle 95px at 26% 62%, rgba(27, 107, 82, 0.45) 0%, transparent 70%),
+                radial-gradient(circle 95px at 64% 34%, rgba(27, 107, 82, 0.45) 0%, transparent 70%),
+                rgba(18, 12, 10, 0.34);
+            z-index: 4;
+        }
+        .s6-map-stage.heat-active .heat-overlay {
+            opacity: 1;
+        }
+        .heat-pulse-pin {
+            position: absolute;
+            left: 42%;
+            top: 46%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .pulse-ring {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #EF4444;
+            border: 3px solid #FFF;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85);
+            animation: heatPulse 1.6s infinite;
+        }
+        @keyframes heatPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85); }
+            70% { box-shadow: 0 0 0 38px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .pin-tag {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(154, 27, 48, 0.94);
+            color: #FFF;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+        .calm-bar {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            bottom: 64px;
+            padding: 14px 20px;
+            background: rgba(18, 46, 36, 0.92);
+            border: 1.5px solid #6EE7B7;
+            border-radius: 12px;
+            color: #ECFDF5;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transform: translateY(18px);
+            opacity: 0;
+            transition: opacity 0.5s ease 0.15s, transform 0.5s var(--ease-out-expo) 0.15s;
+            z-index: 5;
+        }
+        .s6-map-stage.heat-active .calm-bar {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .heat-switch-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            z-index: 8;
+            padding: 12px 22px;
+            border-radius: 999px;
+            border: 2px solid var(--gold-bright);
+            background: rgba(24, 16, 11, 0.88);
+            color: #FFF4D2;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+        .heat-switch-btn:hover,
+        .s6-map-stage.heat-active .heat-switch-btn {
+            background: var(--crimson);
+            transform: translateY(-2px);
+        }
+        #slide-6 .s6-crimson-panel {
+            position: absolute;
+            left: 1020px;
+            top: 64px;
+            width: 792px;
+            height: 944px;
+            padding: 58px 64px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        #slide-6 .s6-beat h4 {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            margin-bottom: 14px;
+        }
+        #slide-6 .s6-beat p {
+            font-size: 22px;
+            line-height: 1.54;
+            color: #FFFDF6;
+        }
+        #slide-6 .s6-tut-inset {
+            width: 100%;
+            height: 296px;
+            border: 2px solid rgba(229, 189, 99, 0.45);
+        }
+
+        /* --- SLIDE 7: LIVE DEMO PART 2 (2:45-3:45) --- */
+        #slide-7 .s7-title {
+            position: absolute;
+            left: 108px;
+            top: 72px;
+            font-size: 148px;
+            z-index: 4;
+        }
+        #slide-7 .s7-lang-toggle {
+            position: absolute;
+            left: 112px;
+            top: 392px;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 24px;
+            border-radius: 999px;
+            border: 2px solid var(--crimson);
+            background: var(--card-cream);
+            color: var(--crimson);
+            font-family: var(--font-body);
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            z-index: 8;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+        }
+        #slide-7 .s7-lang-toggle:hover,
+        #slide-7.rtl-preview .s7-lang-toggle {
+            background: var(--crimson);
+            color: #FFF;
+            transform: translateY(-2px);
+        }
+        #slide-7 .s7-top-photo {
+            position: absolute;
+            left: 1372px;
+            top: 0;
+            width: 440px;
+            height: 300px;
+            z-index: 3;
+        }
+        #slide-7 .s7-left-photo {
+            position: absolute;
+            left: 0;
+            top: 494px;
+            width: 786px;
+            height: 514px;
+            z-index: 3;
+        }
+        #slide-7 .s7-block {
+            position: absolute;
+            z-index: 4;
+            padding: 26px 28px;
+            background: rgba(255, 253, 243, 0.72);
+            border-top: 3px solid var(--crimson);
+            transition: direction 0.3s ease, text-align 0.3s ease;
+        }
+        #slide-7 .s7-block h3 {
+            font-family: var(--font-display);
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--ink-dark);
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+        #slide-7 .s7-block p {
+            font-size: 20px;
+            line-height: 1.54;
+            color: var(--ink-brown);
+        }
+        #slide-7.rtl-preview .s7-block {
+            direction: rtl;
+            text-align: right;
+            font-family: var(--font-arabic);
+        }
+        #slide-7.rtl-preview .s7-block h3 {
+            font-family: var(--font-arabic);
+            font-size: 28px;
+        }
+        #slide-7 .s7-b1 { left: 1372px; top: 342px; width: 440px; }
+        #slide-7 .s7-b2 { left: 856px; top: 644px; width: 460px; }
+        #slide-7 .s7-b3 { left: 1372px; top: 644px; width: 440px; }
+
+        /* --- SLIDE 8: WHY IT WINS (3:45-4:30) --- */
+        #slide-8 .s8-title {
+            position: absolute;
+            left: 108px;
+            top: 72px;
+            font-size: 172px;
+            z-index: 4;
+        }
+        #slide-8 .s8-timing {
+            position: absolute;
+            left: 112px;
+            top: 430px;
+        }
+        #slide-8 .s8-photo {
+            position: absolute;
+            left: 108px;
+            top: 534px;
+            width: 856px;
+            height: 484px;
+            z-index: 3;
+        }
+        #slide-8 .s8-right-box {
+            position: absolute;
+            left: 1020px;
+            top: 68px;
+            width: 792px;
+            height: 950px;
+            border: 2.5px solid var(--ink-brown);
+            background: rgba(255, 253, 243, 0.52);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 4;
+        }
+        #slide-8 .s8-points {
+            padding: 58px 66px 36px 66px;
+            display: flex;
+            flex-direction: column;
+            gap: 44px;
+        }
+        #slide-8 .s8-point h3 {
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--ink-dark);
+            margin-bottom: 10px;
+        }
+        #slide-8 .s8-point p {
+            font-size: 22px;
+            line-height: 1.5;
+            color: var(--ink-brown);
+        }
+        #slide-8 .s8-footer {
+            padding: 36px 56px;
+            min-height: 184px;
+            display: flex;
+            align-items: center;
+        }
+        #slide-8 .s8-footer p {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            line-height: 1.5;
+            text-transform: uppercase;
+            color: #FFFDF6;
+        }
+
+        /* --- SLIDE 9: BUILT FOR REALITY --- */
+        #slide-9 .s9-title-top {
+            position: absolute;
+            left: 108px;
+            top: 64px;
+            font-size: 196px;
+            z-index: 4;
+        }
+        #slide-9 .s9-title-bot {
+            position: absolute;
+            left: 112px;
+            top: 252px;
+            font-size: 132px;
+            z-index: 4;
+        }
+        #slide-9 .s9-entrance-photo {
+            position: absolute;
+            left: 0;
+            top: 470px;
+            width: 1168px;
+            height: 540px;
+            z-index: 3;
+        }
+        #slide-9 .s9-top-copy {
+            position: absolute;
+            left: 1246px;
+            top: 84px;
+            width: 566px;
+            font-size: 24px;
+            line-height: 1.55;
+            color: var(--ink-dark);
+            z-index: 4;
+        }
+        #slide-9 .s9-immersive-photo {
+            position: absolute;
+            left: 1246px;
+            top: 344px;
+            width: 674px;
+            height: 368px;
+            z-index: 3;
+        }
+        #slide-9 .s9-bottom-proof {
+            position: absolute;
+            left: 1246px;
+            top: 758px;
+            width: 566px;
+            padding-left: 24px;
+            border-left: 4px solid var(--crimson);
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            line-height: 1.55;
+            text-transform: uppercase;
+            color: var(--ink-dark);
+            z-index: 4;
+        }
+
+        /* --- SLIDE 10: MEMORABLE CLOSING (4:30-5:00) --- */
+        #slide-10 .s10-badge { position: absolute; left: 108px; top: 68px; }
+        #slide-10 .s10-vista-photo {
+            position: absolute;
+            left: 0;
+            top: 172px;
+            width: 1296px;
+            height: 432px;
+            z-index: 3;
+        }
+        #slide-10 .s10-crimson-card {
+            position: absolute;
+            left: 1296px;
+            top: 172px;
+            width: 624px;
+            height: 432px;
+            padding: 52px 58px;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 22px;
+        }
+        #slide-10 .s10-crimson-card h3 {
+            font-family: var(--font-display);
+            font-size: 46px;
+            font-weight: 600;
+            line-height: 1.1;
+            color: var(--gold-bright);
+        }
+        #slide-10 .s10-crimson-card p {
+            font-size: 21px;
+            line-height: 1.56;
+            color: #FFFDF6;
+        }
+        #slide-10 .s10-brand {
+            position: absolute;
+            left: 108px;
+            top: 646px;
+            font-size: 146px;
+            z-index: 4;
+        }
+        #slide-10 .s10-morph-medallion {
+            position: absolute;
+            left: 856px;
+            top: 632px;
+            width: 280px;
+            height: 336px;
+            border-radius: 160px 160px 18px 18px;
+            border: 3px solid var(--gold);
+            z-index: 5;
+        }
+        #slide-10 .s10-thanks {
+            position: absolute;
+            right: 108px;
+            top: 684px;
+            text-align: right;
+            z-index: 4;
+        }
+        #slide-10 .s10-thanks h2 {
+            font-family: var(--font-display);
+            font-size: 86px;
+            font-weight: 500;
+            color: var(--ink-brown);
+            margin-bottom: 18px;
+        }
+        #slide-10 .s10-thanks p {
+            font-size: 30px;
+            line-height: 1.48;
+            color: var(--ink-dark);
+        }
+
+        /* ===========================================
+           PRESENTER CHROME (OUTSIDE SLIDE STAGE)
+           =========================================== */
+        .deck-controls {
+            bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px;
+            max-width: calc(100vw - 16px);
+            border-radius: 999px;
+            background: rgba(24, 17, 12, 0.86);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(229, 189, 99, 0.35);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+            color: #FBF0C4;
+            font-family: var(--font-body);
+            font-size: 12px;
+            opacity: 0.72;
+            transition: opacity 0.25s ease;
+        }
+        .deck-controls:hover,
+        .deck-controls:focus-within {
+            opacity: 1;
+        }
+
+        @media (max-width: 640px) {
+            .deck-controls {
+                gap: 6px;
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+            .deck-controls .slide-dots {
+                display: none;
+            }
+            .deck-controls .ctrl-btn {
+                padding: 5px 9px;
+                font-size: 11px;
+            }
+        }
+
+        .ctrl-btn {
+            background: transparent;
+            border: 1px solid rgba(251, 240, 196, 0.22);
+            color: #FBF0C4;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .ctrl-btn:hover,
+        .ctrl-btn.active {
+            background: var(--crimson);
+            border-color: var(--gold-bright);
+        }
+
+        .slide-dots {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0 6px;
+        }
+        .slide-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(251, 240, 196, 0.32);
+            border: none;
+            cursor: pointer;
+            transition: width 0.3s var(--ease-out-expo), background 0.3s ease;
+        }
+        .slide-dot.active {
+            width: 26px;
+            background: var(--gold-bright);
+        }
+
+        .timer-pill {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: var(--gold-bright);
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(229, 189, 99, 0.14);
+            cursor: pointer;
+        }
+
+        .slide-counter {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            min-width: 44px;
+            text-align: center;
+            color: #FFF4D2;
+        }
+
+        /* Speaker Notes Drawer */
+        .notes-drawer {
+            position: fixed;
+            right: 22px;
+            bottom: 82px;
+            width: clamp(320px, 34vw, 520px);
+            max-height: 46vh;
+            overflow-y: auto;
+            padding: 22px 26px;
+            border-radius: 16px;
+            background: rgba(22, 15, 10, 0.94);
+            backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(229, 189, 99, 0.45);
+            color: #FAF1D6;
+            font-family: var(--font-body);
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+            z-index: 1001;
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s var(--ease-out-expo);
+        }
+        .notes-drawer.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .notes-drawer h5 {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            margin-bottom: 10px;
+        }
+        .notes-drawer p {
+            white-space: pre-line;
+        }
+
+        /* ===========================================
+           INLINE EDITING AFFORDANCE (E KEY + HOTZONE)
+           JS-based hover with 400ms delay timeout.
+           =========================================== */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(229, 189, 99, 0.65);
+            background: rgba(24, 17, 12, 0.88);
+            color: #FFF4D2;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, background 0.2s ease;
+            z-index: 10001;
+        }
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .edit-toggle.active {
+            background: var(--crimson);
+        }
+
+        .edit-mode [data-editable="true"] {
+            outline: 2px dashed rgba(200, 155, 60, 0.85);
+            outline-offset: 4px;
+            cursor: text;
+        }
+        .edit-mode [data-editable="true"]:focus {
+            outline: 2px solid var(--crimson);
+            background: rgba(255, 253, 243, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline Editor Hotzone & Toggle -->
+    <div class="edit-hotzone" aria-hidden="true"></div>
+    <button class="edit-toggle" id="editToggle" title="Toggle Inline Edit Mode (E)">Edit Text (E)</button>
+
+    <!-- Fixed 16:9 Presentation Stage -->
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+            <!-- Cross-Slide Magic-Move Morph Overlay -->
+            <div class="morph-overlay" id="morphOverlay" aria-hidden="true"></div>
+
+            <!-- =====================================================
+                 SLIDE 1: COVER — YOUR GEM, YOUR WAY
+                 ===================================================== -->
+            <section class="slide active visible" id="slide-1" data-notes="5-Minute Pitch Blueprint: Your GEM, Your Way (Hack Team 298)&#10;0:00–0:45 | The Hook: &quot;The Museum Is Too Big for One Story&quot;&#10;0:45–1:45 | The 3-Stage Architecture: Pre-Visit → During-Visit → Post-Visit&#10;1:45–3:45 | Live Hands-On Showcase on Judges' Phones (4 × 30s moments)&#10;3:45–4:30 | Why It Wins: Impact, Feasibility &amp; Business Value&#10;4:30–5:00 | Memorable Closing">
+                <!-- Architectural Crimson Ink Stroke -->
+                <svg class="ink-accent" style="left: 930px; top: -20px; width: 280px; height: 180px;" viewBox="0 0 280 180" fill="none">
+                    <path d="M26 24 L250 132" stroke="#9A1B30" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M58 64 L224 144" stroke="#9A1B30" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="42" cy="86" r="6" fill="#C89B3C"/>
+                    <circle cx="88" cy="112" r="4" fill="#9A1B30"/>
+                </svg>
+
+                <div class="pill-badge s1-badge reveal d1" data-morph="badge">
+                    <span class="pill-dot"></span>
+                    <span data-editable="true">Hack Team 298 &nbsp;•&nbsp; 5-Minute Pitch</span>
+                </div>
+
+                <div class="s1-eyebrow reveal d1" data-editable="true">Your GEM,</div>
+                <h1 class="display-title s1-title reveal d2" data-editable="true">Your Way</h1>
+
+                <div class="s1-meta-strip reveal d3">
+                    <div class="meta-chip"><span>0</span> App Downloads</div>
+                    <div class="meta-chip"><span>EN / العربية</span> Instant RTL</div>
+                    <div class="meta-chip"><span>24h</span> Privacy Auto-Clear</div>
+                </div>
+
+                <!-- Iconic Hero Photo with Live Ramses II <-> Tutankhamun Mask Morph -->
+                <div class="gem-photo-frame iconic-morph-stage s1-hero-photo reveal-scale d2" id="coverMorphStage" data-morph="ramses" data-morph-img="assets/ramses-ii.jpg">
+                    <img class="layer-ramses ken-burns" src="assets/ramses-ii.jpg" alt="Colossal Statue of Ramses II in the Grand Egyptian Museum Great Hall">
+                    <img class="layer-tut" src="assets/tutankhamun-mask.jpg" alt="Golden Funerary Mask of Tutankhamun at the Grand Egyptian Museum">
+                    <div class="morph-gold-beam"></div>
+                    <button class="morph-pill-control" id="coverMorphBtn" type="button" title="Morph between Ramses II and Tutankhamun's Mask">
+                        Morph: Ramses II ↔ Tutankhamun
+                    </button>
+                    <div class="photo-caption caption-br" id="coverMorphCaption">GRAND ATRIUM • COLOSSAL RAMSES II</div>
+                </div>
+
+                <!-- Crimson Editorial Banner -->
+                <div class="crimson-panel s1-crimson-bar reveal d3" data-morph="crimson-panel">
+                    <p class="s1-subtitle" data-editable="true">
+                        Zero-Download, Crowd-Aware Personal Curator for the Grand Egyptian Museum
+                    </p>
+                    <div class="gem-photo-frame s1-inset-photo" data-morph="gem-photo" data-morph-img="assets/grand-staircase.jpg">
+                        <img src="assets/grand-staircase.jpg" alt="Grand Staircase of the Grand Egyptian Museum framing the Giza Pyramids">
+                        <div class="photo-caption">GRAND STAIRCASE • PYRAMIDS VISTA</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 2: THE HOOK (0:00 - 0:45)
+                 ===================================================== -->
+            <section class="slide" id="slide-2" data-notes="0:00–0:45 | The Hook: &quot;The Museum Is Too Big for One Story&quot; (45 sec)&#10;&#10;Opening line: &quot;Imagine standing at the entrance of the Grand Egyptian Museum — 500,000 square meters, 12 main galleries, 4 hidden caves, 100,000 artifacts — and you only have two hours, two kids, or a grandmother in a wheelchair. Today, every visitor gets the same static brochure, walks straight into the same crowded bottleneck at Tutankhamun, and misses hidden treasures like Deir El-Medina or the Underwater Cities.&quot;&#10;&#10;The twist: &quot;Now imagine your ticket link doesn't just get you through the gate — it turns your phone into a zero-download, crowd-aware personal curator that adapts to who you are, before, during, and after your visit.&quot;&#10;&#10;Key innovation callout: Zero app download (instant web app in English &amp; Arabic), anonymous privacy-first sessions (location data auto-clears after 24 hours), and deterministic, sub-second personalization.">
+                <svg class="ink-accent" style="left: 880px; top: 36px; width: 220px; height: 150px;" viewBox="0 0 220 150" fill="none">
+                    <path d="M18 18 L190 108" stroke="#9A1B30" stroke-width="14" stroke-linecap="round"/>
+                    <circle cx="48" cy="72" r="5" fill="#9A1B30"/>
+                </svg>
+
+                <h2 class="display-title s2-title-top reveal d1" data-editable="true">Too Big</h2>
+                <div class="display-italic s2-title-mid reveal d2" data-editable="true">for</div>
+                <div class="display-title s2-title-bot reveal d2" data-editable="true">One Story</div>
+
+                <div class="s2-stat-row reveal d3">
+                    <div class="stat-mini">
+                        <strong>500,000 m²</strong>
+                        <small>Museum Scale</small>
+                    </div>
+                    <div class="stat-mini">
+                        <strong>12 + 4</strong>
+                        <small>Galleries &amp; Caves</small>
+                    </div>
+                    <div class="stat-mini">
+                        <strong>100,000</strong>
+                        <small>Artifacts</small>
+                    </div>
+                </div>
+
+                <div class="crimson-panel s2-crimson-card reveal-right d2" data-morph="crimson-panel">
+                    <div class="s2-card-kicker" data-editable="true">0:00–0:45 &nbsp;|&nbsp; The Hook</div>
+                    <p class="s2-card-body" data-editable="true">
+                        Today, every visitor gets the same static brochure, walks straight into the same crowded bottleneck at Tutankhamun, and misses hidden treasures like Deir El-Medina or the Underwater Cities.
+                    </p>
+                    <p class="s2-card-twist" data-editable="true">
+                        <strong>The Twist:</strong> Your ticket link turns your phone into a zero-download, crowd-aware personal curator — English &amp; Arabic, 24h auto-clear privacy, deterministic sub-second personalization.
+                    </p>
+                </div>
+
+                <!-- Morphed Widescreen Grand Staircase Photo -->
+                <div class="gem-photo-frame s2-pano reveal-scale d3" data-morph="ramses" data-morph-img="assets/grand-staircase.jpg">
+                    <img class="ken-burns" src="assets/grand-staircase.jpg" alt="The Grand Staircase inside the Grand Egyptian Museum">
+                    <div class="photo-caption">GRAND EGYPTIAN MUSEUM • GRAND STAIRCASE &amp; PYRAMIDS ALIGNMENT</div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 3: 3-STAGE ARCHITECTURE (0:45 - 1:45)
+                 ===================================================== -->
+            <section class="slide" id="slide-3" data-notes="0:45–1:45 | The 3-Stage Architecture: Pre-Visit → During-Visit → Post-Visit (60 sec)&#10;&#10;Explain the end-to-end journey cleanly in 3 beats:&#10;1. Before You Arrive (Pre-Visit): Ticket link matches arrival transport (taxi, Uber, private car, or school bus) to the exact drop-off/parking gate, previews the 12 Main Galleries across Society, Kingship, and Beliefs, and saves daily museum programmes into your itinerary.&#10;2. Inside the Museum (Onboarding, Scenic Routing &amp; Exploration): 2-step personalization + Inner Pharaoh Quiz + Organized Group Mode + Crowd-Aware Scenic Routing.&#10;3. After You Leave (Points Economy &amp; GEM Wrapped): Fraud-proof points redeemable for café &amp; souvenir vouchers, auto-converted discount, and shareable bilingual GEM Wrapped.">
+                <div class="pill-badge s3-timing-pill reveal d1" data-morph="badge">
+                    <span class="pill-dot"></span>
+                    <span data-editable="true">0:45–1:45 &nbsp;•&nbsp; End-to-End Journey</span>
+                </div>
+
+                <h2 class="display-title s3-title reveal d1" data-editable="true">3-Stage Architecture</h2>
+                <p class="s3-subtitle reveal d2" data-editable="true">
+                    Pre-Visit → During-Visit → Post-Visit: adapting to every visitor before, during, and after the Grand Egyptian Museum.
+                </p>
+
+                <div class="s3-grid">
+                    <article class="cream-card arch-card reveal d2">
+                        <div>
+                            <div class="card-step">Stage 01 • Before Arrival</div>
+                            <h3 data-editable="true">Pre-Visit Arrival</h3>
+                            <p data-editable="true">Ticket link matches transport to your exact gate, previews the 12 Galleries across Society, Kingship &amp; Beliefs, and saves daily programmes.</p>
+                        </div>
+                    </article>
+
+                    <article class="crimson-card arch-card reveal d3" data-morph="crimson-panel">
+                        <div>
+                            <div class="card-step" style="color: var(--gold-bright);">Stage 02A • Onboarding</div>
+                            <h3 data-editable="true">Quiz &amp; Group Mode</h3>
+                            <p data-editable="true">2-step theme, time &amp; strict step-free setup, 3-question Inner Pharaoh Quiz, and Organized Group Mode voting that unites accessibility needs.</p>
+                        </div>
+                    </article>
+
+                    <article class="crimson-card arch-card reveal d4">
+                        <div>
+                            <div class="card-step" style="color: var(--gold-bright);">Stage 02B • Exploration</div>
+                            <h3 data-editable="true">Crowd-Aware Routing</h3>
+                            <p data-editable="true">Scores galleries by scenic value, saved programmes &amp; live crowd heatmaps — automatically deferring bottlenecks to guide you to calm caves first.</p>
+                        </div>
+                    </article>
+
+                    <article class="cream-card arch-card reveal d5">
+                        <div>
+                            <div class="card-step">Stage 03 • After You Leave</div>
+                            <h3 data-editable="true">Points &amp; GEM Wrapped</h3>
+                            <p data-editable="true">Artifact quests, Ramses II photo challenges &amp; fog-cleared caves earn café/shop vouchers + shareable Spotify-style EN/AR GEM Wrapped.</p>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Tutankhamun's Mask Hero Portrait (Morph Anchor!) -->
+                <div class="gem-photo-frame s3-tut-hero reveal-scale d3" data-morph="tut-mask" data-morph-img="assets/tutankhamun-mask.jpg">
+                    <img class="ken-burns" src="assets/tutankhamun-mask.jpg" alt="Tutankhamun's Golden Mask at the Grand Egyptian Museum">
+                    <div class="photo-caption">GALLERY 08 • TUTANKHAMUN GOLDEN MASK</div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 4: INSIDE THE MUSEUM (DEEP DIVE)
+                 ===================================================== -->
+            <section class="slide" id="slide-4" data-notes="Inside the Museum (0:45–1:45 Deep Dive):&#10;- Before You Arrive: Matches taxi, Uber, private car, or school bus to exact drop-off/parking gate; previews 12 Main Galleries across Society, Kingship, and Beliefs; lets you save daily programmes.&#10;- 2-step personalization: Pick theme, time budget, accessibility needs (strict step-free lift/ramp routing), and take a 3-question Inner Pharaoh Quiz (Ramses II, Hatshepsut, Tutankhamun, or Akhenaten).&#10;- Organized Group Mode: Schools, families, orphanages, clubs, and companies blend multiple members' votes into one shared route — automatically uniting accessibility needs so nobody is left behind.&#10;- Crowd-Aware Scenic Routing: Scores galleries by scenic value, saved programmes, and live crowd heatmaps — automatically deferring congested zones and guiding visitors to calm hidden gems first.">
+                <svg class="ink-accent" style="left: 1090px; top: 264px; width: 170px; height: 120px;" viewBox="0 0 170 120" fill="none">
+                    <path d="M12 22 L154 92" stroke="#9A1B30" stroke-width="14" stroke-linecap="round"/>
+                    <circle cx="44" cy="76" r="5" fill="#C89B3C"/>
+                </svg>
+
+                <h2 class="display-title s4-title reveal d1" data-editable="true">Inside the<br>Museum</h2>
+                <p class="s4-subtitle reveal d2" data-editable="true">
+                    Deterministic, sub-second personalization from arrival gate to hidden cave — built for solo explorers and organized groups alike.
+                </p>
+
+                <!-- Morphed Tutankhamun Golden Coffins Gallery -->
+                <div class="gem-photo-frame s4-photo reveal-scale d2" data-morph="tut-mask" data-morph-img="assets/gem-tut-coffins.jpg">
+                    <img class="ken-burns" src="assets/gem-tut-coffins.jpg" alt="Tutankhamun Golden Coffins Gallery inside the Grand Egyptian Museum">
+                    <div class="photo-caption">GEM TUTANKHAMUN GALLERIES • GOLDEN COFFINS &amp; SHRINES</div>
+                </div>
+
+                <div class="s4-stack">
+                    <article class="cream-card stack-card reveal-right d1">
+                        <h3 data-editable="true">Transport-Matched Pre-Visit</h3>
+                        <p data-editable="true">Auto-matches taxi, Uber, private car, or school bus to the exact drop-off/parking gate and saves daily programmes.</p>
+                    </article>
+
+                    <article class="crimson-card stack-card reveal-right d2" data-morph="crimson-panel">
+                        <h3 data-editable="true">Inner Pharaoh Quiz &amp; Step-Free</h3>
+                        <p data-editable="true">3-question quiz (Ramses II, Hatshepsut, Tutankhamun, Akhenaten) paired with strict lift/ramp accessibility routing.</p>
+                    </article>
+
+                    <article class="cream-card stack-card reveal-right d3">
+                        <h3 data-editable="true">Organized Group Mode</h3>
+                        <p data-editable="true">Schools, families, orphanages, clubs &amp; companies blend votes into one shared route — uniting accessibility needs so nobody is left behind.</p>
+                    </article>
+
+                    <article class="crimson-card stack-card reveal-right d4">
+                        <h3 data-editable="true">Crowd-Aware Scenic Engine</h3>
+                        <p data-editable="true">Scores galleries by scenic value, saved programmes &amp; live heatmaps — deferring congested zones and guiding you to calm hidden gems first.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 5: POINTS ECONOMY & GEM WRAPPED
+                 ===================================================== -->
+            <section class="slide" id="slide-5" data-notes="After You Leave (Points Economy &amp; GEM Wrapped):&#10;Completing artifact quests, photo challenges (starting at Ramses II), and clearing fog over hidden caves earns fraud-proof points redeemable for café and souvenir vouchers — and unspent points auto-convert into a post-visit souvenir discount alongside a shareable, Spotify-style &quot;GEM Wrapped&quot; in English and Arabic.">
+                <svg class="ink-accent" style="left: 690px; top: 76px; width: 200px; height: 110px;" viewBox="0 0 200 110" fill="none">
+                    <path d="M18 16 L176 92" stroke="#9A1B30" stroke-width="14" stroke-linecap="round"/>
+                    <circle cx="84" cy="76" r="5" fill="#C89B3C"/>
+                </svg>
+
+                <h2 class="display-title s5-title-top reveal d1" data-editable="true">Points</h2>
+                <div class="display-italic s5-amp reveal d2">&amp;</div>
+                <div class="display-title s5-title-bot reveal d2" data-editable="true">GEM Wrapped</div>
+
+                <p class="s5-body reveal d3" data-editable="true">
+                    Completing artifact quests, photo challenges <strong>starting at Ramses II</strong>, and clearing fog over the 4 hidden caves earns fraud-proof points redeemable for museum café and souvenir vouchers.
+                </p>
+
+                <div class="gem-photo-frame s5-caves-photo reveal-scale d3" data-morph="gem-photo" data-morph-img="assets/four-caves.jpg">
+                    <img class="ken-burns" src="assets/four-caves.jpg" alt="Tranquil hidden cave limestone gallery inside the Grand Egyptian Museum">
+                    <div class="photo-caption">FOG-OF-WAR DISCOVERY • 4 HIDDEN CAVE GALLERIES</div>
+                </div>
+
+                <!-- Morphed Tall Evening Ramses II Great Hall Photo -->
+                <div class="gem-photo-frame s5-ramses-night reveal-scale d2" data-morph="ramses" data-morph-img="assets/gem-great-hall-night.jpg">
+                    <img class="ken-burns" src="assets/gem-great-hall-night.jpg" alt="Colossal Ramses II illuminated over the reflection pool in the GEM Great Hall">
+                    <div class="photo-caption">PHOTO CHALLENGE START • RAMSES II REFLECTION POOL</div>
+                </div>
+
+                <div class="crimson-panel s5-crimson-box reveal-right d4" data-morph="crimson-panel">
+                    <h4 data-editable="true">Post-Visit Conversion &amp; Shareability</h4>
+                    <p data-editable="true">
+                        Unspent points auto-convert into a post-visit souvenir discount — alongside a shareable, Spotify-style <strong>GEM Wrapped</strong> card in English and Arabic.
+                    </p>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 6: LIVE DEMO PART 1 (1:45 - 2:45)
+                 Includes Interactive "Switch to Heat Signatures" Demo!
+                 ===================================================== -->
+            <section class="slide" id="slide-6" data-notes="1:45–3:45 | Live Hands-On Showcase on Judges' Phones (2:00 min)&#10;&#10;Creative Stage Move: Put a QR code / public link on screen at 1:45 and say: &quot;Don't just watch slides — pull out your phones. You're now visitors at the GEM, no app install required.&quot;&#10;&#10;1:45–2:15 | Explore the Official 12-Gallery &amp; 4-Cave Map:&#10;Have judges open the Pre-Visit tab and tap any gallery (01–12) or any of the 4 Caves (Priestesses of Hathor, Valley of the Kings, Deir El-Medina, Underwater Cities). Point out wing (Society / Kingship / Beliefs), historical era, star objects, tactile/WC icons &amp; live visit tip.&#10;&#10;2:15–2:45 | Flip the &quot;Heat Signatures&quot; Switch Live:&#10;Say: &quot;Now tap Switch to Heat Signatures at the top of the map.&quot; Watch Gallery 08 pulse red at Tutankhamun Peak while Calmest Zones to Plan First recommends tranquil caves and wings. &quot;That's the same crowd intelligence powering our automatic route replanning in the background.&quot;">
+                <h2 class="display-title s6-title-top reveal d1" data-editable="true">Live Demo</h2>
+                <div class="display-italic s6-title-mid reveal d2">on</div>
+                <div class="display-title s6-title-bot reveal d2" data-editable="true">Your Phone</div>
+
+                <!-- Interactive GEM Site Map with Live Heat Signatures Switch -->
+                <div class="gem-photo-frame s6-map-stage reveal-scale d3" id="s6MapStage" data-morph="gem-photo" data-morph-img="assets/gem-site-map.jpg">
+                    <img src="assets/gem-site-map.jpg" alt="Architectural Site Map of the Grand Egyptian Museum">
+                    <button class="heat-switch-btn" id="heatSwitchBtn" type="button">
+                        Switch to Heat Signatures
+                    </button>
+                    <div class="heat-overlay" aria-hidden="true">
+                        <div class="heat-pulse-pin">
+                            <div class="pulse-ring"></div>
+                            <div class="pin-tag">Gallery 08 • Tutankhamun Peak (Congested)</div>
+                        </div>
+                    </div>
+                    <div class="calm-bar">
+                        <span><strong>Calmest Zones to Plan First:</strong> Deir El-Medina • Underwater Cities • Hathor Cave</span>
+                        <span style="color:#6EE7B7; font-weight:800;">AUTO-REPLAN ACTIVE</span>
+                    </div>
+                    <div class="photo-caption">OFFICIAL GEM FLOOR PLAN • 12 GALLERIES &amp; 4 CAVES</div>
+                </div>
+
+                <!-- Right Tall Crimson Showcase Panel -->
+                <div class="crimson-panel s6-crimson-panel reveal-right d2" data-morph="crimson-panel">
+                    <div class="s6-beat">
+                        <h4 data-editable="true">1:45–2:15 &nbsp;|&nbsp; 12-Gallery &amp; 4-Cave Map</h4>
+                        <p data-editable="true">
+                            Pull out your phones — zero app install. Open Pre-Visit and tap any gallery (01–12) or cave (Priestesses of Hathor, Valley of the Kings, Deir El-Medina, Underwater Cities) for wing, era, star objects, tactile/WC icons &amp; live tips.
+                        </p>
+                    </div>
+
+                    <div class="s6-beat">
+                        <h4 data-editable="true">2:15–2:45 &nbsp;|&nbsp; Flip "Heat Signatures" Live</h4>
+                        <p data-editable="true">
+                            Tap <strong>Switch to Heat Signatures</strong> at the top of the map. Tap Tutankhamun Peak — watch Gallery 08 pulse red while Calmest Zones immediately recommends tranquil caves and wings.
+                        </p>
+                    </div>
+
+                    <!-- Morphed Tutankhamun Mask Inset -->
+                    <div class="gem-photo-frame s6-tut-inset" data-morph="tut-mask" data-morph-img="assets/tutankhamun-mask.jpg">
+                        <img class="ken-burns" src="assets/tutankhamun-mask.jpg" alt="Tutankhamun's Golden Mask — Gallery 08">
+                        <div class="photo-caption">GALLERY 08 • TUTANKHAMUN PEAK INTELLIGENCE</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 7: LIVE DEMO PART 2 (2:45 - 3:45)
+                 Includes Interactive EN / العربية RTL Preview Toggle!
+                 ===================================================== -->
+            <section class="slide" id="slide-7" data-notes="2:45–3:15 | Instant Bilingual Switch &amp; 8-Action Safety/Utility Dock:&#10;- Have judges tap العربية / EN in the top-right corner to see full Arabic RTL localization switch instantly.&#10;- Have them tap the bottom Essential Utilities &amp; Safety bar (accessible WC, seating, rally point, clinic, security, emergency exit, café, nearest gate) and tap Accessible WC to see step-free distance and walking time calculated immediately.&#10;&#10;3:15–3:45 | Contrasting Personalities &amp; GEM Wrapped Preview:&#10;- Show on screen (or let judges tap Rewards / Profile) how the exact same museum produces two completely different visits (Full-Day Family with Kids vs. 2-Hour Solo Photographer) and finishes with a localized GEM Wrapped story card + instant souvenir voucher.">
+                <svg class="ink-accent" style="left: 854px; top: 4px; width: 280px; height: 150px;" viewBox="0 0 280 150" fill="none">
+                    <path d="M36 12 L254 128" stroke="#9A1B30" stroke-width="18" stroke-linecap="round"/>
+                    <circle cx="88" cy="86" r="5" fill="#C89B3C"/>
+                </svg>
+
+                <h2 class="display-title s7-title reveal d1" data-editable="true">Live Demo:<br>Bilingual &amp; Safe</h2>
+
+                <button class="s7-lang-toggle reveal d2" id="rtlToggleBtn" type="button">
+                    <span>العربية / EN</span>
+                    <span style="opacity:0.7;">•</span>
+                    <span id="rtlToggleLabel">Preview Arabic RTL</span>
+                </button>
+
+                <!-- Morphed Tutankhamun Rotunda Jewel -->
+                <div class="gem-photo-frame s7-top-photo reveal-scale d2" data-morph="tut-mask" data-morph-img="assets/gem-tut-rotunda.jpg">
+                    <img class="ken-burns" src="assets/gem-tut-rotunda.jpg" alt="Tutankhamun Mask Rotunda inside the Grand Egyptian Museum">
+                    <div class="photo-caption">TUTANKHAMUN ROTUNDA • GEM</div>
+                </div>
+
+                <!-- Khufu's Solar Boat Hall -->
+                <div class="gem-photo-frame s7-left-photo reveal-scale d3" data-morph="gem-photo" data-morph-img="assets/khufu-boat.jpg">
+                    <img class="ken-burns" src="assets/khufu-boat.jpg" alt="Khufu's Solar Boat Gallery at the Grand Egyptian Museum">
+                    <div class="photo-caption">KHUFU SOLAR BOAT HALL • ACCESSIBLE PATHWAYS</div>
+                </div>
+
+                <!-- 3 Feature Blocks (Live-Switchable EN <-> Arabic RTL!) -->
+                <article class="s7-block s7-b1 reveal d2">
+                    <h3 data-en="2:45 | Instant EN / العربية" data-ar="٢:٤٥ | تحويل فوري للغة العربية" data-editable="true">2:45 | Instant EN / العربية</h3>
+                    <p data-en="Tap العربية / EN in the top-right corner to flip the entire interface into full Arabic RTL localization instantaneously." data-ar="اضغط على العربية / EN أعلى اليمين لتحويل الواجهة بالكامل فوراً إلى العربية بتصميم RTL متكامل." data-editable="true">
+                        Tap العربية / EN in the top-right corner to flip the entire interface into full Arabic RTL localization instantaneously.
+                    </p>
+                </article>
+
+                <article class="s7-block s7-b2 reveal d3">
+                    <h3 data-en="8-Action Safety & Utility Dock" data-ar="شريط الخدمات والأمان (٨ خدمات)" data-editable="true">8-Action Safety &amp; Utility Dock</h3>
+                    <p data-en="Accessible WC, seating, rally point, clinic, security, emergency exit, café, and nearest gate — tap Accessible WC for instant step-free distance & walking time." data-ar="دورات مياه مجهزة، مقاعد، نقطة تجمع، عيادة، أمن، مخرج طوارئ، كافيه، وأقرب بوابة — مع حساب فوري لمسار بدون سلالم." data-editable="true">
+                        Accessible WC, seating, rally point, clinic, security, emergency exit, café, and nearest gate — tap Accessible WC for instant step-free distance &amp; walking time.
+                    </p>
+                </article>
+
+                <article class="s7-block s7-b3 reveal d4">
+                    <h3 data-en="3:15 | Contrasting Visits" data-ar="٣:١٥ | رحلتان مختلفتان تماماً" data-editable="true">3:15 | Contrasting Visits</h3>
+                    <p data-en="Same museum, two completely different routes: Full-Day Family with Kids vs. 2-Hour Solo Photographer — ending with GEM Wrapped + instant souvenir voucher." data-ar="نفس المتحف برحلتين مختلفتين كلياً: عائلة ليوم كامل مقابل مصور منفرد لساعتين — مع بطاقة GEM Wrapped وقسيمة هدايا فورية." data-editable="true">
+                        Same museum, two completely different routes: Full-Day Family with Kids vs. 2-Hour Solo Photographer — ending with GEM Wrapped + instant souvenir voucher.
+                    </p>
+                </article>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 8: WHY IT WINS (3:45 - 4:30)
+                 ===================================================== -->
+            <section class="slide" id="slide-8" data-notes="3:45–4:30 | Why It Wins: Impact, Feasibility &amp; Business Value (45 sec)&#10;&#10;- For Visitors: Stress-free arrival, true accessibility (strict step-free routing + inclusive group voting), and playful discovery that keeps kids and adults engaged.&#10;- For GEM Operations: Actively redistributes crowd pressure away from bottlenecks like Tutankhamun without needing extra signage or staff, while driving measurable revenue to museum cafés and souvenir shops through single-use POS-verified vouchers.&#10;- Built for Reality: Zero-download PWA, works offline-friendly with QR pedestal fallbacks, privacy-safe (anonymous sessions + 24h location purge), and backed by an automated test suite verifying routing, persistence, and anti-double-spend rewards.">
+                <h2 class="display-title s8-title reveal d1" data-editable="true">Why It<br>Wins</h2>
+
+                <div class="pill-badge s8-timing reveal d2" data-morph="badge">
+                    <span class="pill-dot"></span>
+                    <span data-editable="true">3:45–4:30 &nbsp;•&nbsp; Impact, Feasibility &amp; Revenue</span>
+                </div>
+
+                <!-- Real GEM Commercial Atrium: Restaurants, Cafes & Eternal Sun Banner! -->
+                <div class="gem-photo-frame s8-photo reveal-scale d2" data-morph="gem-photo" data-morph-img="assets/gem-restaurants.jpg">
+                    <img class="ken-burns" src="assets/gem-restaurants.jpg" alt="Grand Egyptian Museum Commercial Atrium Restaurants, Cafés and Eternal Sun Banner">
+                    <div class="photo-caption">GEM COMMERCIAL ATRIUM • CAFÉS, DINING &amp; POS VOUCHER REVENUE</div>
+                </div>
+
+                <div class="s8-right-box reveal-right d2">
+                    <div class="s8-points">
+                        <div class="s8-point">
+                            <h3 data-editable="true">For Visitors</h3>
+                            <p data-editable="true">Stress-free arrival, true accessibility (strict step-free routing + inclusive group voting), and playful discovery that keeps kids and adults engaged.</p>
+                        </div>
+
+                        <div class="s8-point">
+                            <h3 data-editable="true">For GEM Operations</h3>
+                            <p data-editable="true">Redistributes crowd pressure off Tutankhamun without extra signage or staff, while driving measurable revenue to museum cafés &amp; souvenir shops via single-use POS vouchers.</p>
+                        </div>
+
+                        <div class="s8-point">
+                            <h3 data-editable="true">Built for Reality</h3>
+                            <p data-editable="true">Zero-download offline-friendly PWA with QR pedestal fallbacks, anonymous 24h location purge, and automated test coverage.</p>
+                        </div>
+                    </div>
+
+                    <div class="crimson-panel s8-footer" data-morph="crimson-panel">
+                        <p data-editable="true">
+                            Automated test suite verifying routing, persistence &amp; anti-double-spend rewards — ready for day-one GEM deployment.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 9: BUILT FOR REALITY (ETERNAL SUN & ENTRANCE)
+                 ===================================================== -->
+            <section class="slide" id="slide-9" data-notes="Built for Reality — Technical &amp; Operational Readiness (Q&amp;A Backup):&#10;- Zero-download bilingual PWA (English &amp; Arabic RTL) activated straight from the visitor's ticket link.&#10;- Works offline-friendly inside thick limestone galleries using QR pedestal fallbacks.&#10;- Privacy-first architecture: anonymous sessions with automatic 24-hour location data purge.&#10;- Deterministic, sub-second personalization engine backed by an automated test suite verifying routing, persistence, and anti-double-spend POS vouchers.">
+                <svg class="ink-accent" style="left: 904px; top: 96px; width: 280px; height: 180px;" viewBox="0 0 280 180" fill="none">
+                    <path d="M26 24 L254 152" stroke="#9A1B30" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M62 72 L220 156" stroke="#9A1B30" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="48" cy="96" r="5" fill="#C89B3C"/>
+                </svg>
+
+                <h2 class="display-title s9-title-top reveal d1" data-editable="true">Built</h2>
+                <div class="display-title s9-title-bot reveal d2" data-editable="true">For Reality</div>
+
+                <!-- Real GEM Illuminated Alabaster Entrance Portal -->
+                <div class="gem-photo-frame s9-entrance-photo reveal-scale d2" data-morph="gem-photo" data-morph-img="assets/gem-entrance.jpg">
+                    <img class="ken-burns" src="assets/gem-entrance.jpg" alt="Grand Egyptian Museum Illuminated Translucent Alabaster Pyramid Entrance">
+                    <div class="photo-caption">GEM MONUMENTAL PORTAL • TICKET-LINK ZERO-DOWNLOAD ENTRY</div>
+                </div>
+
+                <p class="s9-top-copy reveal d2" data-editable="true">
+                    Zero-download English &amp; Arabic PWA with offline-friendly <strong>QR pedestal fallbacks</strong> — engineered for anonymous privacy-first sessions that auto-clear location data after 24 hours.
+                </p>
+
+                <!-- Real GEM Eternal Sun / Immersive Experience Screens -->
+                <div class="gem-photo-frame s9-immersive-photo reveal-right d3" data-morph="ramses" data-morph-img="assets/gem-immersive.jpg">
+                    <img class="ken-burns" src="assets/gem-immersive.jpg" alt="Eternal Sun and Tutankhamun Immersive Projection Experience at the Grand Egyptian Museum">
+                    <div class="photo-caption">IMMERSIVE EXPERIENCE • DIGITAL CURATION AT SCALE</div>
+                </div>
+
+                <div class="s9-bottom-proof reveal d4" data-editable="true">
+                    Deterministic sub-second personalization — backed by an automated test suite verifying routing, persistence &amp; anti-double-spend rewards.
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 10: MEMORABLE CLOSING (4:30 - 5:00)
+                 Includes Auto/Click Ramses II <-> Tutankhamun Morph Medallion!
+                 ===================================================== -->
+            <section class="slide" id="slide-10" data-notes="4:30–5:00 | Memorable Closing (30 sec)&#10;&#10;Closing line: &quot;The Grand Egyptian Museum preserves 5,000 years of civilization — it deserves a visitor experience built for the next 50. With Your GEM, Your Way, no two visitors have the same crowded walk, every hidden cave gets discovered, and every guest leaves with their own story to share. Thank you — and we'd love your questions.&quot;">
+                <div class="pill-badge s10-badge reveal d1" data-morph="badge">
+                    <span class="pill-dot"></span>
+                    <span data-editable="true">Hack Team 298 &nbsp;•&nbsp; 4:30–5:00 Closing</span>
+                </div>
+
+                <!-- Panoramic Pyramids Vista from inside GEM -->
+                <div class="gem-photo-frame s10-vista-photo reveal-scale d2" data-morph="gem-photo" data-morph-img="assets/pyramids-vista.jpg">
+                    <img class="ken-burns" src="assets/pyramids-vista.jpg" alt="Golden-Hour View of the Pyramids of Giza through the Grand Egyptian Museum Window Wall">
+                    <div class="photo-caption">THE GRAND EGYPTIAN MUSEUM • OVERLOOKING THE PYRAMIDS OF GIZA</div>
+                </div>
+
+                <!-- Royal Crimson Closing Quote -->
+                <div class="crimson-panel s10-crimson-card reveal-right d2" data-morph="crimson-panel">
+                    <h3 data-editable="true">5,000 Years, Built<br>for the Next 50</h3>
+                    <p data-editable="true">
+                        With Your GEM, Your Way, no two visitors have the same crowded walk, every hidden cave gets discovered, and every guest leaves with their own story to share.
+                    </p>
+                </div>
+
+                <h2 class="display-title s10-brand reveal d3" data-editable="true">Your GEM,<br>Your Way</h2>
+
+                <!-- Iconic Morphing Gold Arch Medallion: Ramses II <-> Tutankhamun's Mask -->
+                <div class="gem-photo-frame iconic-morph-stage s10-morph-medallion reveal-scale d3" id="closingMorphStage" data-morph="tut-mask" data-morph-img="assets/tutankhamun-mask.jpg" title="Click to morph between Ramses II and Tutankhamun's Mask">
+                    <img class="layer-ramses" src="assets/ramses-ii.jpg" alt="Colossal Ramses II at GEM">
+                    <img class="layer-tut" src="assets/tutankhamun-mask.jpg" alt="Tutankhamun's Golden Mask at GEM">
+                    <div class="morph-gold-beam"></div>
+                    <div class="photo-caption caption-bl" style="left: 12px; right: 12px; text-align:center; font-size:11px; padding:6px 8px; border-left:none;" id="closingMorphLabel">RAMSES II ↔ TUTANKHAMUN</div>
+                </div>
+
+                <div class="s10-thanks reveal d4">
+                    <h2 data-editable="true">Thank You!</h2>
+                    <p data-editable="true">
+                        <strong>Hack Team 298</strong><br>
+                        We’d love your questions!<br>
+                        <span style="color: var(--crimson); font-weight: 700;">Scan QR / Open Ticket Link</span>
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Speaker Notes Drawer (Press N) -->
+    <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+        <h5>Speaker Notes • <span id="notesSlideLabel">Slide 1 / 10</span></h5>
+        <p id="notesContent"></p>
+    </aside>
+
+    <!-- Presenter Controls Chrome (Outside 1920x1080 Stage) -->
+    <nav class="deck-controls" aria-label="Presentation Navigation">
+        <button class="ctrl-btn" id="prevBtn" type="button" title="Previous Slide (←)">←</button>
+        <div class="slide-dots" id="slideDots"></div>
+        <button class="ctrl-btn" id="nextBtn" type="button" title="Next Slide (→ / Space)">→</button>
+        <span class="slide-counter" id="slideCounter">1 / 10</span>
+        <span class="timer-pill" id="pitchTimer" title="Click to start/pause 5-minute pitch timer (T)">05:00</span>
+        <button class="ctrl-btn" id="notesBtn" type="button" title="Toggle Speaker Notes (N)">Notes</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           CROSS-SLIDE MAGIC-MOVE MORPH ENGINE
+           Hardware-accelerated FLIP interpolation for
+           iconic elements (Ramses II, Tutankhamun's
+           Mask, Crimson panels, GEM architectural frames)
+           =========================================== */
+        class MorphEngine {
+            constructor(stageEl, overlayEl) {
+                this.stage = stageEl;
+                this.overlay = overlayEl;
+                this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            }
+
+            /* Measure element bounds in fixed 1920x1080 stage coordinates */
+            measureInStage(el) {
+                const stageRect = this.stage.getBoundingClientRect();
+                const rect = el.getBoundingClientRect();
+                const scaleX = stageRect.width / 1920;
+                const scaleY = stageRect.height / 1080;
+                const cs = getComputedStyle(el);
+                return {
+                    left: (rect.left - stageRect.left) / scaleX,
+                    top: (rect.top - stageRect.top) / scaleY,
+                    width: rect.width / scaleX,
+                    height: rect.height / scaleY,
+                    borderRadius: cs.borderRadius,
+                    background: cs.background,
+                    zIndex: parseInt(cs.zIndex, 10) || 10
+                };
+            }
+
+            /* Run Magic-Move morph between matching data-morph elements */
+            transition(fromSlide, toSlide) {
+                if (this.reducedMotion || !fromSlide || !toSlide || fromSlide === toSlide) return;
+
+                const fromMap = new Map();
+                fromSlide.querySelectorAll('[data-morph]').forEach(el => {
+                    fromMap.set(el.dataset.morph, el);
+                });
+
+                const pairs = [];
+                toSlide.querySelectorAll('[data-morph]').forEach(toEl => {
+                    const key = toEl.dataset.morph;
+                    if (fromMap.has(key)) {
+                        pairs.push({ key, fromEl: fromMap.get(key), toEl });
+                    }
+                });
+
+                if (!pairs.length) return;
+
+                // Measure outgoing rectangles while fromSlide is still visible
+                const snapshots = pairs.map(p => ({
+                    ...p,
+                    fromRect: this.measureInStage(p.fromEl),
+                    fromImg: p.fromEl.dataset.morphImg || null,
+                    toImg: p.toEl.dataset.morphImg || null
+                }));
+
+                // Temporarily expose toSlide off-opacity to measure destination coords
+                const prevVis = toSlide.style.visibility;
+                toSlide.style.visibility = 'visible';
+                snapshots.forEach(s => {
+                    s.toRect = this.measureInStage(s.toEl);
+                });
+                toSlide.style.visibility = prevVis;
+
+                this.overlay.innerHTML = '';
+
+                snapshots.forEach(s => {
+                    // Only animate meaningful geometric travel or image morphs
+                    const dx = Math.abs(s.toRect.left - s.fromRect.left);
+                    const dy = Math.abs(s.toRect.top - s.fromRect.top);
+                    const dw = Math.abs(s.toRect.width - s.fromRect.width);
+                    const dh = Math.abs(s.toRect.height - s.fromRect.height);
+                    if (dx + dy + dw + dh < 6 && s.fromImg === s.toImg) return;
+
+                    const ghost = document.createElement('div');
+                    ghost.className = 'morph-actor';
+                    ghost.style.left = s.fromRect.left + 'px';
+                    ghost.style.top = s.fromRect.top + 'px';
+                    ghost.style.width = s.fromRect.width + 'px';
+                    ghost.style.height = s.fromRect.height + 'px';
+                    ghost.style.borderRadius = s.fromRect.borderRadius;
+                    ghost.style.zIndex = s.key === 'tut-mask' || s.key === 'ramses' ? 60 : 52;
+
+                    if (s.fromImg && s.toImg) {
+                        const imgA = document.createElement('img');
+                        imgA.className = 'morph-img-from';
+                        imgA.src = s.fromImg;
+                        const imgB = document.createElement('img');
+                        imgB.className = 'morph-img-to';
+                        imgB.src = s.toImg;
+                        const shimmer = document.createElement('div');
+                        shimmer.className = 'morph-shimmer';
+                        ghost.append(imgA, imgB, shimmer);
+                    } else if (s.key === 'crimson-panel') {
+                        ghost.style.background = 'linear-gradient(145deg, #A31D33 0%, #861427 100%)';
+                        ghost.style.border = '1px solid rgba(229, 189, 99, 0.35)';
+                    } else {
+                        ghost.style.background = 'rgba(255, 253, 243, 0.85)';
+                        ghost.style.border = '2px solid #5E4229';
+                    }
+
+                    s.toEl.classList.add('morph-hidden');
+                    this.overlay.appendChild(ghost);
+
+                    // Force layout then animate to target geometry
+                    ghost.getBoundingClientRect();
+                    ghost.style.transition = [
+                        'left 0.82s cubic-bezier(0.22, 1, 0.36, 1)',
+                        'top 0.82s cubic-bezier(0.22, 1, 0.36, 1)',
+                        'width 0.82s cubic-bezier(0.22, 1, 0.36, 1)',
+                        'height 0.82s cubic-bezier(0.22, 1, 0.36, 1)',
+                        'border-radius 0.82s cubic-bezier(0.22, 1, 0.36, 1)',
+                        'opacity 0.25s ease'
+                    ].join(', ');
+
+                    requestAnimationFrame(() => {
+                        ghost.classList.add('morphing');
+                        ghost.style.left = s.toRect.left + 'px';
+                        ghost.style.top = s.toRect.top + 'px';
+                        ghost.style.width = s.toRect.width + 'px';
+                        ghost.style.height = s.toRect.height + 'px';
+                        ghost.style.borderRadius = s.toRect.borderRadius;
+                    });
+
+                    setTimeout(() => {
+                        s.toEl.classList.remove('morph-hidden');
+                        ghost.style.opacity = '0';
+                        setTimeout(() => ghost.remove(), 220);
+                    }, 820);
+                });
+            }
+        }
+
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Fixed 1920x1080 scaling + Keyboard/Touch/Wheel
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.overlay = document.getElementById('morphOverlay');
+                this.morph = new MorphEngine(this.stage, this.overlay);
+                this.currentSlide = 0;
+                this.wheelLocked = false;
+
+                this.setupStageScale();
+                this.buildDots();
+                this.setupControls();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.setupIconicMorphs();
+                this.setupLiveDemoWidgets();
+                this.setupPitchTimer();
+                const params = new URLSearchParams(window.location.search);
+                const startSlide = Math.max(0, Math.min((parseInt(params.get('slide') || '1', 10) || 1) - 1, this.slides.length - 1));
+                this.showSlide(startSlide, false);
+                if (params.get('morph') === '1' && startSlide === 0) {
+                    setTimeout(() => document.getElementById('coverMorphBtn').click(), 180);
+                }
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            buildDots() {
+                const container = document.getElementById('slideDots');
+                this.dots = this.slides.map((_, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'slide-dot';
+                    btn.type = 'button';
+                    btn.ariaLabel = `Go to slide ${idx + 1}`;
+                    btn.addEventListener('click', () => this.showSlide(idx, true));
+                    container.appendChild(btn);
+                    return btn;
+                });
+            }
+
+            setupControls() {
+                document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+                document.getElementById('nextBtn').addEventListener('click', () => this.next());
+                const notesBtn = document.getElementById('notesBtn');
+                const notesDrawer = document.getElementById('notesDrawer');
+                notesBtn.addEventListener('click', () => {
+                    const isOpen = notesDrawer.classList.toggle('open');
+                    notesBtn.classList.toggle('active', isOpen);
+                });
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable') === 'true') return;
+                    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0, true);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1, true);
+                    } else if (e.key === 'n' || e.key === 'N') {
+                        document.getElementById('notesBtn').click();
+                    } else if (e.key === 't' || e.key === 'T') {
+                        document.getElementById('pitchTimer').click();
+                    } else if (e.key === 'm' || e.key === 'M') {
+                        if (this.currentSlide === 0) document.getElementById('coverMorphBtn').click();
+                        if (this.currentSlide === 9) document.getElementById('closingMorphStage').click();
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                let startY = 0;
+                this.stage.addEventListener('touchstart', (e) => {
+                    startX = e.changedTouches[0].clientX;
+                    startY = e.changedTouches[0].clientY;
+                }, { passive: true });
+                this.stage.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+                        if (dx < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (e.target.closest('.notes-drawer')) return;
+                    if (this.wheelLocked || Math.abs(e.deltaY) < 28) return;
+                    this.wheelLocked = true;
+                    if (e.deltaY > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLocked = false; }, 650);
+                }, { passive: true });
+            }
+
+            /* Interactive & ambient Ramses II <-> Tutankhamun's Mask Morphs */
+            setupIconicMorphs() {
+                const triggerMorph = (stageEl, captionEl, onLabel, offLabel) => {
+                    stageEl.classList.remove('beam-sweep');
+                    void stageEl.offsetWidth;
+                    stageEl.classList.add('beam-sweep');
+                    const isTut = stageEl.classList.toggle('morphed-tut');
+                    if (captionEl) captionEl.textContent = isTut ? onLabel : offLabel;
+                    stageEl.dataset.morphImg = isTut ? 'assets/tutankhamun-mask.jpg' : 'assets/ramses-ii.jpg';
+                };
+
+                const coverStage = document.getElementById('coverMorphStage');
+                const coverBtn = document.getElementById('coverMorphBtn');
+                const coverCaption = document.getElementById('coverMorphCaption');
+
+                const toggleCover = (e) => {
+                    if (e) e.stopPropagation();
+                    triggerMorph(
+                        coverStage,
+                        coverCaption,
+                        'GALLERY 08 • TUTANKHAMUN GOLDEN MASK',
+                        'GRAND ATRIUM • COLOSSAL RAMSES II'
+                    );
+                };
+                coverBtn.addEventListener('click', toggleCover);
+                coverStage.addEventListener('click', toggleCover);
+
+                // Gentle ambient showcase morph on Closing Slide Medallion
+                const closeStage = document.getElementById('closingMorphStage');
+                const closeLabel = document.getElementById('closingMorphLabel');
+                const toggleClose = () => {
+                    triggerMorph(closeStage, closeLabel, 'TUTANKHAMUN MASK', 'RAMSES II • GREAT HALL');
+                };
+                closeStage.addEventListener('click', toggleClose);
+
+                setInterval(() => {
+                    if (this.currentSlide === 9) toggleClose();
+                }, 4200);
+            }
+
+            /* Interactive Live Demo Controls on Slides 6 & 7 */
+            setupLiveDemoWidgets() {
+                const mapStage = document.getElementById('s6MapStage');
+                const heatBtn = document.getElementById('heatSwitchBtn');
+                heatBtn.addEventListener('click', () => {
+                    const active = mapStage.classList.toggle('heat-active');
+                    heatBtn.textContent = active ? 'Return to Floor Plan' : 'Switch to Heat Signatures';
+                });
+
+                const s7 = document.getElementById('slide-7');
+                const rtlBtn = document.getElementById('rtlToggleBtn');
+                const rtlLabel = document.getElementById('rtlToggleLabel');
+                rtlBtn.addEventListener('click', () => {
+                    const isAr = s7.classList.toggle('rtl-preview');
+                    rtlLabel.textContent = isAr ? 'Back to English' : 'Preview Arabic RTL';
+                    s7.querySelectorAll('[data-en][data-ar]').forEach(el => {
+                        el.textContent = isAr ? el.dataset.ar : el.dataset.en;
+                    });
+                });
+            }
+
+            /* 5-Minute Countdown Pitch Timer */
+            setupPitchTimer() {
+                const el = document.getElementById('pitchTimer');
+                let remaining = 300;
+                let timerId = null;
+
+                const render = () => {
+                    const m = String(Math.floor(Math.max(0, remaining) / 60)).padStart(2, '0');
+                    const s = String(Math.max(0, remaining) % 60).padStart(2, '0');
+                    el.textContent = `${m}:${s}`;
+                };
+
+                el.addEventListener('click', () => {
+                    if (timerId) {
+                        clearInterval(timerId);
+                        timerId = null;
+                    } else {
+                        if (remaining <= 0) remaining = 300;
+                        timerId = setInterval(() => {
+                            remaining -= 1;
+                            render();
+                            if (remaining <= 0) {
+                                clearInterval(timerId);
+                                timerId = null;
+                            }
+                        }, 1000);
+                    }
+                });
+                el.addEventListener('dblclick', () => {
+                    clearInterval(timerId);
+                    timerId = null;
+                    remaining = 300;
+                    render();
+                });
+            }
+
+            next() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.showSlide(this.currentSlide + 1, true);
+                }
+            }
+
+            prev() {
+                if (this.currentSlide > 0) {
+                    this.showSlide(this.currentSlide - 1, true);
+                }
+            }
+
+            showSlide(index, animateMorph = true) {
+                const targetIdx = Math.max(0, Math.min(index, this.slides.length - 1));
+                const fromSlide = this.slides[this.currentSlide];
+                const toSlide = this.slides[targetIdx];
+
+                if (animateMorph && fromSlide !== toSlide) {
+                    this.morph.transition(fromSlide, toSlide);
+                }
+
+                this.currentSlide = targetIdx;
+                this.slides.forEach((slide, i) => {
+                    slide.classList.toggle('active', i === this.currentSlide);
+                    slide.classList.toggle('visible', i === this.currentSlide);
+                });
+
+                this.dots.forEach((d, i) => d.classList.toggle('active', i === this.currentSlide));
+                document.getElementById('slideCounter').textContent = `${this.currentSlide + 1} / ${this.slides.length}`;
+                document.getElementById('notesSlideLabel').textContent = `Slide ${this.currentSlide + 1} / ${this.slides.length}`;
+                document.getElementById('notesContent').textContent = toSlide.dataset.notes || '';
+
+                // Auto-ignite Heat Signatures 1.2s after landing on Slide 6 for dramatic effect
+                if (this.currentSlide === 5) {
+                    const mapStage = document.getElementById('s6MapStage');
+                    const heatBtn = document.getElementById('heatSwitchBtn');
+                    setTimeout(() => {
+                        if (this.currentSlide === 5 && !mapStage.classList.contains('heat-active')) {
+                            mapStage.classList.add('heat-active');
+                            heatBtn.textContent = 'Return to Floor Plan';
+                        }
+                    }, 1400);
+                }
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR CONTROLLER (E KEY + HOTZONE)
+           JS hover with 400ms grace period + localStorage
+           =========================================== */
+        class InlineDeckEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'gem_pitch_deck_v1';
+                this.editables = Array.from(document.querySelectorAll('[data-editable="true"]'));
+                this.restoreSaved();
+                this.setupInteractions();
+            }
+
+            restoreSaved() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
+                    this.editables.forEach((el, idx) => {
+                        if (saved[idx]) el.innerHTML = saved[idx];
+                    });
+                } catch (_) {}
+            }
+
+            saveAll() {
+                const payload = {};
+                this.editables.forEach((el, idx) => {
+                    payload[idx] = el.innerHTML;
+                });
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(payload));
+                } catch (_) {}
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('edit-mode', this.isActive);
+                const btn = document.getElementById('editToggle');
+                btn.classList.toggle('active', this.isActive);
+                btn.textContent = this.isActive ? 'Done Editing (Ctrl+S)' : 'Edit Text (E)';
+                this.editables.forEach(el => {
+                    el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+                });
+                if (!this.isActive) this.saveAll();
+            }
+
+            setupInteractions() {
+                const hotzone = document.querySelector('.edit-hotzone');
+                const editToggle = document.getElementById('editToggle');
+                let hideTimeout = null;
+
+                editToggle.addEventListener('click', () => this.toggleEditMode());
+                hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(hideTimeout);
+                    editToggle.classList.add('show');
+                });
+                hotzone.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (!this.isActive) editToggle.classList.remove('show');
+                    }, 400);
+                });
+                editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+                editToggle.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (!this.isActive) editToggle.classList.remove('show');
+                    }, 400);
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') {
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                        e.preventDefault();
+                        this.saveAll();
+                    }
+                });
+
+                this.editables.forEach(el => {
+                    el.addEventListener('input', () => this.saveAll());
+                });
+            }
+        }
+
+        const deck = new SlidePresentation();
+        const editor = new InlineDeckEditor();
+    </script>
+</body>
+</html>
