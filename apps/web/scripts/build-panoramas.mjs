@@ -95,20 +95,34 @@ async function loadMuseumGeography() {
   const floorplanText = await fs.readFile(path.join(WEB_ROOT, 'src/data/floorplan.ts'), 'utf8');
   const seedText = await fs.readFile(path.join(WEB_ROOT, 'src/data/seed.ts'), 'utf8');
 
-  // 1. Parse GALLERY_POLYGONS
+  // 1. Parse OFFICIAL_GEM_ZONES & GALLERY_POLYGONS from official 580x420 GEM brochure plan
+  const MAP_W = 580;
+  const MAP_H = 420;
+  const zoneById = {};
+  const zoneBlocks = floorplanText.split(/zone\(\{/).slice(1);
+  for (const block of zoneBlocks) {
+    const idM = block.match(/id:\s*'([^']+)'/);
+    const lxM = block.match(/labelX:\s*([0-9.]+)/);
+    const lyM = block.match(/labelY:\s*([0-9.]+)/);
+    if (!idM || !lxM || !lyM) continue;
+    zoneById[idM[1]] = [
+      Number((Number(lxM[1]) / MAP_W).toFixed(4)),
+      Number((Number(lyM[1]) / MAP_H).toFixed(4)),
+    ];
+  }
+
   const galleryGeo = {};
-  const galGeoRegex = /'([^']+)':\s*\{\s*floor:\s*(\d),\s*polygon:\s*(\[[\s\S]*?\]),\s*center:\s*\[([0-9.]+),\s*([0-9.]+)\]/g;
+  const galGeoRegex = /'([^']+)':\s*zoneGeo\('([^']+)',\s*(\d)\)/g;
   for (const m of floorplanText.matchAll(galGeoRegex)) {
-    const id = m[1];
-    const floor = Number(m[2]);
-    const polyPts = [...m[3].matchAll(/\[([0-9.]+),\s*([0-9.]+)\]/g)].map((p) => [
-      Number(p[1]),
-      Number(p[2]),
-    ]);
-    galleryGeo[id] = {
-      floor,
-      centroid: polyPts.length > 0 ? polygonCentroid(polyPts) : [Number(m[4]), Number(m[5])],
-    };
+    const galleryId = m[1];
+    const zoneId = m[2];
+    const floor = Number(m[3]);
+    if (zoneById[zoneId]) {
+      galleryGeo[galleryId] = {
+        floor,
+        centroid: zoneById[zoneId],
+      };
+    }
   }
 
   // 2. Parse FLOOR_META landmarks (e.g. Main Entrance)

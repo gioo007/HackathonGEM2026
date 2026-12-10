@@ -150,7 +150,13 @@ export default function VisitMapPage() {
           </div>
         ) : (
           <IndoorMap
+            route={route}
+            floor={floor}
+            onFloorChange={setFloor}
+            activeFacilityFilter={facilityFilter}
             onSelectArtifact={(artifactId) => router.push(`/visit/stop/${artifactId}`)}
+            onSelectSideArea={setSelectedSideAreaId}
+            returnPath="/visit"
           />
         )}
 

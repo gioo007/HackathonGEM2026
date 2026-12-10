@@ -6,115 +6,85 @@ export interface MeterPoint {
   y: number; // meters South (top -> bottom; 0° North = decreasing y)
 }
 
-export interface VirtualRoomZone {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  fill: string;
-}
+export type ArtifactMarkerIcon = 'crown' | 'mask' | 'sphinx' | 'boat';
 
 export interface VirtualArtifactSpot {
   slot: number;
   artifact_id: string;
-  icon: string;
+  gallery_code: string;
+  iconKey: ArtifactMarkerIcon;
   accent: string;
-  /** Position in meters inside the base 18m x 22m virtual hall */
+  /** Position in meters inside the base 29m x 21m official GEM brochure grid */
   pos: MeterPoint;
 }
 
 export type RoomScalePreset = 'compact' | 'hall';
 
-export const BASE_HALL_WIDTH_M = 18;
-export const BASE_HALL_HEIGHT_M = 22;
+/**
+ * Matches the exact 580x420 (29:21) aspect ratio of the official GEM brochure layout
+ * in `src/data/floorplan.ts`, so every normalized [nx, ny] coordinate maps 1:1 to meters.
+ */
+export const BASE_HALL_WIDTH_M = 29;
+export const BASE_HALL_HEIGHT_M = 21;
 
-export const START_ANCHOR_BASE: MeterPoint = { x: 9, y: 18.5 };
+/** Main Entrance / Atrium anchor (normalized ~[0.23, 0.89]) */
+export const START_ANCHOR_BASE: MeterPoint = { x: 6.67, y: 18.69 };
 
 export const ROOM_SCALE_CONFIG: Record<
   RoomScalePreset,
   { multiplier: number; defaultRadiusM: number; label: string }
 > = {
   compact: {
-    multiplier: 0.6, // Artifacts ~2.7m - 4.5m apart (great for a bedroom / small room)
-    defaultRadiusM: 1.6,
-    label: 'Small Room (3–5m)',
+    multiplier: 0.55, // ~16m x 11.5m (ideal for live phone walk testing in a room / booth)
+    defaultRadiusM: 2.0,
+    label: 'Small Room (3–6m)',
   },
   hall: {
-    multiplier: 1.0, // Artifacts ~4.5m - 9.5m apart (great for a hall / open space)
-    defaultRadiusM: 2.3,
-    label: 'Hall / Gallery (5–10m)',
+    multiplier: 1.0, // 29m x 21m (ideal for open gallery / hall walk)
+    defaultRadiusM: 2.8,
+    label: 'Museum Hall (5–11m)',
   },
 };
 
-export const VIRTUAL_ZONES: VirtualRoomZone[] = [
-  {
-    id: 'grand-entrance',
-    label: 'Entrance Atrium',
-    x: 4.5,
-    y: 12.2,
-    w: 9,
-    h: 8.6,
-    fill: '#f5ebd6',
-  },
-  {
-    id: 'west-alcove',
-    label: 'West Sculpture Wing',
-    x: 1.2,
-    y: 6.2,
-    w: 5.8,
-    h: 6.8,
-    fill: '#efe3ca',
-  },
-  {
-    id: 'east-treasury',
-    label: 'Royal Gold Treasury',
-    x: 11.0,
-    y: 6.2,
-    w: 5.8,
-    h: 6.8,
-    fill: '#f3e5c3',
-  },
-  {
-    id: 'north-pavilion',
-    label: 'Solar Boat Pavilion',
-    x: 4.2,
-    y: 1.4,
-    w: 9.6,
-    h: 5.4,
-    fill: '#ebe0c9',
-  },
-];
-
+/**
+ * Anchored directly to the exact official GEM gallery centroids from `OFFICIAL_GEM_ZONES`:
+ * - Ramses II: Grand Hall Atrium ([0.1724, 0.8381])
+ * - Hatshepsut Sphinx: Grand Staircase ([0.1448, 0.6000])
+ * - Tutankhamun Mask: Gallery 08 New Kingdom Kingship ([0.4517, 0.4000])
+ * - Khufu Solar Boat: Gallery 03 Early Beliefs ([0.8190, 0.8381])
+ */
 export const DEFAULT_VIRTUAL_ARTIFACTS: VirtualArtifactSpot[] = [
   {
     slot: 1,
     artifact_id: 'art-ramses-ii',
-    icon: '👑',
-    accent: '#c98a1c',
-    pos: { x: 9, y: 14.0 },
+    gallery_code: 'Atrium',
+    iconKey: 'crown',
+    accent: '#C09A3E',
+    pos: { x: 5.0, y: 17.6 },
   },
   {
     slot: 2,
-    artifact_id: 'art-tut-mask',
-    icon: '⚱️',
-    accent: '#0284c7',
-    pos: { x: 13.8, y: 9.5 },
+    artifact_id: 'art-hatshepsut-sphinx',
+    gallery_code: 'Staircase',
+    iconKey: 'sphinx',
+    accent: '#1C3C6E',
+    pos: { x: 4.2, y: 12.6 },
   },
   {
     slot: 3,
-    artifact_id: 'art-hatshepsut-sphinx',
-    icon: '🦁',
-    accent: '#7c3aed',
-    pos: { x: 4.2, y: 9.5 },
+    artifact_id: 'art-tut-mask',
+    gallery_code: '08',
+    iconKey: 'mask',
+    accent: '#B4572A',
+    pos: { x: 13.1, y: 8.4 },
   },
   {
     slot: 4,
     artifact_id: 'art-khufu-boat',
-    icon: '⛵',
-    accent: '#0f766e',
-    pos: { x: 9, y: 4.2 },
+    gallery_code: '03',
+    iconKey: 'boat',
+    accent: '#2E8B87',
+    pos: { x: 23.75, y: 17.6 },
   },
 ];
 
@@ -124,6 +94,14 @@ export function resolveArtifactById(id: string): Artifact {
 
 export function scalePoint(pt: MeterPoint, multiplier: number): MeterPoint {
   return { x: pt.x * multiplier, y: pt.y * multiplier };
+}
+
+export function normToMeters(
+  norm: [number, number],
+  widthM: number,
+  heightM: number,
+): MeterPoint {
+  return { x: norm[0] * widthM, y: norm[1] * heightM };
 }
 
 export function distMeters(a: MeterPoint, b: MeterPoint): number {
@@ -149,7 +127,7 @@ export function stepInDirection(
   const rad = (headingDeg * Math.PI) / 180;
   const nextX = pos.x + Math.sin(rad) * stepMeters;
   const nextY = pos.y - Math.cos(rad) * stepMeters;
-  const margin = 0.8;
+  const margin = 0.6;
   return {
     x: Math.max(margin, Math.min(bounds.widthM - margin, nextX)),
     y: Math.max(margin, Math.min(bounds.heightM - margin, nextY)),
