@@ -2,6 +2,7 @@
 
 Phone-first, zero-download PWA transforming a visit to the Grand Egyptian Museum (GEM) into a personalized, crowd-aware indoor discovery quest across **pre-visit**, **during-visit**, and **post-visit** stages.
 
+
 ## Monorepo Structure
 
 ```text
