@@ -281,6 +281,28 @@ async function run() {
   const manifestAbs = path.resolve(WEB_ROOT, cfg.manifestPath);
   const reportAbs = path.resolve(WEB_ROOT, cfg.reportPath);
 
+  const dirEntries = await fs.readdir(inputDirAbs, { withFileTypes: true }).catch(() => null);
+  const jpegFiles = (dirEntries ?? [])
+    .filter((e) => e.isFile() && /\.(jpe?g)$/i.test(e.name))
+    .map((e) => e.name)
+    .sort((a, b) => a.localeCompare(b));
+
+  // If the gitignored source folder isn't present (or empty) on this machine, keep prebuilt tracked assets intact.
+  if (dirEntries === null || jpegFiles.length === 0) {
+    const existingManifest = await fs.readFile(manifestAbs, 'utf8').catch(() => '');
+    try {
+      const parsed = JSON.parse(existingManifest);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        console.log(
+          `[panoramas] Source folder '${cfg.inputDir}' not found or empty — keeping ${parsed.length} prebuilt 360° panoramas.`,
+        );
+        return;
+      }
+    } catch {
+      // Fall through to normal build when no valid prebuilt manifest exists
+    }
+  }
+
   await fs.mkdir(publicOutAbs, { recursive: true });
   await fs.mkdir(thumbOutAbs, { recursive: true });
 
@@ -295,11 +317,6 @@ async function run() {
   }
 
   const geo = await loadMuseumGeography();
-  const dirEntries = await fs.readdir(inputDirAbs, { withFileTypes: true }).catch(() => []);
-  const jpegFiles = dirEntries
-    .filter((e) => e.isFile() && /\.(jpe?g)$/i.test(e.name))
-    .map((e) => e.name)
-    .sort((a, b) => a.localeCompare(b));
 
   const usedCentroidCounts = new Map();
   const draftEntries = [];
