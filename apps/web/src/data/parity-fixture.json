@@ -1,0 +1,512 @@
+{
+  "recordedAt": "2026-12-10",
+  "source": "Fastify /v1 API (POST /v1/session -> PATCH /v1/session/:id/onboarding -> POST /v1/session/:id/route/generate)",
+  "visitors": [
+    {
+      "id": "visitor-a",
+      "label": "Visitor A — 2 hours, highlights, solo, first visit, starting 10:30",
+      "startTime": "10:30",
+      "stepFree": false,
+      "endpoints": {
+        "createSession": {
+          "method": "POST",
+          "path": "/v1/session",
+          "body": {
+            "visit_date": "2026-12-10",
+            "language": "en"
+          }
+        },
+        "updateOnboarding": {
+          "method": "PATCH",
+          "path": "/v1/session/:id/onboarding",
+          "body": {
+            "theme": "royal_icons",
+            "interests": [
+              "royal_icons",
+              "origins",
+              "pyramids"
+            ],
+            "group_type": "solo",
+            "special_needs": [],
+            "time_budget_min": 120,
+            "language": "en"
+          }
+        },
+        "generateRoute": {
+          "method": "POST",
+          "path": "/v1/session/:id/route/generate",
+          "body": {}
+        }
+      },
+      "apiResponse": {
+        "route_id": "rt_756665bdfb",
+        "session_id": "gem_6401ca18f542",
+        "generated_at": "2026-12-10T05:42:52.189Z",
+        "total_estimated_min": 118,
+        "total_walk_min": 21,
+        "total_walk_distance_m": 485,
+        "accessible_only": false,
+        "stops": [
+          {
+            "order": 1,
+            "gallery_id": "grand-hall",
+            "gallery_name": {
+              "en": "Grand Hall (Atrium)",
+              "ar": "البهو العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-ramses-ii",
+              "art-merenptah-column"
+            ],
+            "estimated_duration_min": 15,
+            "walk_from_prev_min": 0,
+            "walk_distance_m": 0,
+            "transition_path": [
+              "grand-hall"
+            ],
+            "scenic_score": 73,
+            "crowd_level": "low",
+            "crowd_density": 0.42,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-ramses-ii"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Universal Opening Quest: Snap a photo with Ramses II to unlock your full journey.",
+              "ar": "المهمة الافتتاحية: التقط صورة مع تمثال رمسيس الثاني لفتح مسارك الكامل."
+            },
+            "status": "active"
+          },
+          {
+            "order": 2,
+            "gallery_id": "khufu-boat-hall",
+            "gallery_name": {
+              "en": "Khufu Solar Boat Pavilion",
+              "ar": "متحف مركب الملك خوفو الشمسي"
+            },
+            "featured_artifact_ids": [
+              "art-khufu-boat",
+              "art-khufu-holo-assembly"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 9,
+            "walk_distance_m": 200,
+            "transition_path": [
+              "grand-hall",
+              "four-caves",
+              "khufu-boat-hall"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 0,
+              "to_floor": 1,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 90,
+            "crowd_level": "low",
+            "crowd_density": 0.35,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-khufu-boat"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 3,
+            "gallery_id": "gallery-old-kingdom",
+            "gallery_name": {
+              "en": "Gallery 2: Old Kingdom (Age of Pyramids)",
+              "ar": "القاعة 2: الدولة القديمة (عصر بناة الأهرام)"
+            },
+            "featured_artifact_ids": [
+              "art-khafre-diorite",
+              "art-hetepheres-canopy"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 3,
+            "walk_distance_m": 75,
+            "transition_path": [
+              "khufu-boat-hall",
+              "gallery-old-kingdom"
+            ],
+            "scenic_score": 87,
+            "crowd_level": "low",
+            "crowd_density": 0.38,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-khafre-diorite",
+              "art-hetepheres-canopy"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 4,
+            "gallery_id": "grand-staircase",
+            "gallery_name": {
+              "en": "Grand Staircase",
+              "ar": "الدرج العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 3,
+            "walk_distance_m": 85,
+            "transition_path": [
+              "gallery-old-kingdom",
+              "grand-staircase"
+            ],
+            "scenic_score": 82,
+            "crowd_level": "moderate",
+            "crowd_density": 0.48,
+            "step_free_verified": false,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx",
+              "art-staircase-vista"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 5,
+            "gallery_id": "gallery-new-kingdom",
+            "gallery_name": {
+              "en": "Gallery 4: New Kingdom Splendor",
+              "ar": "القاعة 4: أوج الدولة الحديثة"
+            },
+            "featured_artifact_ids": [
+              "art-akhenaten-colossus",
+              "art-thutmose-stele"
+            ],
+            "estimated_duration_min": 22,
+            "walk_from_prev_min": 6,
+            "walk_distance_m": 125,
+            "transition_path": [
+              "grand-staircase",
+              "pyramids-vista-corridor",
+              "gallery-new-kingdom"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 1,
+              "to_floor": 2,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 71,
+            "crowd_level": "low",
+            "crowd_density": 0.44,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-akhenaten-colossus"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          }
+        ],
+        "crowd_reroute_applied": false,
+        "closing_time_capped": false,
+        "preserved_completed_count": 0
+      }
+    },
+    {
+      "id": "visitor-b",
+      "label": "Visitor B — 4 hours, family, returning, needs step-free, starting 11:00",
+      "startTime": "11:00",
+      "stepFree": true,
+      "endpoints": {
+        "createSession": {
+          "method": "POST",
+          "path": "/v1/session",
+          "body": {
+            "visit_date": "2026-12-10",
+            "language": "en"
+          }
+        },
+        "updateOnboarding": {
+          "method": "PATCH",
+          "path": "/v1/session/:id/onboarding",
+          "body": {
+            "theme": "living_egypt",
+            "interests": [
+              "family",
+              "living_egypt",
+              "holograms"
+            ],
+            "group_type": "family_kids",
+            "special_needs": [
+              "wheelchair_ramps"
+            ],
+            "time_budget_min": 240,
+            "language": "en"
+          }
+        },
+        "generateRoute": {
+          "method": "POST",
+          "path": "/v1/session/:id/route/generate",
+          "body": {}
+        }
+      },
+      "apiResponse": {
+        "route_id": "rt_1c6fa45cad",
+        "session_id": "gem_a961929b8765",
+        "generated_at": "2026-12-10T05:42:52.218Z",
+        "total_estimated_min": 166,
+        "total_walk_min": 38,
+        "total_walk_distance_m": 880,
+        "accessible_only": true,
+        "stops": [
+          {
+            "order": 1,
+            "gallery_id": "grand-hall",
+            "gallery_name": {
+              "en": "Grand Hall (Atrium)",
+              "ar": "البهو العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-ramses-ii",
+              "art-merenptah-column"
+            ],
+            "estimated_duration_min": 15,
+            "walk_from_prev_min": 0,
+            "walk_distance_m": 0,
+            "transition_path": [
+              "grand-hall"
+            ],
+            "scenic_score": 73,
+            "crowd_level": "low",
+            "crowd_density": 0.42,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-ramses-ii"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Universal Opening Quest: Snap a photo with Ramses II to unlock your full journey.",
+              "ar": "المهمة الافتتاحية: التقط صورة مع تمثال رمسيس الثاني لفتح مسارك الكامل."
+            },
+            "status": "active"
+          },
+          {
+            "order": 2,
+            "gallery_id": "childrens-hologram-wing",
+            "gallery_name": {
+              "en": "Children's Museum & Hologram Pavilion",
+              "ar": "متحف الطفل وجناح الهولوجرام"
+            },
+            "featured_artifact_ids": [
+              "art-holo-scribe",
+              "art-holo-pyramid-builder"
+            ],
+            "estimated_duration_min": 25,
+            "walk_from_prev_min": 3,
+            "walk_distance_m": 75,
+            "transition_path": [
+              "grand-hall",
+              "childrens-hologram-wing"
+            ],
+            "scenic_score": 113,
+            "crowd_level": "low",
+            "crowd_density": 0.3,
+            "step_free_verified": true,
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Family Highlight: Interactive 3D holograms & kid-friendly storytelling.",
+              "ar": "مفضلة للعائلات: عروض هولوجرام ثلاثية الأبعاد وقصص تفاعلية للأطفال."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 3,
+            "gallery_id": "khufu-boat-hall",
+            "gallery_name": {
+              "en": "Khufu Solar Boat Pavilion",
+              "ar": "متحف مركب الملك خوفو الشمسي"
+            },
+            "featured_artifact_ids": [
+              "art-khufu-boat",
+              "art-khufu-holo-assembly"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 12,
+            "walk_distance_m": 275,
+            "transition_path": [
+              "childrens-hologram-wing",
+              "grand-hall",
+              "four-caves",
+              "khufu-boat-hall"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 0,
+              "to_floor": 1,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 106,
+            "crowd_level": "low",
+            "crowd_density": 0.35,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-khufu-boat"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 4,
+            "gallery_id": "tutankhamun-main",
+            "gallery_name": {
+              "en": "Tutankhamun Galleries",
+              "ar": "قاعات الملك توت عنخ آمون"
+            },
+            "featured_artifact_ids": [
+              "art-tut-mask",
+              "art-tut-throne"
+            ],
+            "estimated_duration_min": 30,
+            "walk_from_prev_min": 11,
+            "walk_distance_m": 240,
+            "transition_path": [
+              "khufu-boat-hall",
+              "gallery-old-kingdom",
+              "gallery-new-kingdom",
+              "tutankhamun-main"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 1,
+              "to_floor": 2,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 94,
+            "crowd_level": "moderate",
+            "crowd_density": 0.58,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-tut-mask",
+              "art-tut-throne"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 5,
+            "gallery_id": "grand-staircase",
+            "gallery_name": {
+              "en": "Grand Staircase",
+              "ar": "الدرج العظيم"
+            },
+            "featured_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx"
+            ],
+            "estimated_duration_min": 20,
+            "walk_from_prev_min": 5,
+            "walk_distance_m": 80,
+            "transition_path": [
+              "tutankhamun-main",
+              "grand-staircase"
+            ],
+            "floor_transfer": {
+              "type": "lift",
+              "from_floor": 2,
+              "to_floor": 1,
+              "floors": 1,
+              "minutes": 2
+            },
+            "scenic_score": 66,
+            "crowd_level": "moderate",
+            "crowd_density": 0.48,
+            "step_free_verified": true,
+            "must_see": true,
+            "must_see_artifact_ids": [
+              "art-senusret-pillars",
+              "art-hatshepsut-sphinx",
+              "art-staircase-vista"
+            ],
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Must-see: holds an artifact you cannot skip, so it stays in your plan whatever the crowd heatmap shows.",
+              "ar": "لا يمكن تفويتها: تحتوي على قطعة أثرية أساسية، لذا تبقى في مسارك مهما أظهرت خريطة الازدحام."
+            },
+            "status": "pending"
+          },
+          {
+            "order": 6,
+            "gallery_id": "gallery-middle-kingdom",
+            "gallery_name": {
+              "en": "Gallery 3: Middle Kingdom & Everyday Life",
+              "ar": "القاعة 3: الدولة الوسطى والحياة اليومية"
+            },
+            "featured_artifact_ids": [
+              "art-meketre-models",
+              "art-senet-board"
+            ],
+            "estimated_duration_min": 18,
+            "walk_from_prev_min": 7,
+            "walk_distance_m": 210,
+            "transition_path": [
+              "grand-staircase",
+              "pyramids-vista-corridor",
+              "gallery-new-kingdom",
+              "gallery-middle-kingdom"
+            ],
+            "scenic_score": 64,
+            "crowd_level": "low",
+            "crowd_density": 0.25,
+            "step_free_verified": true,
+            "deferred_due_to_crowd": false,
+            "rationale": {
+              "en": "Step-free scenic corridor via panoramic lifts and gentle ramps.",
+              "ar": "مسار خالٍ من الدرجات عبر المصاعد البانورامية والمنحدرات المريحة."
+            },
+            "status": "pending"
+          }
+        ],
+        "crowd_reroute_applied": false,
+        "closing_time_capped": false,
+        "preserved_completed_count": 0
+      }
+    }
+  ]
+}

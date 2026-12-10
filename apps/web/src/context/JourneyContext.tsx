@@ -9,19 +9,23 @@ import {
   getDevFlags,
   getLevelMeta,
   resetMockSession,
+  resetToOpeningDemoState,
   setDevFlags,
   togglePinnedGallery,
   togglePinnedProgramme,
   type DevFlags,
 } from '@/lib/api';
+import { selectDiscoveryHookForVisitor } from '@/lib/discoveryHooks';
 import type {
   CrowdSnapshot,
+  DiscoveryHookClientOffer,
   Engagement,
   GroupType,
   HomeMode,
   PointsEvent,
   ProfileTask,
   Quest,
+  ReplanSummary,
   Route,
   TextScale,
   ThemeId,
@@ -81,6 +85,9 @@ interface JourneyContextValue {
   clearedSideAreas: string[];
   pinnedGalleries: string[];
   pinnedProgrammes: string[];
+  declinedHookIds: string[];
+  acceptedHookIds: string[];
+  currentDiscoveryHook: DiscoveryHookClientOffer | null;
 
   theme: ThemeId;
   themeConfig: ThemeConfig;
@@ -117,7 +124,13 @@ interface JourneyContextValue {
   ) => Promise<{ visitor: Visitor; route: Route }>;
   ensureRoute: () => Promise<Route | null>;
   refreshRoute: (opts?: { excludedArtifactIds?: string[] }) => Promise<Route | null>;
-  replanWithPrompt: (situation: string) => Promise<{ route: Route; reason: string } | null>;
+  replanWithPrompt: (
+    situation: string,
+  ) => Promise<{ route: Route; reason: string; replan: ReplanSummary } | null>;
+  swapRouteStop: (stopId: string, replacementArtifactId: string) => Promise<Route | null>;
+  acceptDiscoveryHook: (offer: DiscoveryHookClientOffer) => Promise<Route | null>;
+  declineDiscoveryHook: (offer: DiscoveryHookClientOffer) => void;
+  getDiscoveryHookForStop: (artifactId?: string) => DiscoveryHookClientOffer | null;
   updateProfile: (patch: Partial<Visitor>) => Promise<Visitor | null>;
   completeProfileTask: (
     taskId: ProfileTask['id'],
@@ -132,7 +145,7 @@ interface JourneyContextValue {
   unlockVoucher: (tierId: string) => Promise<Voucher | null>;
   pinGallery: (galleryId: string) => void;
   pinProgramme: (programmeId: string) => void;
-  resetDemo: () => void;
+  resetDemo: () => Promise<void>;
 }
 
 const JourneyContext = createContext<JourneyContextValue | null>(null);
@@ -174,6 +187,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [clearedSideAreas, setClearedSideAreas] = useState<string[]>([]);
   const [pinnedGalleries, setPinnedGalleries] = useState<string[]>([]);
   const [pinnedProgrammes, setPinnedProgrammes] = useState<string[]>([]);
+  const [declinedHookIds, setDeclinedHookIds] = useState<string[]>([]);
+  const [acceptedHookIds, setAcceptedHookIds] = useState<string[]>([]);
   const [flags, setFlags] = useState<DevFlags>(getDevFlags());
 
   const [levelUpBanner, setLevelUpBanner] = useState<VisitorLevel | null>(null);
@@ -191,6 +206,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setClearedSideAreas(cached.clearedSideAreas);
     setPinnedGalleries(cached.pinnedGalleries);
     setPinnedProgrammes(cached.pinnedProgrammes);
+    setDeclinedHookIds(cached.declinedHookIds);
+    setAcceptedHookIds(cached.acceptedHookIds);
   }, []);
 
   // Hydrate from localStorage on mount + register online/offline listeners + SW
@@ -419,6 +436,65 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     [route, ensureRoute, syncFromMockCache],
   );
 
+  const swapRouteStop = useCallback(
+    async (stopId: string, replacementArtifactId: string) => {
+      try {
+        setErrorMessage(null);
+        const updated = await api.swapRouteStop(stopId, replacementArtifactId);
+        syncFromMockCache();
+        return updated;
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : 'Could not swap stop.');
+        return null;
+      }
+    },
+    [syncFromMockCache],
+  );
+
+  const acceptDiscoveryHook = useCallback(
+    async (offer: DiscoveryHookClientOffer) => {
+      try {
+        setErrorMessage(null);
+        const updated = await api.acceptDiscoveryHook(offer);
+        syncFromMockCache();
+        return updated;
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : 'Could not add detour.');
+        return null;
+      }
+    },
+    [syncFromMockCache],
+  );
+
+  const declineDiscoveryHook = useCallback(
+    (offer: DiscoveryHookClientOffer) => {
+      const next = api.declineDiscoveryHook(offer.hookId);
+      setDeclinedHookIds(next);
+    },
+    [],
+  );
+
+  const getDiscoveryHookForStop = useCallback(
+    (artifactId?: string) => {
+      if (!visitor) return null;
+      return selectDiscoveryHookForVisitor({
+        visitor,
+        route,
+        crowd,
+        checkedInArtifacts,
+        declinedHookIds,
+        acceptedHookIds,
+        sourceArtifactId: artifactId,
+      });
+    },
+    [visitor, route, crowd, checkedInArtifacts, declinedHookIds, acceptedHookIds],
+  );
+
+  const currentDiscoveryHook = useMemo(
+    () => getDiscoveryHookForStop(),
+    [getDiscoveryHookForStop],
+  );
+
   const updateProfile = useCallback(
     async (patch: Partial<Visitor>) => {
       try {
@@ -565,7 +641,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setPinnedProgrammes(togglePinnedProgramme(programmeId));
   }, []);
 
-  const resetDemo = useCallback(() => {
+  const resetDemo = useCallback(async () => {
     resetMockSession();
     setPrefs(DEFAULT_PREFS);
     setOnboardingDraft(DEFAULT_ONBOARDING_DRAFT);
@@ -573,10 +649,13 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       simulateNetworkFailure: false,
       simulateCongestion: false,
       simulateLiveCrowd503: false,
+      enableParityDebug: false,
     });
     setFlags(getDevFlags());
     setLevelUpBanner(null);
     setErrorMessage(null);
+    const { crowd: freshCrowd } = await resetToOpeningDemoState();
+    setCrowd(freshCrowd);
     syncFromMockCache();
   }, [syncFromMockCache]);
 
@@ -608,6 +687,9 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       clearedSideAreas,
       pinnedGalleries,
       pinnedProgrammes,
+      declinedHookIds,
+      acceptedHookIds,
+      currentDiscoveryHook,
       theme: prefs.theme,
       themeConfig,
       engagement: prefs.engagement,
@@ -636,6 +718,10 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       ensureRoute,
       refreshRoute,
       replanWithPrompt,
+      swapRouteStop,
+      acceptDiscoveryHook,
+      declineDiscoveryHook,
+      getDiscoveryHookForStop,
       updateProfile,
       completeProfileTask,
       performCheckIn,
@@ -661,6 +747,9 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       clearedSideAreas,
       pinnedGalleries,
       pinnedProgrammes,
+      declinedHookIds,
+      acceptedHookIds,
+      currentDiscoveryHook,
       prefs,
       themeConfig,
       engagementConfig,
@@ -681,6 +770,10 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       ensureRoute,
       refreshRoute,
       replanWithPrompt,
+      swapRouteStop,
+      acceptDiscoveryHook,
+      declineDiscoveryHook,
+      getDiscoveryHookForStop,
       updateProfile,
       completeProfileTask,
       performCheckIn,

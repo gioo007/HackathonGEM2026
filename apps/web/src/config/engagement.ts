@@ -53,7 +53,7 @@ export const ENGAGEMENTS: Record<Engagement, EngagementConfig> = {
   playful: {
     id: 'playful',
     name: 'Playful',
-    oneLine: 'Live map quests, points & hidden caves.',
+    oneLine: 'Map quests, points & hidden caves.',
     sampleLine: 'Walk near Ramses II to pop up your first quest.',
     defaultHomeMode: 'map',
     showQuestLayer: true,

@@ -17,10 +17,9 @@ import type { Facility, FacilityType, Floor } from '@/lib/types';
 export type HelpCategory = 'toilets' | 'rest' | 'clinic' | 'exits' | 'all';
 
 /**
- * Fixed bottom Help Dock (Section 5.4 #7):
- * Strictly 4 icon buttons (Toilets, Seating, Clinic, Exits).
- * Clinic and Exits are one tap away from every visit screen.
- * Selecting a category reveals those facility pins on the map (not all at once).
+ * Fixed bottom Help Dock:
+ * Strictly 4 buttons (Toilets, Seating, Clinic, Exits).
+ * Solid surface (no backdrop-blur), standard hairline border (ochre reserved for must-see & crowd).
  */
 export function HelpDock({
   currentFloor = 0,
@@ -46,7 +45,9 @@ export function HelpDock({
 
   const walkMinFor = (f: Facility) => {
     const floorDiff = Math.abs(f.floor - currentFloor);
-    return floorDiff === 0 ? '2 min walk' : `${2 + floorDiff * 2} min via lift`;
+    return floorDiff === 0
+      ? 'Approx. 2 min walk'
+      : `Approx. ${2 + floorDiff * 2} min via lift`;
   };
 
   const toiletRows = [
@@ -74,9 +75,9 @@ export function HelpDock({
     <>
       <nav
         aria-label="Help and museum facilities"
-        className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-full max-w-[430px] bg-bg/95 backdrop-blur-md border-t border-hairline px-2.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))]"
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-full max-w-[430px] bg-bg border-t border-hairline px-gutter pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"
       >
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           <DockButton
             icon={<Toilet size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.toilets}
@@ -92,14 +93,12 @@ export function HelpDock({
           <DockButton
             icon={<FirstAid size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.help}
-            urgent
             active={openCategory === 'clinic' || isFiltered(['clinic', 'security'])}
             onClick={() => openDock('clinic', ['clinic', 'security'])}
           />
           <DockButton
             icon={<SignOut size={18} weight="regular" aria-hidden="true" />}
             label={STRINGS.visit.helpDock.exits}
-            urgent
             active={openCategory === 'exits' || isFiltered(['exit'])}
             onClick={() => openDock('exits', ['exit'])}
           />
@@ -120,7 +119,7 @@ export function HelpDock({
                   {STRINGS.visit.helpDock.sheetTitle}
                 </h2>
                 <p className="text-label text-ink-muted">
-                  Pins are now shown on your map.
+                  Pins are shown on your map for the selected category.
                 </p>
               </div>
               <button
@@ -133,7 +132,6 @@ export function HelpDock({
               </button>
             </div>
 
-            {/* Category switcher grid inside sheet — zero horizontal overflow */}
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -151,7 +149,7 @@ export function HelpDock({
                     setOpenCategory(id);
                     onSelectFacilityFilter?.(types);
                   }}
-                  className={`min-h-[42px] px-3 rounded-control border text-label font-medium text-center cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-control border text-label font-medium text-center cursor-pointer ${
                     openCategory === id
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink border-hairline'
@@ -162,7 +160,6 @@ export function HelpDock({
               ))}
             </div>
 
-            {/* Facilities rows */}
             <ul className="divide-y divide-hairline border-y border-hairline">
               {(openCategory === 'toilets'
                 ? toiletRows
@@ -178,7 +175,7 @@ export function HelpDock({
                 >
                   <div className="space-y-0.5 min-w-0">
                     <p className="text-body text-ink font-medium">{fac.label}</p>
-                    <p className="text-label text-ink-muted">
+                    <p className="text-label text-ink-muted tabular-nums">
                       Floor {fac.floor === 0 ? 'Ground' : fac.floor} · {walkMinFor(fac)}
                       {fac.accessible ? ' · Step-free' : ''}
                     </p>
@@ -205,7 +202,7 @@ export function HelpDock({
                       Nearest gate: {SEED_GATES[0]!.name}
                     </p>
                     <p className="text-label text-ink-muted">
-                      3 min walk past the souvenir promenade
+                      Approx. 3 min walk past the souvenir promenade
                     </p>
                   </div>
                   <Link
@@ -250,13 +247,11 @@ function DockButton({
   icon,
   label,
   active,
-  urgent = false,
   onClick,
 }: {
   icon: React.ReactNode;
   label: string;
   active: boolean;
-  urgent?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -264,16 +259,14 @@ function DockButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`min-h-[42px] rounded-control flex flex-col items-center justify-center gap-0.5 border transition-colors duration-quiet cursor-pointer ${
+      className={`min-h-[44px] rounded-control flex flex-col items-center justify-center gap-0.5 border transition-colors duration-quiet cursor-pointer ${
         active
           ? 'bg-accent text-accent-ink border-accent'
-          : urgent
-            ? 'bg-surface border-warn/40 text-warn hover:bg-surface-alt'
-            : 'bg-surface border-hairline text-ink hover:bg-surface-alt'
+          : 'bg-surface border-hairline text-ink hover:bg-surface-alt'
       }`}
     >
       {icon}
-      <span className="text-[11px] leading-tight font-medium">{label}</span>
+      <span className="text-label leading-tight font-medium truncate max-w-full px-1">{label}</span>
     </button>
   );
 }

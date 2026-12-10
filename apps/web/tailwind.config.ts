@@ -34,11 +34,12 @@ const config: Config = {
         sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
       },
       fontSize: {
-        display: ['2rem', { lineHeight: '2.25rem', letterSpacing: '-0.01em' }], // 32/36
-        title: ['1.5rem', { lineHeight: '1.875rem', letterSpacing: '-0.01em' }], // 24/30
-        subhead: ['1.25rem', { lineHeight: '1.625rem' }], // 20/26
-        body: ['1rem', { lineHeight: '1.5rem' }], // 16/24
-        label: ['0.8125rem', { lineHeight: '1.125rem' }], // 13/18
+        display: ['2.125rem', { lineHeight: '2.375rem', letterSpacing: '-0.01em', fontWeight: '400' }], // 34/38 Marcellus
+        title: ['1.5rem', { lineHeight: '1.875rem', letterSpacing: '-0.01em', fontWeight: '400' }], // 24/30 Marcellus
+        subhead: ['1.25rem', { lineHeight: '1.625rem', fontWeight: '600' }], // 20/26 Inter 600
+        body: ['1rem', { lineHeight: '1.5rem', fontWeight: '400' }], // 16/24 Inter 400
+        label: ['0.8125rem', { lineHeight: '1.125rem', fontWeight: '500' }], // 13/18 Inter 500
+        micro: ['0.6875rem', { lineHeight: '0.875rem', letterSpacing: '0.08em', fontWeight: '600' }], // 11/14 Inter 600 uppercase
       },
       spacing: {
         // Strict 8px grid tokens + 20px screen gutter
@@ -49,8 +50,9 @@ const config: Config = {
         control: '12px',
       },
       boxShadow: {
-        soft: '0 4px 16px rgba(22, 23, 27, 0.08)',
+        // One shadow, for sheets, overlays and toasts only (never cards)
         sheet: '0 -6px 24px rgba(22, 23, 27, 0.14)',
+        overlay: '0 6px 24px rgba(22, 23, 27, 0.14)',
       },
       transitionDuration: {
         quiet: '240ms',

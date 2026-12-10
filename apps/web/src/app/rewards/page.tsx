@@ -67,7 +67,7 @@ export default function RewardsPage() {
             <p className="text-label uppercase tracking-[0.1em] text-gold-ink font-medium">
               Available standing
             </p>
-            <p className="font-display text-[2.25rem] leading-none text-ink tabular-nums">
+            <p className="font-display text-display text-ink tabular-nums">
               {balance.toLocaleString()}{' '}
               <span className="text-subhead text-ink-muted">pts</span>
             </p>

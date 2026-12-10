@@ -11,10 +11,17 @@ import {
   VOUCHER_TIERS,
 } from '@/data/seed';
 import { resolveCrowdSnapshot } from '@/lib/crowd';
-import { generateScenicRoute, replanRouteFromPrompt } from '@/lib/routing';
+import { integrateDiscoveryHookIntoRoute } from '@/lib/discoveryHooks';
+import {
+  buildStopsFromArtifacts,
+  generateScenicRoute,
+  isStepFreeVisitor,
+  replanRouteFromPrompt,
+} from '@/lib/routing';
 import type {
   Artifact,
   CrowdSnapshot,
+  DiscoveryHookClientOffer,
   Engagement,
   Facility,
   Gallery,
@@ -23,6 +30,7 @@ import type {
   ProfileTask,
   Programme,
   Quest,
+  ReplanSummary,
   Route,
   ThemeId,
   Visitor,
@@ -32,17 +40,19 @@ import type {
 } from '@/lib/types';
 
 /**
- * Section 10 — The ONLY module that touches the network.
+ * The ONLY module that touches the network.
  * NEXT_PUBLIC_USE_MOCK defaults to true so the app runs cleanly offline / without backend.
  */
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== 'false';
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:3001';
 const STORAGE_KEY = 'gem_your_way_mock_db_v1';
 
 export interface DevFlags {
   simulateNetworkFailure: boolean;
   simulateCongestion: boolean;
   simulateLiveCrowd503: boolean;
+  enableParityDebug: boolean;
 }
 
 interface MockDbState {
@@ -55,6 +65,8 @@ interface MockDbState {
   clearedSideAreas: string[];
   pinnedGalleries: string[];
   pinnedProgrammes: string[];
+  declinedHookIds: string[];
+  acceptedHookIds: string[];
   feedbackSubmitted: boolean;
 }
 
@@ -62,6 +74,7 @@ let devFlags: DevFlags = {
   simulateNetworkFailure: false,
   simulateCongestion: false,
   simulateLiveCrowd503: false,
+  enableParityDebug: false,
 };
 
 export function getDevFlags(): DevFlags {
@@ -112,6 +125,8 @@ function emptyDb(): MockDbState {
     clearedSideAreas: [],
     pinnedGalleries: [],
     pinnedProgrammes: [],
+    declinedHookIds: [],
+    acceptedHookIds: [],
     feedbackSubmitted: false,
   };
 }
@@ -139,6 +154,8 @@ function loadDb(): MockDbState {
       clearedSideAreas: parsed.clearedSideAreas ?? [],
       pinnedGalleries: parsed.pinnedGalleries ?? [],
       pinnedProgrammes: parsed.pinnedProgrammes ?? [],
+      declinedHookIds: parsed.declinedHookIds ?? [],
+      acceptedHookIds: parsed.acceptedHookIds ?? [],
     };
     if (db.visitor) {
       const bal = deriveBalance(db.events);
@@ -173,7 +190,8 @@ async function mockLatency(): Promise<void> {
 }
 
 async function networkJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     ...init,
   });
@@ -189,9 +207,45 @@ export function getCachedMockState(): MockDbState {
 
 export function resetMockSession(): void {
   memCache = null;
+  devFlags = {
+    simulateNetworkFailure: false,
+    simulateCongestion: false,
+    simulateLiveCrowd503: false,
+    enableParityDebug: false,
+  };
   if (typeof window !== 'undefined') {
     window.localStorage.removeItem(STORAGE_KEY);
+    window.sessionStorage.removeItem('gem_map_viewport_v1');
   }
+}
+
+/**
+ * Canonical opening demo state (gem-demo-truth):
+ * 2 hours, curious engagement, limestone theme, highlights, solo, first visit,
+ * no check-ins, no pinned galleries, route generated at 10:30.
+ */
+export async function resetToOpeningDemoState(): Promise<{
+  visitor: Visitor;
+  route: Route;
+  crowd: CrowdSnapshot;
+}> {
+  resetMockSession();
+  const visitor = await api.createVisitor({
+    theme: 'limestone',
+    engagement: 'curious',
+    timeAvailableMinutes: 120,
+    interests: ['highlights'],
+    groupType: 'solo',
+    isReturning: false,
+    needs: [],
+  });
+  const route = await api.createRoute({
+    visitorId: visitor.id,
+    timeAvailableMinutes: 120,
+    startTimeMinutes: 10 * 60 + 30,
+  });
+  const crowd = await api.getCrowdSnapshot();
+  return { visitor, route, crowd };
 }
 
 export function togglePinnedGallery(galleryId: string): string[] {
@@ -226,7 +280,7 @@ export const api = {
     needs?: Visitor['needs'];
   }): Promise<Visitor> {
     if (!USE_MOCK) {
-      return networkJson<Visitor>('/api/visitors', {
+      return networkJson<Visitor>('/v1/session', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -292,7 +346,7 @@ export const api = {
     >,
   ): Promise<Visitor> {
     if (!USE_MOCK) {
-      return networkJson<Visitor>(`/api/visitors/${id}`, {
+      return networkJson<Visitor>(`/v1/session/${id}/onboarding`, {
         method: 'PATCH',
         body: JSON.stringify(patch),
       });
@@ -322,30 +376,19 @@ export const api = {
     return visitor;
   },
 
-  /** GET /api/profile/tasks?visitorId= */
-  async getProfileTasks(visitorId: string): Promise<ProfileTask[]> {
-    if (!USE_MOCK) {
-      return networkJson<ProfileTask[]>(
-        `/api/profile/tasks?visitorId=${encodeURIComponent(visitorId)}`,
-      );
-    }
+  /** Profile tasks (local session state) */
+  async getProfileTasks(_visitorId: string): Promise<ProfileTask[]> {
     await mockLatency();
     const db = loadDb();
     const tasks = db.visitor?.profileTasks ?? DEFAULT_PROFILE_TASKS.map((t) => ({ ...t }));
     return [...tasks].sort((a, b) => b.points - a.points);
   },
 
-  /** POST /api/profile/tasks/:id/complete — Idempotent: second call pays 0 */
+  /** Complete profile task — Idempotent: second call pays 0 */
   async completeProfileTask(
     taskId: ProfileTask['id'],
     visitorId?: string,
   ): Promise<{ task: ProfileTask; pointsAwarded: number; balance: number; leveledUpTo?: VisitorLevel }> {
-    if (!USE_MOCK) {
-      return networkJson(`/api/profile/tasks/${taskId}/complete`, {
-        method: 'POST',
-        body: JSON.stringify({ visitorId }),
-      });
-    }
     await mockLatency();
     const db = loadDb();
     if (!db.visitor) {
@@ -399,57 +442,47 @@ export const api = {
     };
   },
 
-  /** GET /api/galleries */
+  /** Seeded museum galleries */
   async getGalleries(): Promise<Gallery[]> {
-    if (!USE_MOCK) return networkJson<Gallery[]>('/api/galleries');
     await mockLatency();
     return SEED_GALLERIES;
   },
 
-  /** GET /api/galleries/:id */
+  /** Seeded gallery + artifacts */
   async getGallery(id: string): Promise<{ gallery: Gallery; artifacts: Artifact[] }> {
-    if (!USE_MOCK) return networkJson(`/api/galleries/${id}`);
     await mockLatency();
     const gallery = SEED_GALLERIES.find((g) => g.id === id) ?? SEED_GALLERIES[0]!;
     const artifacts = SEED_ARTIFACTS.filter((a) => a.galleryId === gallery.id);
     return { gallery, artifacts };
   },
 
-  /** GET /api/artifacts/:id */
+  /** Seeded artifact by id */
   async getArtifact(id: string): Promise<Artifact> {
-    if (!USE_MOCK) return networkJson<Artifact>(`/api/artifacts/${id}`);
     await mockLatency();
     const artifact = SEED_ARTIFACTS.find((a) => a.id === id);
     if (!artifact) throw new Error('Artifact not found');
     return artifact;
   },
 
-  /** GET /api/gates */
+  /** Seeded museum gates */
   async getGates(): Promise<Gate[]> {
-    if (!USE_MOCK) return networkJson<Gate[]>('/api/gates');
     await mockLatency();
     return SEED_GATES;
   },
 
-  /** GET /api/facilities */
+  /** Seeded museum facilities */
   async getFacilities(): Promise<Facility[]> {
-    if (!USE_MOCK) return networkJson<Facility[]>('/api/facilities');
     await mockLatency();
     return SEED_FACILITIES;
   },
 
-  /** GET /api/programmes?date= */
-  async getProgrammes(date?: string): Promise<Programme[]> {
-    if (!USE_MOCK) {
-      return networkJson<Programme[]>(
-        `/api/programmes${date ? `?date=${encodeURIComponent(date)}` : ''}`,
-      );
-    }
+  /** Seeded programmes */
+  async getProgrammes(_date?: string): Promise<Programme[]> {
     await mockLatency();
     return SEED_PROGRAMMES;
   },
 
-  /** GET /api/crowd/snapshot */
+  /** Crowd snapshot (estimated curve or simulated congestion; /v1 heatmap when USE_MOCK=false) */
   async getCrowdSnapshot(): Promise<CrowdSnapshot> {
     return resolveCrowdSnapshot({
       useMock: USE_MOCK,
@@ -458,7 +491,7 @@ export const api = {
     });
   },
 
-  /** POST /api/routes */
+  /** POST /v1/session/:id/route/generate (or local web scenic engine when USE_MOCK=true) */
   async createRoute(payload: {
     visitorId: string;
     timeAvailableMinutes?: number;
@@ -466,7 +499,7 @@ export const api = {
     excludedArtifactIds?: string[];
   }): Promise<Route> {
     if (!USE_MOCK) {
-      return networkJson<Route>('/api/routes', {
+      return networkJson<Route>(`/v1/session/${payload.visitorId}/route/generate`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -509,13 +542,13 @@ export const api = {
     return route;
   },
 
-  /** POST /api/routes/:id/replan */
+  /** POST /v1/session/:id/route/replan */
   async replanRoute(
     routeId: string,
     payload: { situation: string; currentStopId?: string; minutesLeft?: number },
-  ): Promise<{ route: Route; reason: string }> {
+  ): Promise<{ route: Route; reason: string; replan: ReplanSummary }> {
     if (!USE_MOCK) {
-      return networkJson(`/api/routes/${routeId}/replan`, {
+      return networkJson(`/v1/session/${routeId}/route/replan`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -547,19 +580,90 @@ export const api = {
     return result;
   },
 
-  /** GET /api/quests?routeId= */
-  async getQuests(routeId?: string): Promise<Quest[]> {
-    if (!USE_MOCK) {
-      return networkJson<Quest[]>(
-        `/api/quests${routeId ? `?routeId=${encodeURIComponent(routeId)}` : ''}`,
-      );
+  /** Persist a stop swap on /route/detail and recalculate graph walk legs */
+  async swapRouteStop(stopId: string, replacementArtifactId: string): Promise<Route | null> {
+    await mockLatency();
+    const db = loadDb();
+    if (!db.route || !db.visitor) return db.route;
+    const replacement = SEED_ARTIFACTS.find((a) => a.id === replacementArtifactId);
+    if (!replacement) return db.route;
+
+    const crowd = await resolveCrowdSnapshot({
+      useMock: true,
+      simulateCongestion: devFlags.simulateCongestion,
+      simulateLive503: devFlags.simulateLiveCrowd503,
+    });
+
+    const nextArtifacts = db.route.stops
+      .map((s) =>
+        s.id === stopId
+          ? replacement
+          : SEED_ARTIFACTS.find((a) => a.id === s.artifactId),
+      )
+      .filter((a): a is Artifact => Boolean(a));
+
+    const built = buildStopsFromArtifacts({
+      artifacts: nextArtifacts,
+      crowd,
+      accessibleOnly: Boolean(db.route.accessibleOnly) || isStepFreeVisitor(db.visitor.needs),
+      startTimeMinutes: 10 * 60 + 30,
+    });
+
+    db.route = {
+      ...db.route,
+      stops: built.stops,
+      walkMinutes: built.walkMinutes,
+      lookMinutes: built.lookMinutes,
+      totalMinutes: built.totalMinutes,
+      walkingMetres: built.walkingMetres,
+    };
+    saveDb(db);
+    return db.route;
+  },
+
+  /** Accept a Beat 5 discovery hook and fold target gallery into active route */
+  async acceptDiscoveryHook(offer: DiscoveryHookClientOffer): Promise<Route | null> {
+    await mockLatency();
+    const db = loadDb();
+    if (!db.visitor || !db.route) return db.route;
+    const crowd = await resolveCrowdSnapshot({
+      useMock: true,
+      simulateCongestion: devFlags.simulateCongestion,
+      simulateLive503: devFlags.simulateLiveCrowd503,
+    });
+    const updated = integrateDiscoveryHookIntoRoute({
+      route: db.route,
+      offer,
+      visitor: db.visitor,
+      crowd,
+      checkedInArtifacts: db.checkedInArtifacts,
+    });
+    if (!db.acceptedHookIds.includes(offer.hookId)) {
+      db.acceptedHookIds = [...db.acceptedHookIds, offer.hookId];
     }
+    db.route = updated;
+    saveDb(db);
+    return updated;
+  },
+
+  /** Decline a Beat 5 discovery hook without altering the route */
+  declineDiscoveryHook(hookId: string): string[] {
+    const db = loadDb();
+    if (!db.declinedHookIds.includes(hookId)) {
+      db.declinedHookIds = [...db.declinedHookIds, hookId];
+      saveDb(db);
+    }
+    return db.declinedHookIds;
+  },
+
+  /** Session quests */
+  async getQuests(_routeId?: string): Promise<Quest[]> {
     await mockLatency();
     const db = loadDb();
     return db.quests;
   },
 
-  /** POST /api/checkins */
+  /** POST /v1/session/:id/checkin (local mock ledger by default) */
   async checkIn(payload: {
     questId?: string;
     artifactId?: string;
@@ -575,10 +679,13 @@ export const api = {
     leveledUpTo?: VisitorLevel;
   }> {
     if (!USE_MOCK) {
-      return networkJson('/api/checkins', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      const db = loadDb();
+      if (db.visitor) {
+        return networkJson(`/v1/session/${db.visitor.id}/checkin`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
     }
     await mockLatency();
     const db = loadDb();
@@ -703,19 +810,13 @@ export const api = {
     };
   },
 
-  /** POST /api/points/events */
+  /** Append points event to deterministic local ledger */
   async appendPointsEvent(payload: {
     id?: string;
     kind: string;
     points: number;
     label: string;
   }): Promise<{ balance: number; awarded: number; leveledUpTo?: VisitorLevel }> {
-    if (!USE_MOCK) {
-      return networkJson('/api/points/events', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-    }
     await mockLatency();
     const db = loadDb();
     const prevLevel = computeLevel(deriveBalance(db.events));
@@ -747,37 +848,30 @@ export const api = {
     };
   },
 
-  /** GET /api/points/events?visitorId= */
-  async getPointsEvents(visitorId: string): Promise<PointsEvent[]> {
-    if (!USE_MOCK) {
-      return networkJson<PointsEvent[]>(
-        `/api/points/events?visitorId=${encodeURIComponent(visitorId)}`,
-      );
-    }
+  /** Local points ledger */
+  async getPointsEvents(_visitorId: string): Promise<PointsEvent[]> {
     await mockLatency();
     const db = loadDb();
     return [...db.events].reverse();
   },
 
-  /** GET /api/vouchers?visitorId= */
-  async getVouchers(visitorId: string): Promise<Voucher[]> {
-    if (!USE_MOCK) {
-      return networkJson<Voucher[]>(
-        `/api/vouchers?visitorId=${encodeURIComponent(visitorId)}`,
-      );
-    }
+  /** Local vouchers */
+  async getVouchers(_visitorId: string): Promise<Voucher[]> {
     await mockLatency();
     const db = loadDb();
     return db.vouchers;
   },
 
-  /** POST /api/vouchers — Create voucher from current balance */
+  /** POST /v1/session/:id/redeem (local ledger by default) */
   async createVoucher(tierId: string): Promise<Voucher> {
     if (!USE_MOCK) {
-      return networkJson<Voucher>('/api/vouchers', {
-        method: 'POST',
-        body: JSON.stringify({ tierId }),
-      });
+      const db = loadDb();
+      if (db.visitor) {
+        return networkJson<Voucher>(`/v1/session/${db.visitor.id}/redeem`, {
+          method: 'POST',
+          body: JSON.stringify({ tierId }),
+        });
+      }
     }
     await mockLatency();
     const db = loadDb();
@@ -808,7 +902,7 @@ export const api = {
     return voucher;
   },
 
-  /** POST /api/feedback — Awards 300 points + creates post-visit souvenir voucher */
+  /** POST /v1/session/:id/feedback — Awards 300 points + creates post-visit souvenir voucher */
   async submitFeedback(payload: {
     rating: number;
     wouldRecommend: 'yes' | 'maybe' | 'no';
@@ -816,10 +910,13 @@ export const api = {
     comment?: string;
   }): Promise<{ pointsAwarded: number; balance: number; voucher: Voucher }> {
     if (!USE_MOCK) {
-      return networkJson('/api/feedback', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      const db = loadDb();
+      if (db.visitor) {
+        return networkJson(`/v1/session/${db.visitor.id}/feedback`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
     }
     await mockLatency();
     const db = loadDb();
@@ -862,11 +959,11 @@ export const api = {
     return { pointsAwarded, balance, voucher };
   },
 
-  /** GET /api/wrapped?visitorId= */
+  /** GET /v1/session/:id/wrapped */
   async getWrapped(visitorId: string): Promise<Wrapped> {
     if (!USE_MOCK) {
       return networkJson<Wrapped>(
-        `/api/wrapped?visitorId=${encodeURIComponent(visitorId)}`,
+        `/v1/session/${encodeURIComponent(visitorId)}/wrapped`,
       );
     }
     await mockLatency();
@@ -889,24 +986,24 @@ export const api = {
       saveDb(db);
     }
 
-    const artifactsSeen = Math.max(db.checkedInArtifacts.length, db.route?.stops.length ? 4 : 3);
-    const galleriesCleared = Math.max(
-      new Set(
-        db.checkedInArtifacts
-          .map((id) => SEED_ARTIFACTS.find((a) => a.id === id)?.galleryId)
-          .filter(Boolean),
-      ).size,
-      3,
-    );
-    const distanceMetres = db.route?.walkingMetres ?? 920;
+    const artifactsSeen = db.checkedInArtifacts.length;
+    const galleriesCleared = new Set(
+      db.checkedInArtifacts
+        .map((id) => SEED_ARTIFACTS.find((a) => a.id === id)?.galleryId)
+        .filter(Boolean),
+    ).size;
+    const distanceMetres = db.route?.walkingMetres ?? 0;
     const pointsEarned = deriveBalance(db.events);
     const mostVisitedArtifact =
-      SEED_ARTIFACTS.find((a) => a.id === db.checkedInArtifacts[0]) ?? SEED_ARTIFACTS[0]!;
+      SEED_ARTIFACTS.find((a) => a.id === db.checkedInArtifacts[0]) ??
+      SEED_ARTIFACTS.find((a) => a.id === db.route?.stops[0]?.artifactId) ??
+      SEED_ARTIFACTS[0]!;
     const pharaohMatch = db.visitor?.pharaohMatch ?? PHARAOH_MATCHES.hatshepsut!;
+    const plannedStops = db.route?.stops.length ?? 0;
     const compareToAverage =
-      db.clearedSideAreas.length > 0
-        ? 'You explored quieter alcoves that 78% of visitors walk right past.'
-        : 'You spent 24% less time in peak queues than the average midday visitor.';
+      db.acceptedHookIds.length > 0
+        ? `You followed ${db.acceptedHookIds.length} discovery detour${db.acceptedHookIds.length > 1 ? 's' : ''} off the main loop.`
+        : `Your plan covered ${plannedStops} stops with ${db.route?.walkMinutes ?? 0} min walking and ${db.route?.lookMinutes ?? 0} min looking.`;
 
     return {
       visitorId,
@@ -920,28 +1017,31 @@ export const api = {
       slides: [
         {
           id: 'slide-artifacts',
-          headline: 'Objects you stood beside',
+          headline: 'Objects you checked into',
           value: String(artifactsSeen),
-          subline: 'From 83-ton red granite to inlaid gold leaf.',
+          subline:
+            artifactsSeen > 0
+              ? `Out of ${plannedStops} stops in your plan.`
+              : 'Check in at any stop on your plan to record it here.',
           imageUrl: '/images/ramses-ii.jpg',
         },
         {
           id: 'slide-galleries',
-          headline: 'Galleries explored',
-          value: `${galleriesCleared} of 8`,
-          subline: 'Across three sunlit limestone floors.',
+          headline: 'Galleries visited',
+          value: `${galleriesCleared} of ${SEED_GALLERIES.length}`,
+          subline: 'Across Ground Floor, Level 1, and Level 2.',
           imageUrl: '/images/grand-staircase.jpg',
         },
         {
           id: 'slide-distance',
-          headline: 'Scenic distance walked',
+          headline: 'Planned scenic walk',
           value: `${(distanceMetres / 1000).toFixed(2)} km`,
-          subline: 'Chosen for views and calm, never shortest-path rush.',
+          subline: 'Computed from the GEM gallery graph, chosen for discovery.',
           imageUrl: '/images/pyramids-vista.jpg',
         },
         {
           id: 'slide-favorite',
-          headline: 'Your lingering favourite',
+          headline: 'Opening highlight',
           value: mostVisitedArtifact.name,
           subline: mostVisitedArtifact.era,
           imageUrl: mostVisitedArtifact.photoUrl,
@@ -961,8 +1061,8 @@ export const api = {
         },
         {
           id: 'slide-compare',
-          headline: 'Your route vs. the average visit',
-          value: '24% calmer',
+          headline: 'Your route summary',
+          value: `${db.route?.totalMinutes ?? 0} min`,
           subline: compareToAverage,
         },
       ],

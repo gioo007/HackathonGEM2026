@@ -4,7 +4,6 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from '@phosphor-icons/react';
 import { useJourney } from '@/context/JourneyContext';
-import { requestMotionAndCompassPermission } from '@/lib/sensors';
 
 export function OnboardingProgress({
   step,
@@ -19,8 +18,7 @@ export function OnboardingProgress({
   const { theme, engagement, initVisitorAndRoute } = useJourney();
 
   async function handleSkip() {
-    const sensorPermPromise = requestMotionAndCompassPermission().catch(() => undefined);
-    await Promise.all([initVisitorAndRoute(theme, engagement), sensorPermPromise]);
+    await initVisitorAndRoute(theme, engagement);
     router.push('/route');
   }
 
@@ -33,25 +31,25 @@ export function OnboardingProgress({
               type="button"
               onClick={() => router.push(backHref)}
               aria-label="Go back"
-              className="w-8 h-8 rounded-full bg-surface border border-hairline flex items-center justify-center text-ink cursor-pointer"
+              className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center text-ink cursor-pointer"
             >
-              <ArrowLeft size={16} weight="regular" aria-hidden="true" />
+              <ArrowLeft size={18} weight="regular" aria-hidden="true" />
             </button>
           )}
-          <span className="text-[12px] uppercase tracking-[0.12em] text-ink-muted font-medium">
-            {step} / {total}
+          <span className="text-label text-ink-muted font-medium tabular-nums">
+            Step {step} of {total}
           </span>
         </div>
         <button
           type="button"
           onClick={handleSkip}
-          className="min-h-[36px] px-2 text-[13px] font-medium text-ink-muted hover:text-ink cursor-pointer"
+          className="min-h-[44px] px-2 text-label font-medium text-ink-muted hover:text-ink cursor-pointer"
         >
           Skip
         </button>
       </div>
       <div
-        className="h-1 w-full rounded-full bg-surface-alt overflow-hidden"
+        className="h-1 w-full rounded-pill bg-surface-alt overflow-hidden"
         role="progressbar"
         aria-valuenow={step}
         aria-valuemin={1}

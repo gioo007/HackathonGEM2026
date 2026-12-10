@@ -75,15 +75,17 @@ export const STRINGS = {
     whyTitle: 'How we built this',
     swapLabel: 'Swap this',
     skipLabel: 'Skip',
-    liveCrowd: 'Live crowd',
-    estimatedCrowd: 'Estimated crowd',
+    // Permitted label: only rendered when a real verified feed is active, never for mock curves
+    liveCrowd: 'Measured crowd feed',
+    estimatedCrowd: 'Estimated from typical days',
+    simulatedCrowd: 'Simulated for this demo',
     unavailableCrowd: 'Crowd data offline',
   },
 
   visit: {
     questsTab: 'Quests',
     mapTab: 'Map',
-    askAiLabel: 'Ask AI',
+    adjustRouteLabel: 'Adjust my route',
     scanLabel: 'Scan',
     profileLabel: 'Profile',
     rewardsLabel: 'Rewards',
@@ -103,15 +105,15 @@ export const STRINGS = {
       checkedIn: 'Checked in',
     },
     ask: {
-      title: 'Adjust your route',
-      subtitle: 'Tell us how the visit is going and we will reshape the remaining stops.',
-      placeholder: 'Tell us what changed...',
+      title: 'Adjust my route',
+      subtitle: 'We match your words to a rule and show you the change.',
+      placeholder: 'e.g. I am 40 minutes behind...',
       submit: 'Update my route',
       chips: [
+        "I'm 40 minutes behind",
         'I have 30 minutes left',
         "I'm tired",
         'The kids are done',
-        'I want to see the famous stuff',
       ],
     },
     scanner: {

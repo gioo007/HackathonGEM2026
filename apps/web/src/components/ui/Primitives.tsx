@@ -6,7 +6,9 @@ import QRCode from 'qrcode';
 import {
   ArrowLeft,
   Check,
+  CheckCircle,
   Crown,
+  LockSimple,
   Sparkle,
   WarningCircle,
   WifiSlash,
@@ -28,7 +30,7 @@ export function Button({
   fullWidth?: boolean;
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-control text-body font-medium transition-opacity duration-quiet disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
+    'inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-control text-body font-medium transition-opacity duration-quiet ease-out disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
 
   const variants = {
     primary: 'bg-accent text-accent-ink hover:opacity-95 active:opacity-90',
@@ -61,7 +63,7 @@ export function LinkButton({
   children: React.ReactNode;
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-control text-body font-medium transition-opacity duration-quiet cursor-pointer select-none';
+    'inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-control text-body font-medium transition-opacity duration-quiet ease-out cursor-pointer select-none';
 
   const variants = {
     primary: 'bg-accent text-accent-ink hover:opacity-95 active:opacity-90',
@@ -96,10 +98,10 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-control border text-label font-medium transition-colors duration-quiet cursor-pointer ${
+      className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-label transition-opacity duration-quiet ease-out cursor-pointer ${
         selected
           ? 'bg-accent text-accent-ink border-accent'
-          : 'bg-surface text-ink border-hairline hover:bg-surface-alt'
+          : 'bg-surface text-ink border-hairline-strong hover:opacity-90'
       } ${className}`}
     >
       {selected && <Check size={16} weight="bold" aria-hidden="true" />}
@@ -108,7 +110,7 @@ export function Chip({
   );
 }
 
-/** Subtle architectural band motif — Papyrus section headers & Wrapped closing slide only (Section 3) */
+/** Subtle architectural band motif — Papyrus title headers & Wrapped closing slide only */
 export function HieroglyphBand({ className = '' }: { className?: string }) {
   return (
     <svg
@@ -158,22 +160,42 @@ export function SectionHeading({
 }) {
   const { themeConfig } = useTheme();
   const HeadingTag = as;
+  const isScreenTitle = as === 'h1';
+
   return (
-    <div className={`space-y-1 ${className}`}>
+    <div className={`space-y-2 text-left ${className}`}>
       {eyebrow && (
-        <p className="text-label uppercase tracking-[0.12em] text-ink-muted font-medium">
-          {eyebrow}
-        </p>
+        <p className="text-micro uppercase text-ink-muted">{eyebrow}</p>
       )}
       <HeadingTag
         className={`font-display text-ink ${
-          as === 'h1' ? 'text-display' : 'text-title'
-        } ${themeConfig.useHieroglyphBand ? 'pb-2' : 'gem-double-rule'}`}
+          isScreenTitle
+            ? `text-display ${themeConfig.useHieroglyphBand ? 'pb-2' : 'pb-3 border-b border-gold/70'}`
+            : 'text-title'
+        }`}
       >
         {title}
       </HeadingTag>
-      {themeConfig.useHieroglyphBand && <HieroglyphBand />}
+      {isScreenTitle && themeConfig.useHieroglyphBand && <HieroglyphBand />}
     </div>
+  );
+}
+
+export function MustSeeTag({ label = 'Must-see' }: { label?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-label text-warn shrink-0">
+      <LockSimple size={14} weight="bold" aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+export function VerifiedTag({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-label text-secondary shrink-0">
+      <CheckCircle size={14} weight="regular" aria-hidden="true" />
+      <span>{label}</span>
+    </span>
   );
 }
 
@@ -187,12 +209,12 @@ export function BackBar({
   right?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 min-h-[48px]">
+    <div className="flex items-center justify-between gap-3 min-h-[48px]">
       <Link
         href={href}
-        className="inline-flex items-center gap-2 min-h-[44px] pr-3 text-body text-ink hover:opacity-80"
+        className="inline-flex items-center gap-2 min-h-[44px] pr-3 text-label text-ink hover:opacity-80"
       >
-        <ArrowLeft size={20} weight="regular" aria-hidden="true" />
+        <ArrowLeft size={18} weight="regular" aria-hidden="true" />
         <span>{label}</span>
       </Link>
       {right}
@@ -229,8 +251,13 @@ export function ErrorBanner({
       className="rounded-card bg-surface border border-warn p-4 flex flex-col gap-3"
     >
       <div className="flex items-start gap-2 text-ink">
-        <WarningCircle size={20} weight="regular" className="text-warn shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="text-body">{message}</p>
+        <WarningCircle
+          size={20}
+          weight="regular"
+          className="text-warn shrink-0 mt-0.5"
+          aria-hidden="true"
+        />
+        <p className="text-body max-w-[68ch]">{message}</p>
       </div>
       <div>
         <Button variant="secondary" onClick={onAction} className="min-h-[44px]">
@@ -245,13 +272,14 @@ export function LoadingSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="space-y-4" aria-busy="true" aria-label={STRINGS.common.loading}>
       <div className="h-8 w-2/3 rounded-control gem-skeleton" />
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="rounded-card p-4 border border-hairline space-y-3">
-          <div className="h-5 w-1/2 rounded-control gem-skeleton" />
-          <div className="h-4 w-5/6 rounded-control gem-skeleton" />
-          <div className="h-4 w-2/3 rounded-control gem-skeleton" />
-        </div>
-      ))}
+      <div className="divide-y divide-hairline border-y border-hairline">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="py-4 space-y-2">
+            <div className="h-5 w-1/2 rounded-control gem-skeleton" />
+            <div className="h-4 w-5/6 rounded-control gem-skeleton" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -264,8 +292,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-card bg-surface border border-hairline p-6 space-y-4">
-      <p className="text-body text-ink-muted">{title}</p>
+    <div className="rounded-card bg-surface border border-hairline p-4 space-y-4">
+      <p className="text-body text-ink-muted max-w-[68ch]">{title}</p>
       {action}
     </div>
   );
@@ -299,7 +327,6 @@ export function AvatarEmblem({
       aria-label={`Museum avatar with ${headdress} headdress`}
     >
       <circle cx="24" cy="24" r="23" fill={fill} />
-      {/* Minimal geometric pharaoh silhouette */}
       {headdress === 'nemes' && (
         <path
           d="M14 22 C14 14 34 14 34 22 L37 35 L31 35 L29 28 L19 28 L17 35 L11 35 Z"
@@ -324,7 +351,6 @@ export function AvatarEmblem({
       )}
       <circle cx="24" cy="24" r="6" fill="#F4EDDD" />
       <path d="M16 39 C17 33 31 33 32 39" fill="#F4EDDD" fillOpacity="0.88" />
-      {/* Small emblem mark */}
       {accessory === 'ankh' && (
         <g stroke="#C09A3E" strokeWidth="1.6" fill="none">
           <circle cx="36" cy="14" r="2.2" />
@@ -397,17 +423,15 @@ export function LevelUpCard({
   return (
     <div
       role="status"
-      className="rounded-card bg-surface border border-gold p-4 shadow-soft animate-sheet-in flex items-start justify-between gap-3"
+      className="rounded-card bg-surface border border-gold p-4 animate-sheet-in flex items-start justify-between gap-3"
     >
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-full border border-gold flex items-center justify-center shrink-0">
           <Crown size={20} weight="regular" className="text-gold-ink" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <p className="text-label uppercase tracking-[0.1em] text-gold-ink font-medium">
-            New museum standing
-          </p>
-          <p className="font-display text-subhead text-ink">{meta.label}</p>
+          <p className="text-micro uppercase text-gold-ink">New museum standing</p>
+          <p className="font-display text-title text-ink">{meta.label}</p>
           <p className="text-label text-ink-muted">
             New avatar pieces and voucher tiers are now unlocked in your profile.
           </p>
@@ -434,13 +458,13 @@ export function PointsToast({
   return (
     <div
       role="status"
-      className="fixed bottom-24 left-4 right-4 mx-auto z-50 max-w-[390px] rounded-control bg-accent text-accent-ink px-4 py-3 shadow-soft flex items-center justify-between gap-3 animate-sheet-in"
+      className="fixed bottom-24 left-4 right-4 mx-auto z-50 max-w-[390px] rounded-control bg-accent text-accent-ink px-4 py-3 shadow-overlay flex items-center justify-between gap-3 animate-sheet-in"
     >
       <div className="flex items-center gap-2 min-w-0">
         <Sparkle size={18} weight="regular" aria-hidden="true" className="shrink-0" />
         <span className="text-label truncate">{toast.label}</span>
       </div>
-      <span className="text-label font-semibold whitespace-nowrap">
+      <span className="text-label font-semibold whitespace-nowrap tabular-nums">
         +{toast.points.toLocaleString()} pts
       </span>
     </div>
@@ -450,24 +474,27 @@ export function PointsToast({
 export function CrowdStatusBadge({
   status,
 }: {
-  status: 'live' | 'estimated' | 'unavailable';
+  status: 'live' | 'estimated' | 'simulated' | 'unavailable';
 }) {
-  const isLive = status === 'live';
   const label =
-    status === 'live'
-      ? STRINGS.route.liveCrowd
-      : status === 'estimated'
-        ? STRINGS.route.estimatedCrowd
-        : STRINGS.route.unavailableCrowd;
+    status === 'simulated'
+      ? 'Simulated for this demo'
+      : status === 'unavailable'
+        ? STRINGS.route.unavailableCrowd
+        : status === 'live'
+          ? STRINGS.route.liveCrowd
+          : 'Estimated from typical days';
+
+  const dotClass =
+    status === 'simulated' || status === 'unavailable'
+      ? 'bg-warn'
+      : status === 'live'
+        ? 'bg-secondary'
+        : 'bg-ink-muted';
 
   return (
     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-hairline text-label text-ink">
-      <span
-        className={`w-2 h-2 rounded-full ${
-          isLive ? 'bg-faience' : status === 'estimated' ? 'bg-gold' : 'bg-warn'
-        }`}
-        aria-hidden="true"
-      />
+      <span className={`w-2 h-2 rounded-full ${dotClass}`} aria-hidden="true" />
       <span>{label}</span>
     </span>
   );

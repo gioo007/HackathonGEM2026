@@ -287,7 +287,7 @@ export function IndoorFloorplan({
               role="tab"
               aria-selected={wingFilter === id}
               onClick={() => focusWing(id)}
-              className={`min-h-[38px] px-2.5 rounded-[9px] text-[12px] font-medium whitespace-nowrap transition-colors duration-quiet cursor-pointer ${
+              className={`min-h-[38px] px-2.5 rounded-control text-label font-medium whitespace-nowrap transition-colors duration-quiet cursor-pointer ${
                 wingFilter === id
                   ? 'bg-accent text-accent-ink'
                   : 'text-ink hover:bg-surface-alt'
@@ -446,7 +446,7 @@ export function IndoorFloorplan({
         /* Official GEM Brochure Layout SVG with Google Maps Navigation + Pan/Zoom */
         <div className="space-y-3">
           {/* Chronological Era Legend Strip */}
-          <div className="px-gutter flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
+          <div className="px-gutter flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink-muted">
             {ERA_LEGEND_IDS.map((eraId) => (
               <span key={eraId} className="inline-flex items-center gap-1.5">
                 <span
@@ -1020,7 +1020,7 @@ export function IndoorFloorplan({
             </div>
 
             {/* Quiet Map Legend */}
-            <div className="px-gutter py-2 bg-surface/60 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
+            <div className="px-gutter py-2 bg-surface/60 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-gold" aria-hidden="true" />
                 Next stop
@@ -1052,7 +1052,7 @@ export function IndoorFloorplan({
               <div className="rounded-card bg-surface border border-gold p-4 space-y-2.5 animate-sheet-in">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5">
-                    <p className="text-[12px] uppercase tracking-[0.08em] text-gold-ink font-medium">
+                    <p className="text-micro text-gold-ink">
                       {WING_META[selectedZone.wing]} Wing · {ERA_META[selectedZone.era].years}
                     </p>
                     <h3 className="font-display text-subhead text-ink">
@@ -1068,11 +1068,11 @@ export function IndoorFloorplan({
                   </button>
                 </div>
                 <p className="text-label text-ink-muted">{selectedZone.focus}</p>
-                <p className="text-[12px] text-ink">
+                <p className="text-label text-ink">
                   <strong>Highlights:</strong> {selectedZone.highlights}
                 </p>
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 text-label text-ink-muted">
                     {selectedZone.hasAccessibleWc && (
                       <>
                         <Wheelchair size={14} weight="regular" aria-hidden="true" />

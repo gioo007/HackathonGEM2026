@@ -7,9 +7,9 @@ import { OfflineStrip, PointsToast } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
 
 /**
- * Centered phone-first column shell (Section 2):
- * Designed at 390x844, works cleanly 360..430 and landscape; desktop gets a centered column.
- * Full-screen 360° panorama routes (/panorama/*) bypass app chrome completely.
+ * Centered phone-first column shell:
+ * Readable at 390px without horizontal scroll, usable at 360px, centered column on desktop.
+ * Full-screen 360° panorama routes (/panorama/*) bypass app chrome.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -21,9 +21,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (pathname === '/visit') {
     return (
-      <div className="w-screen h-[100dvh] bg-bg text-ink relative overflow-hidden">
+      <div className="w-screen h-[100dvh] bg-bg text-ink relative overflow-hidden flex flex-col">
         <DevSwitcher />
-        <main className="w-full h-full flex flex-col min-w-0">{children}</main>
+        <OfflineStrip visible={offline} />
+        <main className="w-full flex-1 flex flex-col min-w-0 min-h-0">{children}</main>
         <PointsToast toast={lastPointsToast} />
       </div>
     );

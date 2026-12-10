@@ -22,15 +22,27 @@ const GROUP_OPTIONS: Array<{ id: GroupType; label: string }> = [
   { id: 'group', label: 'Group' },
 ];
 
-const COMFORT_OPTIONS: Array<{ id: VisitorNeed; label: string }> = [
-  { id: 'stepFree', label: 'Step-free' },
-  { id: 'lowSensory', label: 'Quiet halls' },
-  { id: 'avoidStairs', label: 'Rest often' },
+const COMFORT_OPTIONS: Array<{ id: VisitorNeed; label: string; effect: string }> = [
+  {
+    id: 'stepFree',
+    label: 'Step-free',
+    effect: 'Uses lift legs only (2 min/floor) and marks step-free legs on your plan.',
+  },
+  {
+    id: 'lowSensory',
+    label: 'Quiet halls',
+    effect: 'Prefers quieter galleries and avoids peak crowd corridors where possible.',
+  },
+  {
+    id: 'avoidStairs',
+    label: 'Rest often',
+    effect: 'Calls out bench seating along your route and minimizes floor changes.',
+  },
 ];
 
 /**
- * Onboarding 1 of 3 — Time available, who is visiting, first-time vs returning, and comfort needs.
- * Compact, tap-only, zero clutter — directly feeds the personalized scenic routing engine.
+ * Onboarding 1 of 3 — Time available, who is visiting, first-time vs returning,
+ * and accessibility/comfort needs (Beat 7).
  */
 export default function OnboardingVisitStepPage() {
   const router = useRouter();
@@ -46,23 +58,23 @@ export default function OnboardingVisitStepPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col justify-between px-gutter py-4 gap-5">
-      <div className="space-y-5">
+    <div className="flex-1 flex flex-col justify-between px-gutter py-6 gap-6">
+      <div className="space-y-6">
         <OnboardingProgress step={1} backHref="/" />
 
-        <div>
-          <h1 className="font-display text-[1.6rem] leading-tight text-ink">
+        <div className="space-y-1">
+          <h1 className="font-display text-display text-ink">
             About your visit
           </h1>
-          <p className="text-[13px] text-ink-muted mt-1">
-            So your route fits your time and pace.
+          <p className="text-body text-ink-muted">
+            Your route is planned around your time, pace, and accessibility needs.
           </p>
         </div>
 
         {/* 1. Time Available */}
-        <section className="space-y-2">
-          <div className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
-            <Clock size={14} weight="regular" aria-hidden="true" />
+        <section className="space-y-2.5">
+          <div className="flex items-center gap-1.5 text-label font-semibold text-ink">
+            <Clock size={15} weight="regular" aria-hidden="true" />
             <span>Time available</span>
           </div>
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Time available">
@@ -75,7 +87,7 @@ export default function OnboardingVisitStepPage() {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => updateOnboardingDraft({ timeAvailableMinutes: opt.minutes })}
-                  className={`min-h-[44px] rounded-control border text-[13px] font-medium cursor-pointer transition-colors duration-quiet ${
+                  className={`min-h-[44px] rounded-control border text-label font-medium tabular-nums cursor-pointer transition-colors duration-quiet ${
                     selected
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink border-hairline hover:bg-surface-alt'
@@ -89,18 +101,18 @@ export default function OnboardingVisitStepPage() {
         </section>
 
         {/* 2. Visiting With + First-Time / Returning */}
-        <section className="space-y-2">
+        <section className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
-              <Users size={14} weight="regular" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-label font-semibold text-ink">
+              <Users size={15} weight="regular" aria-hidden="true" />
               <span>Visiting with</span>
             </div>
-            <div className="inline-flex rounded-full bg-surface border border-hairline p-0.5 text-[11px]">
+            <div className="inline-flex rounded-pill bg-surface border border-hairline p-0.5 text-label">
               <button
                 type="button"
                 aria-pressed={!onboardingDraft.isReturning}
                 onClick={() => updateOnboardingDraft({ isReturning: false })}
-                className={`px-2.5 py-1 rounded-full font-medium cursor-pointer ${
+                className={`min-h-[36px] px-3 rounded-pill font-medium cursor-pointer ${
                   !onboardingDraft.isReturning
                     ? 'bg-accent text-accent-ink'
                     : 'text-ink-muted'
@@ -112,7 +124,7 @@ export default function OnboardingVisitStepPage() {
                 type="button"
                 aria-pressed={onboardingDraft.isReturning}
                 onClick={() => updateOnboardingDraft({ isReturning: true })}
-                className={`px-2.5 py-1 rounded-full font-medium cursor-pointer ${
+                className={`min-h-[36px] px-3 rounded-pill font-medium cursor-pointer ${
                   onboardingDraft.isReturning
                     ? 'bg-accent text-accent-ink'
                     : 'text-ink-muted'
@@ -132,7 +144,7 @@ export default function OnboardingVisitStepPage() {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => updateOnboardingDraft({ groupType: opt.id })}
-                  className={`min-h-[44px] px-3 rounded-control border text-[13px] font-medium flex items-center justify-between gap-2 cursor-pointer transition-colors duration-quiet ${
+                  className={`min-h-[44px] px-3 rounded-control border text-label font-medium flex items-center justify-between gap-2 cursor-pointer transition-colors duration-quiet ${
                     selected
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink border-hairline hover:bg-surface-alt'
@@ -146,13 +158,13 @@ export default function OnboardingVisitStepPage() {
           </div>
         </section>
 
-        {/* 3. Optional Comfort & Accessibility */}
-        <section className="space-y-2">
-          <div className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
-            <Wheelchair size={14} weight="regular" aria-hidden="true" />
-            <span>Comfort (optional)</span>
+        {/* 3. Accessibility & Comfort (Beat 7) */}
+        <section className="space-y-2.5">
+          <div className="flex items-center gap-1.5 text-label font-semibold text-ink">
+            <Wheelchair size={15} weight="regular" aria-hidden="true" />
+            <span>Accessibility &amp; comfort</span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-2">
             {COMFORT_OPTIONS.map((opt) => {
               const selected = onboardingDraft.needs.includes(opt.id);
               return (
@@ -161,14 +173,25 @@ export default function OnboardingVisitStepPage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => toggleNeed(opt.id)}
-                  className={`min-h-[42px] px-2 rounded-control border text-[12px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer transition-colors duration-quiet ${
+                  className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-control border text-left flex items-start justify-between gap-3 cursor-pointer transition-colors duration-quiet ${
                     selected
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink border-hairline hover:bg-surface-alt'
                   }`}
                 >
-                  {selected && <Check size={12} weight="bold" aria-hidden="true" />}
-                  <span>{opt.label}</span>
+                  <div className="space-y-0.5">
+                    <p className="text-label font-semibold">{opt.label}</p>
+                    <p
+                      className={`text-label ${
+                        selected ? 'text-accent-ink opacity-90' : 'text-ink-muted'
+                      }`}
+                    >
+                      {opt.effect}
+                    </p>
+                  </div>
+                  {selected && (
+                    <Check size={16} weight="bold" className="shrink-0 mt-0.5" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}

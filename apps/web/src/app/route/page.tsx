@@ -1,38 +1,49 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Clock,
-  Elevator,
-  Footprints,
-  Info,
-  MapPin,
-  Sparkle,
-  Users,
+  ArrowRight,
+  Translate,
+  Warning,
   Wheelchair,
 } from '@phosphor-icons/react';
+import { DiscoveryHookCard } from '@/components/DiscoveryHookCard';
 import {
-  AvatarEmblem,
-  CrowdStatusBadge,
   ErrorBanner,
   LinkButton,
   LoadingSkeleton,
+  MustSeeTag,
   SectionHeading,
+  VerifiedTag,
 } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
 import { SEED_ARTIFACTS, SEED_GALLERIES } from '@/data/seed';
 import { getLevelMeta } from '@/lib/api';
-import { getCrowdBand } from '@/lib/crowd';
+import { formatCrowdSourceLabel, getCrowdBand } from '@/lib/crowd';
+import { MUSEUM_HOURS } from '@/lib/museumHours';
+import { getArtifactNameAr, getGalleryNameAr } from '@/lib/seedGraph';
 import {
   getMotionPermissionState,
   requestMotionAndCompassPermission,
 } from '@/lib/sensors';
 import { STRINGS } from '@/lib/strings';
 
+function formatFloorLabel(floor: number | undefined, isAr: boolean): string {
+  if (isAr) {
+    if (floor === 0) return 'الطابق الأرضي';
+    if (floor === 1) return 'الطابق 1';
+    if (floor === 2) return 'الطابق 2';
+    return 'قاعة';
+  }
+  if (floor === 0) return 'Ground floor';
+  if (floor === 1) return 'Level 1';
+  if (floor === 2) return 'Level 2';
+  return 'Gallery';
+}
+
 /**
- * Route reveal (/route) — renders across ALL 9 Theme x Engagement combinations
- * from config alone (Section 4.2 & 5.3).
+ * The Plan (/route) — Visual system reference screen & Beats 1, 3, 4, 5, 7 + Arabic RTL surface.
  */
 export default function RouteRevealPage() {
   const {
@@ -42,10 +53,16 @@ export default function RouteRevealPage() {
     quests,
     engagementConfig,
     effectiveHomeMode,
+    currentDiscoveryHook,
+    acceptDiscoveryHook,
+    declineDiscoveryHook,
     ensureRoute,
     errorMessage,
     clearError,
   } = useJourney();
+
+  const [lang, setLang] = useState<'en' | 'ar'>('en');
+  const isAr = lang === 'ar';
 
   useEffect(() => {
     if (ready && !route) {
@@ -53,8 +70,6 @@ export default function RouteRevealPage() {
     }
   }, [ready, route, ensureRoute]);
 
-  // Ask for phone motion & compass permission as soon as the route page opens
-  // (immediately on mount where allowed, and on the very first tap on iOS Safari).
   useEffect(() => {
     if (getMotionPermissionState() !== 'idle') return;
     void requestMotionAndCompassPermission();
@@ -74,31 +89,65 @@ export default function RouteRevealPage() {
   const startHref = effectiveHomeMode === 'quests' ? '/visit/quests' : '/visit';
   const levelMeta = getLevelMeta(visitor?.level ?? 'old-kingdom');
 
+  const walkMinutes =
+    route?.walkMinutes ??
+    (route
+      ? route.stops.reduce((sum, st) => sum + st.walkingMinutesFromPrevious, 0)
+      : 0);
+  const lookMinutes =
+    route?.lookMinutes ??
+    (route ? route.stops.reduce((sum, st) => sum + st.minutes, 0) : 0);
+  const totalMinutes = walkMinutes + lookMinutes;
+  const crowdSourceLabel = formatCrowdSourceLabel(route?.crowdStatus);
+  const showSeatingCallout = Boolean(
+    visitor?.needs.includes('avoidStairs') || visitor?.needs.includes('wheelchair'),
+  );
+  const showQuietCallout = Boolean(visitor?.needs.includes('lowSensory'));
+  const showStepFreeBadges = Boolean(route?.accessibleOnly);
+  const unfitMustSees = route?.unfitMustSees ?? [];
+
   return (
-    <div className="flex-1 flex flex-col px-gutter py-6 gap-6">
-      {/* Header + Crowd Honesty Badge */}
-      <div className="space-y-3">
+    <div
+      dir={isAr ? 'rtl' : 'ltr'}
+      lang={isAr ? 'ar' : 'en'}
+      className="flex-1 flex flex-col px-gutter py-6 gap-6"
+    >
+      {/* Header: at most one micro label, language toggle, and one display title */}
+      <header className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <CrowdStatusBadge status={route?.crowdStatus ?? 'estimated'} />
-          <Link
-            href="/route/why"
-            className="inline-flex items-center gap-1.5 min-h-[44px] text-label text-ink-muted hover:text-ink underline-offset-4 hover:underline"
-          >
-            <Info size={16} weight="regular" aria-hidden="true" />
-            <span>How we built this</span>
-          </Link>
+          <span className="text-micro uppercase text-ink-muted">
+            {isAr ? 'المتحف المصري الكبير' : STRINGS.museumName}
+          </span>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLang((cur) => (cur === 'en' ? 'ar' : 'en'))}
+              aria-label={isAr ? 'Switch plan to English' : 'Switch plan to Arabic'}
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-label text-ink hover:opacity-80 cursor-pointer"
+            >
+              <Translate size={16} weight="regular" aria-hidden="true" />
+              <span>{isAr ? 'English' : 'العربية'}</span>
+            </button>
+            <Link
+              href="/route/why"
+              className="min-h-[44px] inline-flex items-center text-label text-ink-muted hover:text-ink underline-offset-4 hover:underline"
+            >
+              {isAr ? 'كيف بُني المسار' : 'How we built this'}
+            </Link>
+          </div>
         </div>
 
         <SectionHeading
-          eyebrow={STRINGS.museumName}
           title={
-            engagementConfig.showQuestLayer
-              ? 'Your discovery questline'
-              : STRINGS.route.title
+            isAr
+              ? 'مسارك في المتحف'
+              : engagementConfig.showQuestLayer
+                ? 'Your discovery route'
+                : STRINGS.route.title
           }
           as="h1"
         />
-      </div>
+      </header>
 
       <ErrorBanner
         message={errorMessage}
@@ -110,224 +159,343 @@ export default function RouteRevealPage() {
         <LoadingSkeleton rows={4} />
       ) : (
         <>
-          {/* Route Stats Strip */}
-          <div className="grid grid-cols-3 gap-2 rounded-card bg-surface border border-hairline p-4">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1 text-ink-muted">
-                <Clock size={15} weight="regular" aria-hidden="true" />
-                <span className="text-label">Duration</span>
+          {/* Three numbers on one line: walk, look, total (tabular LTR figures; total in accent) */}
+          <section aria-label={isAr ? 'ملخص وقت المسار' : 'Route time summary'} className="space-y-2">
+            <dl className="grid grid-cols-3 gap-3 border-b border-hairline pb-4">
+              <div className="space-y-1">
+                <dt className="text-label text-ink-muted">{isAr ? 'المشي' : 'Walk'}</dt>
+                <dd className="text-subhead text-ink tabular-nums">
+                  <span dir="ltr" className="inline-block">
+                    {walkMinutes}
+                  </span>{' '}
+                  <span className="text-label text-ink-muted font-medium">
+                    {isAr ? 'د' : 'min'}
+                  </span>
+                </dd>
               </div>
-              <p className="font-display text-subhead text-ink">
-                {route.totalMinutes} min
-              </p>
-            </div>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1 text-ink-muted">
-                <MapPin size={15} weight="regular" aria-hidden="true" />
-                <span className="text-label">Stops</span>
+              <div className="space-y-1">
+                <dt className="text-label text-ink-muted">{isAr ? 'المشاهدة' : 'Look'}</dt>
+                <dd className="text-subhead text-ink tabular-nums">
+                  <span dir="ltr" className="inline-block">
+                    {lookMinutes}
+                  </span>{' '}
+                  <span className="text-label text-ink-muted font-medium">
+                    {isAr ? 'د' : 'min'}
+                  </span>
+                </dd>
               </div>
-              <p className="font-display text-subhead text-ink">
-                {route.stops.length} stops
-              </p>
-            </div>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1 text-ink-muted">
-                <Footprints size={15} weight="regular" aria-hidden="true" />
-                <span className="text-label">Walk</span>
+              <div className="space-y-1">
+                <dt className="text-label text-ink-muted">{isAr ? 'الإجمالي' : 'Total'}</dt>
+                <dd className="text-subhead text-accent tabular-nums">
+                  <span dir="ltr" className="inline-block">
+                    {totalMinutes}
+                  </span>{' '}
+                  <span className="text-label text-accent font-medium">
+                    {isAr ? 'د' : 'min'}
+                  </span>
+                </dd>
               </div>
-              <p className="font-display text-subhead text-ink">
-                {(route.walkingMetres / 1000).toFixed(1)} km
-              </p>
-            </div>
-          </div>
+            </dl>
+            <p className="text-label text-ink-muted max-w-[68ch] tabular-nums">
+              {isAr ? (
+                <>
+                  <span dir="ltr" className="inline-block">
+                    {route.stops.length}
+                  </span>{' '}
+                  محطات ·{' '}
+                  <span dir="ltr" className="inline-block">
+                    {(route.walkingMetres / 1000).toFixed(2)} km
+                  </span>{' '}
+                  مشي محسوبة من شبكة قاعات المتحف (دقيقتان لكل طابق بالمصعد، دقيقة بالدرج)؛
+                  الازدحام تقديري من الأيام المعتادة.
+                </>
+              ) : (
+                <>
+                  {route.stops.length} stops · {(route.walkingMetres / 1000).toFixed(2)} km walk
+                  {' '}— computed from the GEM gallery graph (2 min/floor lift, 1 min/floor stairs);
+                  look time per artifact. Crowd: {crowdSourceLabel}.
+                </>
+              )}
+            </p>
+          </section>
 
-          {/* Playful engagement: XP bar & first objective header */}
-          {engagementConfig.showQuestLayer && (
-            <div className="rounded-card bg-surface border border-gold p-4 space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <AvatarEmblem avatar={visitor?.avatar} size={42} />
-                  <div>
-                    <p className="text-label uppercase tracking-[0.08em] text-gold-ink font-medium">
-                      {levelMeta.label}
-                    </p>
-                    <p className="text-body font-medium text-ink">
-                      {(visitor?.points ?? 0).toLocaleString()} points
-                    </p>
-                  </div>
-                </div>
-                <span className="text-label text-ink-muted">
-                  {quests.filter((q) => q.state === 'done').length}/{quests.length} quests
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-surface-alt overflow-hidden">
-                <div
-                  className="h-full bg-gold transition-all duration-quiet"
-                  style={{
-                    width: `${Math.min(100, Math.max(8, ((visitor?.points ?? 0) / (levelMeta.nextThreshold ?? 20000)) * 100))}%`,
-                  }}
+          {/* Route notes, crowd reroute signal, closing-time notice, and accessibility summary */}
+          <section aria-label={isAr ? 'ملاحظات المسار' : 'Route notes'} className="space-y-3">
+            {route.crowdAlertMessage ? (
+              <div className="border-s-2 border-warn ps-3 py-1 flex items-start gap-2">
+                <Warning
+                  size={16}
+                  weight="bold"
+                  className="text-warn shrink-0 mt-0.5"
+                  aria-hidden="true"
                 />
-              </div>
-              <p className="text-label text-ink">
-                First objective: Photo with Ramses II at the entrance (+500 points).
-              </p>
-            </div>
-          )}
-
-          {/* Explainer depth driven by engagement config (never duplicates crowd note) */}
-          <div className="space-y-3">
-            {route.explainer.toLowerCase().includes('busy') ? (
-              <>
-                {engagementConfig.copyDensity === 'explanatory' && route.explainerLong && (
+                <div className="space-y-0.5">
                   <p className="text-body text-ink max-w-[68ch]">
-                    {route.explainerLong.replace(route.explainer, '').trim()}
+                    {isAr
+                      ? 'تم تعديل ترتيب القاعات المزدحمة مع الإبقاء على المحطات التي لا يمكن تفويتها.'
+                      : route.crowdAlertMessage}
                   </p>
-                )}
-                <div className="rounded-control bg-surface border border-warn p-3 flex items-start gap-2.5">
-                  <Users
-                    size={18}
-                    weight="regular"
-                    className="text-warn shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <p className="text-label text-ink">{route.explainer}</p>
+                  <p className="text-label text-ink-muted">
+                    {isAr ? 'مصدر الازدحام: بيانات تقديرية أو محاكاة للعرض' : crowdSourceLabel}
+                  </p>
                 </div>
-              </>
+              </div>
             ) : (
-              <p className="text-body text-ink max-w-[68ch]">
-                {engagementConfig.copyDensity === 'explanatory'
-                  ? route.explainerLong ?? route.explainer
-                  : route.explainer}
+              <p className="text-body text-ink-muted max-w-[68ch]">
+                {isAr
+                  ? 'مسار مصمم للاكتشاف والتدرج المعماري من البهو العظيم حتى إطلالة الأهرامات، وليس أقصر طريق.'
+                  : engagementConfig.copyDensity === 'explanatory'
+                    ? route.explainerLong ?? route.explainer
+                    : route.explainer}
               </p>
             )}
 
-            {/* Accessibility note when any constraint applied */}
+            {route.lastReplan && !isAr && (
+              <div className="border-s-2 border-hairline-strong ps-3 py-1 space-y-1">
+                <p className="text-label text-ink font-medium">{route.lastReplan.headline}</p>
+                <Link
+                  href="/visit/ask"
+                  className="text-label text-ink-muted underline underline-offset-4 hover:text-ink"
+                >
+                  View change log
+                </Link>
+              </div>
+            )}
+
+            {route.closingTimeCapped && (
+              <p className="text-label text-warn max-w-[68ch]">
+                {isAr
+                  ? `تم تقليص المسار لينتهي قبل إغلاق المتحف. ${MUSEUM_HOURS.summaryAr}`
+                  : `Plan capped to finish before closing. ${MUSEUM_HOURS.summaryEn}`}
+              </p>
+            )}
+
             {route.accessibilityNote && (
-              <div className="rounded-control bg-surface border border-secondary p-3 flex items-start gap-2.5">
+              <div className="border-s-2 border-secondary ps-3 py-1 flex items-start gap-2">
                 <Wheelchair
-                  size={18}
+                  size={16}
                   weight="regular"
                   className="text-secondary shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <p className="text-label text-ink">{route.accessibilityNote}</p>
+                <p className="text-label text-ink max-w-[68ch]">
+                  {isAr
+                    ? 'مسار ميسّر عبر المصاعد والمنحدرات المتحققة على شبكة القاعات.'
+                    : route.accessibilityNote}
+                </p>
               </div>
             )}
-          </div>
 
-          {/* Primary / Secondary / Tertiary CTA stack — strictly ONE primary action */}
-          <div className="space-y-2">
-            <LinkButton href={startHref} variant="primary" fullWidth>
-              {STRINGS.route.startCta}
-            </LinkButton>
-            <div className="flex items-center gap-2">
-              <LinkButton href="/visit" variant="secondary" className="flex-1 whitespace-nowrap text-label px-3">
-                {STRINGS.route.mapCta}
-              </LinkButton>
-              <LinkButton href="/route/detail" variant="tertiary" className="whitespace-nowrap text-label px-3">
-                {STRINGS.route.changeCta}
-              </LinkButton>
-            </div>
-          </div>
+            {engagementConfig.showQuestLayer && !isAr && (
+              <p className="text-label text-ink-muted tabular-nums">
+                {levelMeta.label} · {(visitor?.points ?? 0).toLocaleString()} pts ·{' '}
+                {quests.filter((q) => q.state === 'done').length} of {quests.length} quests
+                complete
+              </p>
+            )}
+          </section>
 
-          {/* Stops Preview — Google Maps-style Indoor Navigation Timeline */}
-          <div className="space-y-3 pt-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="font-display text-subhead text-ink">
-                {engagementConfig.showQuestLayer ? 'Quest route & legs' : 'Turn-by-turn stops'}
-              </h2>
-              <span className="text-label text-ink-muted">
-                Ground → Level 1 → Level 2
-              </span>
-            </div>
+          {/* Must-see items that could not fit in the current budget (never silently dropped) */}
+          {unfitMustSees.length > 0 && (
+            <section
+              aria-label={isAr ? 'محطات لم يتسع لها الوقت' : 'Could not fit in this budget'}
+              className="border-s-2 border-warn ps-3 py-1 space-y-2"
+            >
+              <p className="text-label font-medium text-warn">
+                {isAr
+                  ? 'لم يتسع الوقت لهذه المحطات الأساسية (لم تُحذف بصمت):'
+                  : 'Could not fit in your current time budget:'}
+              </p>
+              <ul className="space-y-1">
+                {unfitMustSees.map((item) => (
+                  <li key={item.artifactId} className="text-label text-ink-muted max-w-[68ch]">
+                    <span className="text-ink font-medium">
+                      {isAr ? getArtifactNameAr(item.artifactId, item.artifactName) : item.artifactName}
+                    </span>{' '}
+                    — {item.reason}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-            <ol className="space-y-1">
+          {/* Stops list on bare ground with hairlines between rows */}
+          <section aria-label={isAr ? 'المحطات بالترتيب' : 'Stops in order'} className="space-y-3">
+            <h2 className="font-display text-title text-ink">
+              {isAr ? 'المحطات بالترتيب' : 'Stops in order'}
+            </h2>
+
+            <ol className="divide-y divide-hairline border-y border-hairline">
               {route.stops.map((stop, idx) => {
                 const artifact = SEED_ARTIFACTS.find((a) => a.id === stop.artifactId);
                 const gallery = SEED_GALLERIES.find((g) => g.id === stop.galleryId);
-                const prevStop = idx > 0 ? route.stops[idx - 1] : null;
-                const prevGallery = prevStop
-                  ? SEED_GALLERIES.find((g) => g.id === prevStop.galleryId)
-                  : null;
-                const floorChanged =
-                  prevGallery && gallery && prevGallery.floor !== gallery.floor;
                 const quest = quests.find((q) => q.id === stop.questId);
                 const crowdBand = getCrowdBand(stop.crowdAtArrival);
-                const walkMetres = Math.max(45, stop.walkingMinutesFromPrevious * 65);
+                const isMustSee = Boolean(stop.mustSee ?? artifact?.mustSee);
+                const walkMetres = stop.walkDistanceM ?? 0;
+
+                const artifactLabel = isAr
+                  ? getArtifactNameAr(stop.artifactId, artifact?.name ?? stop.artifactId)
+                  : artifact?.name ?? stop.artifactId;
+                const galleryLabel = isAr
+                  ? getGalleryNameAr(stop.galleryId, stop.artifactId)
+                  : gallery?.name ?? 'Gallery';
 
                 return (
-                  <li key={stop.id} className="space-y-1">
-                    {/* Walking-leg connector between stops (Google Maps transit style) */}
+                  <li key={stop.id}>
+                    {/* Quiet single-line walk leg between stops */}
                     {idx > 0 && (
-                      <div className="flex items-center gap-3 pl-5 py-1.5">
-                        <span
-                          className="w-0.5 h-6 border-l-2 border-dotted border-gold shrink-0"
-                          aria-hidden="true"
-                        />
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-muted">
-                          {floorChanged ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-ink">
-                              <Elevator size={13} weight="regular" aria-hidden="true" />
-                              Panoramic Lift to Floor {gallery.floor === 0 ? 'Ground' : gallery.floor}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1">
-                              <Footprints size={13} weight="regular" aria-hidden="true" />
-                              Walk {walkMetres} m ({stop.walkingMinutesFromPrevious} min)
-                            </span>
-                          )}
-                          <span>· Step-free</span>
-                        </div>
+                      <div className="pt-3 pb-1 text-label text-ink-muted tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span dir="ltr" className="inline-block">
+                          {walkMetres} m · {stop.walkingMinutesFromPrevious}{' '}
+                          {isAr ? 'د' : 'min'}
+                        </span>
+                        {stop.floorTransfer && (
+                          <span>
+                            ·{' '}
+                            {isAr
+                              ? `${stop.floorTransfer.type === 'lift' ? 'مصعد' : 'درج'} إلى ${formatFloorLabel(stop.floorTransfer.toFloor, true)}`
+                              : `${stop.floorTransfer.type === 'lift' ? 'Lift' : 'Stairs'} to ${formatFloorLabel(stop.floorTransfer.toFloor, false)} (${stop.floorTransfer.minutes} min)`}
+                          </span>
+                        )}
+                        {showStepFreeBadges && stop.stepFreeVerified && (
+                          <>
+                            <span>·</span>
+                            <VerifiedTag label={isAr ? 'خالٍ من الدرجات' : 'Step-free'} />
+                          </>
+                        )}
                       </div>
                     )}
 
                     <Link
                       href={`/visit/stop/${stop.artifactId}`}
-                      className="block rounded-card bg-surface border border-hairline p-4 hover:border-gold transition-colors duration-quiet"
+                      className={`flex items-start gap-3 py-3 min-h-[44px] hover:opacity-85 transition-opacity duration-quiet ease-out ${
+                        isMustSee ? 'border-s-2 border-warn ps-3 -ms-3' : ''
+                      }`}
                     >
-                      <div className="flex items-start gap-3">
-                        <span className="w-7 h-7 rounded-full bg-accent text-accent-ink text-label font-semibold flex items-center justify-center shrink-0 mt-0.5">
-                          {stop.order}
-                        </span>
-                        <div className="flex-1 min-w-0 space-y-1">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-display text-body text-ink font-medium">
-                              {artifact?.name ?? stop.artifactId}
-                            </span>
-                            <span className="text-label text-ink-muted shrink-0 tabular-nums">
-                              {stop.startTime}
-                            </span>
-                          </div>
+                      <span
+                        dir="ltr"
+                        className={`w-6 shrink-0 pt-1 text-label tabular-nums ${
+                          isMustSee ? 'text-ink font-semibold' : 'text-ink-muted'
+                        }`}
+                      >
+                        {String(stop.order).padStart(2, '0')}
+                      </span>
 
-                          <p className="text-label text-ink-muted">
-                            {gallery?.name} · Floor {gallery?.floor === 0 ? 'Ground' : gallery?.floor} · {stop.minutes} min
-                            {crowdBand.isBusy ? ' · Busy' : ''}
-                          </p>
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <p className="text-subhead text-ink leading-snug">{artifactLabel}</p>
 
-                          {engagementConfig.showStopReasons && (
-                            <p className="text-label text-ink pt-1">
-                              {engagementConfig.reframeQuestsAsNotes && quest
-                                ? `Look for this: ${quest.objective}`
-                                : stop.reason}
-                            </p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-label text-ink-muted">
+                          <span>{galleryLabel}</span>
+                          <span>·</span>
+                          <span>{formatFloorLabel(gallery?.floor, isAr)}</span>
+                          {isMustSee && (
+                            <>
+                              <span>·</span>
+                              <MustSeeTag label={isAr ? 'لا يمكن تفويتها' : 'Must-see'} />
+                            </>
                           )}
-
-                          {engagementConfig.showQuestLayer && quest && (
-                            <div className="inline-flex items-center gap-1.5 pt-1 text-label font-medium text-gold-ink">
-                              <Sparkle size={14} weight="regular" aria-hidden="true" />
-                              <span>
-                                {quest.title} · +{quest.points} pts
+                          {crowdBand.isBusy && (
+                            <>
+                              <span>·</span>
+                              <span className="text-warn font-medium">
+                                {isAr ? 'مزدحم' : 'Busy'}
                               </span>
-                            </div>
+                            </>
+                          )}
+                          {showSeatingCallout && stop.hasSeating && (
+                            <>
+                              <span>·</span>
+                              <span className="text-secondary">
+                                {isAr ? 'مقاعد متوفرة' : 'Seating'}
+                              </span>
+                            </>
+                          )}
+                          {showQuietCallout && stop.isQuietGallery && (
+                            <>
+                              <span>·</span>
+                              <span className="text-secondary">
+                                {isAr ? 'قاعة هادئة' : 'Quiet hall'}
+                              </span>
+                            </>
                           )}
                         </div>
+
+                        {!isAr && engagementConfig.showStopReasons && (
+                          <p className="text-body text-ink-muted max-w-[68ch] pt-1">
+                            {engagementConfig.reframeQuestsAsNotes && quest
+                              ? `Look for this: ${quest.objective}`
+                              : stop.reason}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Clock time and look minutes: always tabular LTR */}
+                      <div
+                        dir="ltr"
+                        className="shrink-0 text-right tabular-nums pt-1 space-y-0.5"
+                      >
+                        <p className="text-label text-ink">{stop.startTime}</p>
+                        <p className="text-label text-ink-muted">
+                          {stop.minutes} {isAr ? 'د' : 'min'}
+                        </p>
                       </div>
                     </Link>
                   </li>
                 );
               })}
             </ol>
-          </div>
+          </section>
+
+          {/* Beat 5 — Personalized Discovery Hook (1 tap to fold a quiet gallery into the route) */}
+          {!isAr && currentDiscoveryHook && (
+            <DiscoveryHookCard
+              offer={currentDiscoveryHook}
+              reasonContext={`Picked from 21 curated GEM hooks for your interests (${(visitor?.interests ?? ['highlights']).join(', ')}).`}
+              onAccept={async (offer) => {
+                await acceptDiscoveryHook(offer);
+              }}
+              onDecline={declineDiscoveryHook}
+            />
+          )}
+
+          {/* One primary accent action at the bottom + quiet secondary links */}
+          <footer className="space-y-3 pt-2 pb-4">
+            <LinkButton href={startHref} variant="primary" fullWidth>
+              <span>{isAr ? 'ابدأ الزيارة' : STRINGS.route.startCta}</span>
+              <ArrowRight
+                size={18}
+                weight="regular"
+                className={isAr ? 'rotate-180' : ''}
+                aria-hidden="true"
+              />
+            </LinkButton>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <LinkButton href="/visit/ask" variant="tertiary" className="text-label px-0">
+                {isAr ? 'تعديل المسار' : STRINGS.visit.adjustRouteLabel}
+              </LinkButton>
+              <LinkButton href="/visit" variant="tertiary" className="text-label px-0">
+                {isAr ? 'عرض الخريطة' : STRINGS.route.mapCta}
+              </LinkButton>
+              <LinkButton href="/onboarding/theme" variant="tertiary" className="text-label px-0">
+                {isAr ? 'إعدادات الزيارة' : 'Accessibility & pace'}
+              </LinkButton>
+            </div>
+
+            <div className="pt-3 border-t border-hairline flex items-center justify-between text-label text-ink-muted">
+              <Link href="/route/why" className="min-h-[44px] inline-flex items-center hover:text-ink">
+                {isAr ? 'كيف نخطط المسار' : 'How this plan is built'}
+              </Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('gem:open-demo'))}
+                className="min-h-[44px] inline-flex items-center text-label text-ink-muted hover:text-ink cursor-pointer"
+              >
+                {isAr ? 'أدوات العرض' : 'Demo controls'}
+              </button>
+            </div>
+          </footer>
         </>
       )}
     </div>

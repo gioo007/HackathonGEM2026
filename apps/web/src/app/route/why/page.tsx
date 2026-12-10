@@ -4,6 +4,7 @@ import React from 'react';
 import {
   Clock,
   Compass,
+  LockSimple,
   ShieldCheck,
   Sparkle,
   Users,
@@ -11,10 +12,13 @@ import {
 import { BackBar, LinkButton, SectionHeading } from '@/components/ui/Primitives';
 import { useJourney } from '@/context/JourneyContext';
 import { INTEREST_OPTIONS } from '@/data/seed';
+import { formatCrowdSourceLabel } from '@/lib/crowd';
+import { MUSEUM_HOURS } from '@/lib/museumHours';
 import { STRINGS } from '@/lib/strings';
 
 /**
- * How we built this (/route/why) — Section 5.3 pitch & transparency asset.
+ * How we built this (/route/why) — Transparent breakdown of every real signal
+ * backing the current route. Zero invented claims, zero "live camera" lies.
  */
 export default function RouteWhyPage() {
   const { visitor, route, crowd } = useJourney();
@@ -30,87 +34,86 @@ export default function RouteWhyPage() {
     group: 'Group visit',
   };
 
+  const crowdSource = formatCrowdSourceLabel(route?.crowdStatus ?? crowd?.status);
+
   const inputs = [
     {
       icon: Sparkle,
-      label: 'Your interests',
-      value: interestLabels.join(', '),
-      detail: 'Directly weighted from your setup choices to pick the most relevant galleries and stories.',
-    },
-    {
-      icon: Clock,
-      label: 'Time & group',
-      value: `${visitor?.timeAvailableMinutes ?? 120} min · ${groupLabels[visitor?.groupType ?? 'solo'] ?? 'Solo'}${visitor?.isReturning ? ' · Returning' : ' · First visit'}`,
-      detail: 'Balances viewing time and walking transitions so you realistically enjoy every stop.',
-    },
-    {
-      icon: ShieldCheck,
-      label: 'Comfort & accessibility',
-      value:
-        visitor && visitor.needs.length > 0
-          ? visitor.needs.join(', ')
-          : 'Standard step-free friendly',
+      label: 'Walk & look minutes',
+      value: `${route?.walkMinutes ?? 0} min walk · ${route?.lookMinutes ?? 0} min look (${((route?.walkingMetres ?? 0) / 1000).toFixed(2)} km)`,
       detail:
-        route?.accessibilityNote ??
-        'All main galleries include step-free lift links and bench niches along the route.',
+        'Walk distances and minutes are computed with Dijkstra over the GEM gallery graph (packages/shared/src/seed/galleries.json), plus 2 min per floor by lift or 1 min per floor by stairs. Look time comes from per-artifact durations.',
+    },
+    {
+      icon: LockSimple,
+      label: 'Must-see protection',
+      value: 'Pinned before optional stops',
+      detail:
+        'Must-see stops (from our short list in the seed dataset) are locked before the time cut and never deferred for crowds. If your time budget genuinely cannot hold one, the plan names it explicitly instead of dropping it silently.',
     },
     {
       icon: Users,
-      label: 'Crowd awareness',
-      value:
-        crowd?.status === 'live'
-          ? 'Live museum camera counts'
-          : 'Estimated historical curves',
+      label: 'Crowd source',
+      value: crowdSource,
       detail:
-        'Any gallery above 70% occupancy is pushed later and replaced with a calmer stop of similar interest weight. Stop 1 (Ramses II) stays fixed at the entrance.',
+        'Busy optional galleries (at or above 70% occupancy) are moved later in your loop. Must-see stops stay locked in place. In mock mode, crowd comes from typical-day historical curves or the demo simulation toggle — never live cameras.',
+    },
+    {
+      icon: ShieldCheck,
+      label: 'Accessibility & comfort',
+      value:
+        visitor && visitor.needs.length > 0
+          ? visitor.needs.join(', ')
+          : 'Standard route (stairs allowed where shorter)',
+      detail:
+        route?.accessibilityNote ??
+        'Selecting Step-free excludes stairs-only edges in the graph and uses panoramic lifts for every floor change.',
+    },
+    {
+      icon: Clock,
+      label: 'Interests, group & time',
+      value: `${visitor?.timeAvailableMinutes ?? 120} min · ${groupLabels[visitor?.groupType ?? 'solo'] ?? 'Solo'} · ${interestLabels.join(', ')}`,
+      detail: 'Shapes optional gallery selection and selects personalized discovery questions from 21 curated hooks.',
     },
     {
       icon: Compass,
-      label: 'Opening hours & flow',
-      value: '08:30 – 19:00 · Scenic floor progression',
+      label: 'Opening hours & closing rule',
+      value: MUSEUM_HOURS.summaryEn,
       detail:
-        'Follows the museum’s architectural rise from Ground Floor up the Grand Staircase to the Level 2 Giza Pyramids vista.',
+        'The planner stops adding stops once the next stop would run past closing time.',
     },
   ];
 
   return (
-    <div className="flex-1 flex flex-col px-gutter py-5 gap-6">
-      <BackBar href="/route" label="Your route" />
+    <div className="flex-1 flex flex-col px-gutter py-6 gap-6">
+      <BackBar href="/route" label="Your plan" />
 
-      <SectionHeading
-        eyebrow="Transparent routing"
-        title={STRINGS.route.whyTitle}
-        as="h1"
-      />
+      <header className="space-y-2">
+        <SectionHeading title={STRINGS.route.whyTitle} as="h1" />
+        <p className="text-body text-ink-muted max-w-[68ch]">
+          The route is planned for discovery, not shortest path. Every number on your plan traces to the inputs below.
+        </p>
+      </header>
 
-      <p className="text-body text-ink-muted max-w-[65ch]">
-        We route visitors for discovery and comfort—not shortest-path rush. Here are the exact signals shaping your current journey.
-      </p>
-
-      <div className="space-y-3">
+      <ol className="divide-y divide-hairline border-y border-hairline">
         {inputs.map((item) => {
           const Icon = item.icon;
           return (
-            <div
-              key={item.label}
-              className="rounded-card bg-surface border border-hairline p-4 space-y-1.5"
-            >
+            <li key={item.label} className="py-4 space-y-1.5">
               <div className="flex items-center gap-2 text-ink-muted">
-                <Icon size={18} weight="regular" aria-hidden="true" />
-                <span className="text-label uppercase tracking-[0.08em]">
-                  {item.label}
-                </span>
+                <Icon size={16} weight="regular" aria-hidden="true" />
+                <span className="text-label">{item.label}</span>
               </div>
-              <p className="font-display text-subhead text-ink">{item.value}</p>
-              <p className="text-label text-ink-muted">{item.detail}</p>
-            </div>
+              <p className="text-subhead text-ink tabular-nums">{item.value}</p>
+              <p className="text-body text-ink-muted max-w-[68ch]">{item.detail}</p>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
-      <div className="pt-2">
-        <LinkButton href="/profile/interests" variant="primary" fullWidth>
-          Refine interests (+4,000 pts)
+      <div className="pt-2 pb-4">
+        <LinkButton href="/onboarding/theme" variant="secondary" fullWidth>
+          Change visit time or accessibility
         </LinkButton>
       </div>
     </div>

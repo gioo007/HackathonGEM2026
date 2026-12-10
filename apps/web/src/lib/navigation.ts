@@ -5,6 +5,7 @@ import {
   WING_META,
 } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_GALLERIES } from '@/data/seed';
+import { computeWalkLeg, toSharedGalleryId } from '@/lib/seedGraph';
 import type { Floor, Route, Stop } from '@/lib/types';
 
 export type ManeuverType =
@@ -23,6 +24,7 @@ export interface NavStep {
   distanceMetres: number;
   walkMinutes: number;
   floor: Floor;
+  stepFreeVerified: boolean;
 }
 
 export interface LegDirections {
@@ -30,25 +32,17 @@ export interface LegDirections {
   toFloor: Floor;
   fromPoint: [number, number];
   toPoint: [number, number];
-  /** Smooth corridor-following waypoints on the official GEM plan (normalized 0..1) */
   corridorPath: Array<[number, number]>;
   totalMetres: number;
   walkMinutes: number;
+  stepFreeVerified: boolean;
   steps: NavStep[];
   targetArtifactName: string;
   targetGalleryName: string;
 }
 
-function distMetres(a: [number, number], b: [number, number]): number {
-  const dx = (b[0] - a[0]) * 310;
-  const dy = (b[1] - a[1]) * 230;
-  return Math.max(25, Math.round(Math.hypot(dx, dy) / 5) * 5);
-}
-
 /**
- * Generates clean diagonal-corridor waypoints respecting the official GEM fan layout:
- * routes along the lower concourse (y ≈ 0.84) when switching between wings,
- * or smoothly up the diagonal gallery spine inside a wing.
+ * Corridor waypoints following the GEM fan layout between two normalized points.
  */
 export function buildCorridorWaypoints(
   from: [number, number],
@@ -56,15 +50,17 @@ export function buildCorridorWaypoints(
 ): Array<[number, number]> {
   const dx = Math.abs(to[0] - from[0]);
   const dy = Math.abs(to[1] - from[1]);
-  if (dx < 0.10 || dy < 0.10) {
+  if (dx < 0.1 || dy < 0.1) {
     return [from, to];
   }
-  // Smooth bent corridor waypoint following GEM's diagonal fan spine
   const midX = Number(((from[0] + to[0]) / 2 + (to[1] < from[1] ? -0.04 : 0.04)).toFixed(4));
   const midY = Number(((from[1] + to[1]) / 2).toFixed(4));
   return [from, [midX, midY], to];
 }
 
+/**
+ * Turn-by-turn leg directions backed by the single seed-graph metre & walk-minute source.
+ */
 export function getLegDirections(params: {
   route: Route | null;
   checkedInArtifacts: string[];
@@ -101,11 +97,18 @@ export function getLegDirections(params: {
     ? fromGeo.center
     : FLOOR_META[0].landmarks[0]!.point;
 
-  const totalMetres = distMetres(fromPoint, toPoint);
-  const walkMinutes = Math.max(
-    1,
-    targetStop.walkingMinutesFromPrevious || Math.round(totalMetres / 55),
-  );
+  // Single source of metres & walk minutes: the seed graph
+  const fromShared = prevStop
+    ? prevStop.sharedGalleryId ?? toSharedGalleryId(prevStop.galleryId, prevStop.artifactId)
+    : 'grand-hall';
+  const toShared =
+    targetStop.sharedGalleryId ?? toSharedGalleryId(targetStop.galleryId, targetStop.artifactId);
+  const computedLeg = computeWalkLeg(fromShared, toShared, Boolean(route.accessibleOnly));
+
+  const totalMetres = targetStop.walkDistanceM ?? computedLeg.distanceM;
+  const walkMinutes = targetStop.walkingMinutesFromPrevious ?? computedLeg.walkMinutes;
+  const stepFreeVerified = targetStop.stepFreeVerified ?? computedLeg.stepFreeVerified;
+  const floorTransfer = targetStop.floorTransfer ?? computedLeg.floorTransfer;
   const corridorPath = buildCorridorWaypoints(fromPoint, toPoint);
 
   const steps: NavStep[] = [];
@@ -116,27 +119,31 @@ export function getLegDirections(params: {
     steps.push({
       id: 'step-entry',
       maneuver: 'straight',
-      instruction: `Walk ${totalMetres} m straight into the Grand Hall Atrium`,
-      detail: 'Step past Main Entrance security toward the 83-ton Ramses II colossus.',
+      instruction: `Start in the Grand Hall Atrium`,
+      detail: 'Step past ticket control toward the Colossal Statue of Ramses II.',
       distanceMetres: totalMetres,
       walkMinutes,
       floor: toFloor,
+      stepFreeVerified,
     });
-  } else if (fromFloor !== toFloor) {
-    const goingUp = toFloor > fromFloor;
-    const part1 = Math.max(20, Math.round(totalMetres * 0.45));
-    const part2 = Math.max(20, totalMetres - part1);
+  } else if (floorTransfer) {
+    const goingUp = floorTransfer.toFloor > floorTransfer.fromFloor;
+    const modeLabel = floorTransfer.type === 'lift' ? 'Panoramic Lift' : 'Stairs';
 
     steps.push({
       id: 'step-to-spine',
       maneuver: goingUp ? 'lift-up' : 'lift-down',
       instruction: goingUp
-        ? `Ascend via Grand Staircase / Panoramic Lift to ${targetWingLabel} Wing`
-        : `Descend via Panoramic Lift toward ${targetWingLabel} Wing`,
-      detail: `Step-free glass elevator and travelators run parallel to every tier (${part1} m).`,
-      distanceMetres: part1,
-      walkMinutes: Math.max(1, Math.round(walkMinutes / 2)),
+        ? `Take ${modeLabel} up to Floor ${floorTransfer.toFloor} (${floorTransfer.minutes} min)`
+        : `Take ${modeLabel} down to Floor ${floorTransfer.toFloor === 0 ? 'Ground' : floorTransfer.toFloor} (${floorTransfer.minutes} min)`,
+      detail:
+        floorTransfer.type === 'lift'
+          ? 'Step-free lift transfer (2 min per floor).'
+          : 'Stairs transfer (1 min per floor).',
+      distanceMetres: 0,
+      walkMinutes: floorTransfer.minutes,
       floor: toFloor,
+      stepFreeVerified: floorTransfer.type === 'lift',
     });
 
     const turnDir: ManeuverType =
@@ -149,16 +156,12 @@ export function getLegDirections(params: {
     steps.push({
       id: 'step-wing-entry',
       maneuver: turnDir,
-      instruction:
-        turnDir === 'right'
-          ? `Bear right ${part2} m into ${targetShortName}`
-          : turnDir === 'left'
-            ? `Bear left ${part2} m into ${targetShortName}`
-            : `Continue ${part2} m straight into ${targetShortName}`,
-      detail: `${targetWingLabel} Wing · Step-free gallery corridor`,
-      distanceMetres: part2,
-      walkMinutes: Math.max(1, walkMinutes - Math.round(walkMinutes / 2)),
+      instruction: `Walk ${totalMetres} m into ${targetShortName}`,
+      detail: `${targetWingLabel} Wing${stepFreeVerified ? ' · Step-free corridor' : ''}`,
+      distanceMetres: totalMetres,
+      walkMinutes: Math.max(1, walkMinutes - floorTransfer.minutes),
       floor: toFloor,
+      stepFreeVerified,
     });
   } else {
     const switchingWings = fromZone && targetZone && fromZone.wing !== targetZone.wing;
@@ -173,12 +176,13 @@ export function getLegDirections(params: {
       id: 'step-same-level',
       maneuver: turnDir,
       instruction: switchingWings
-        ? `Cross ${totalMetres} m ${turnDir === 'right' ? 'right' : 'left'} into ${targetWingLabel} Wing (${targetZone?.code ? `Gallery ${targetZone.code}` : targetShortName})`
-        : `Follow ${targetWingLabel} Wing ${totalMetres} m to ${targetShortName}`,
-      detail: 'Wide step-free gallery passage with stone rest benches along the wall.',
+        ? `Walk ${totalMetres} m into ${targetWingLabel} Wing (${targetShortName})`
+        : `Walk ${totalMetres} m along ${targetWingLabel} Wing to ${targetShortName}`,
+      detail: stepFreeVerified ? 'Verified step-free corridor.' : 'Standard gallery corridor.',
       distanceMetres: totalMetres,
       walkMinutes,
       floor: toFloor,
+      stepFreeVerified,
     });
   }
 
@@ -186,10 +190,11 @@ export function getLegDirections(params: {
     id: 'step-arrive',
     maneuver: 'arrive',
     instruction: `Arrive at ${targetArt?.name ?? 'your stop'}`,
-    detail: `Suggested stay: ${targetStop.minutes} min · Plaque ready to check in`,
+    detail: `Suggested look time: ${targetStop.minutes} min`,
     distanceMetres: 0,
     walkMinutes: 0,
     floor: toFloor,
+    stepFreeVerified,
   });
 
   return {
@@ -200,6 +205,7 @@ export function getLegDirections(params: {
     corridorPath,
     totalMetres,
     walkMinutes,
+    stepFreeVerified,
     steps,
     targetArtifactName: targetArt?.name ?? targetStop.artifactId,
     targetGalleryName: targetShortName,
@@ -208,20 +214,25 @@ export function getLegDirections(params: {
 
 export function getRemainingRouteStats(route: Route | null, checkedInArtifacts: string[]) {
   if (!route) {
-    return { remainingMinutes: 0, remainingMetres: 0, stopsLeft: 0, finishTime: '' };
+    return {
+      remainingMinutes: 0,
+      remainingWalkMinutes: 0,
+      remainingLookMinutes: 0,
+      remainingMetres: 0,
+      stopsLeft: 0,
+      finishTime: '',
+    };
   }
   const remaining = route.stops.filter((s) => !checkedInArtifacts.includes(s.artifactId));
-  const remainingMinutes = remaining.reduce(
-    (sum, s) => sum + s.minutes + s.walkingMinutesFromPrevious,
-    0,
-  );
-  const remainingMetres = Math.max(
-    60,
-    remaining.reduce((sum, s) => sum + Math.max(1, s.walkingMinutesFromPrevious) * 65, 0),
-  );
+  const remainingWalkMinutes = remaining.reduce((sum, s) => sum + s.walkingMinutesFromPrevious, 0);
+  const remainingLookMinutes = remaining.reduce((sum, s) => sum + s.minutes, 0);
+  const remainingMinutes = remainingWalkMinutes + remainingLookMinutes;
+  const remainingMetres = remaining.reduce((sum, s) => sum + (s.walkDistanceM ?? 0), 0);
   const lastStop = remaining[remaining.length - 1] ?? route.stops[route.stops.length - 1];
   return {
     remainingMinutes,
+    remainingWalkMinutes,
+    remainingLookMinutes,
     remainingMetres,
     stopsLeft: remaining.length,
     finishTime: lastStop?.startTime ?? '',

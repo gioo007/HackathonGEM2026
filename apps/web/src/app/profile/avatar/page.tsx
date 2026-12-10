@@ -35,6 +35,7 @@ export default function ProfileAvatarPage() {
   const [accessory, setAccessory] = useState(visitor?.avatar?.accessory ?? 'ankh');
   const [savedAward, setSavedAward] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   const homeHref = effectiveHomeMode === 'quests' ? '/visit/quests' : '/visit';
 
@@ -112,9 +113,12 @@ export default function ProfileAvatarPage() {
                     aria-pressed={selected}
                     onClick={() => {
                       if (locked) {
-                        router.push(`/in-development?feature=${encodeURIComponent(`${item.label} (unlocks at ${item.unlockAt.toLocaleString()} pts)`)}&from=/profile/avatar`);
+                        setLockedNotice(
+                          `${item.label} unlocks at ${item.unlockAt.toLocaleString()} points.`,
+                        );
                         return;
                       }
+                      setLockedNotice(null);
                       setHeaddress(item.id);
                     }}
                     className={`min-h-[48px] px-3 rounded-control border text-left flex items-center justify-between gap-2 cursor-pointer ${
@@ -127,7 +131,7 @@ export default function ProfileAvatarPage() {
                   >
                   <span className="text-label font-medium">{item.label}</span>
                   {locked && (
-                    <span className="inline-flex items-center gap-1 text-[12px] text-ink-muted">
+                    <span className="inline-flex items-center gap-1 text-label text-ink-muted tabular-nums">
                       <Lock size={13} weight="regular" aria-hidden="true" />
                       {item.unlockAt.toLocaleString()}
                     </span>
@@ -186,9 +190,12 @@ export default function ProfileAvatarPage() {
                   aria-pressed={selected}
                   onClick={() => {
                     if (locked) {
-                      router.push(`/in-development?feature=${encodeURIComponent(`${item.label} (unlocks at ${item.unlockAt.toLocaleString()} pts)`)}&from=/profile/avatar`);
+                      setLockedNotice(
+                        `${item.label} unlocks at ${item.unlockAt.toLocaleString()} points.`,
+                      );
                       return;
                     }
+                    setLockedNotice(null);
                     setAccessory(item.id);
                   }}
                   className={`min-h-[48px] px-3 rounded-control border text-left flex items-center justify-between gap-2 cursor-pointer ${
@@ -201,7 +208,7 @@ export default function ProfileAvatarPage() {
                 >
                   <span className="text-label font-medium">{item.label}</span>
                   {locked && (
-                    <span className="inline-flex items-center gap-1 text-[12px] text-ink-muted">
+                    <span className="inline-flex items-center gap-1 text-label text-ink-muted tabular-nums">
                       <Lock size={13} weight="regular" aria-hidden="true" />
                       {item.unlockAt.toLocaleString()}
                     </span>
@@ -211,6 +218,12 @@ export default function ProfileAvatarPage() {
             })}
           </div>
         </div>
+
+        {lockedNotice && (
+          <p role="status" className="text-label text-ink-muted border-t border-hairline pt-3">
+            {lockedNotice}
+          </p>
+        )}
 
         {savedAward !== null && (
           <div

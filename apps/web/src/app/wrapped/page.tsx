@@ -160,7 +160,7 @@ export default function WrappedPage() {
             <p className="text-label uppercase tracking-[0.12em] text-gold-ink font-medium">
               {currentSlide.headline}
             </p>
-            <h1 className="font-display text-[2.5rem] leading-[2.85rem] text-ink gem-double-rule pb-3">
+            <h1 className="font-display text-display text-ink gem-double-rule pb-3">
               {currentSlide.value}
             </h1>
             <p className="text-body text-ink-muted pt-1 max-w-[60ch]">

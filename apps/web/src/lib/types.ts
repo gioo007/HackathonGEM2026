@@ -129,14 +129,63 @@ export interface Programme {
   needsTicket: boolean;
 }
 
+export interface FloorTransfer {
+  type: 'lift' | 'stairs';
+  fromFloor: number;
+  toFloor: number;
+  floors: number;
+  minutes: number;
+}
+
+export interface UnfitMustSee {
+  artifactId: string;
+  artifactName: string;
+  galleryId: string;
+  galleryName: string;
+  requiredMinutes: number;
+  reason: string;
+}
+
+export interface ReplanChange {
+  artifactId: string;
+  artifactName: string;
+  galleryName: string;
+  change: 'kept' | 'dropped' | 'moved' | 'added';
+  reason: string;
+  mustSee: boolean;
+}
+
+export interface ReplanSummary {
+  prompt: string;
+  minutesBehind?: number;
+  previousTotalMinutes: number;
+  newTotalMinutes: number;
+  previousWalkMinutes: number;
+  newWalkMinutes: number;
+  previousLookMinutes: number;
+  newLookMinutes: number;
+  changes: ReplanChange[];
+  unfitMustSees: UnfitMustSee[];
+  headline: string;
+}
+
 export interface Stop {
   id: string;
   order: number;
   artifactId: string;
   galleryId: string;
+  sharedGalleryId?: string;
   startTime: string;
   minutes: number;
   walkingMinutesFromPrevious: number;
+  walkDistanceM?: number;
+  floorTransfer?: FloorTransfer;
+  stepFreeVerified?: boolean;
+  hasSeating?: boolean;
+  mustSee?: boolean;
+  isQuietGallery?: boolean;
+  isDiscoveryDetour?: boolean;
+  deferredDueToCrowd?: boolean;
   reason: string;
   questId?: string;
   isSideArea: boolean;
@@ -148,11 +197,18 @@ export interface Route {
   visitorId: string;
   stops: Stop[];
   totalMinutes: number;
+  walkMinutes?: number;
+  lookMinutes?: number;
   walkingMetres: number;
   explainer: string;
   explainerLong?: string;
-  crowdStatus: 'live' | 'estimated' | 'unavailable';
+  crowdStatus: 'live' | 'estimated' | 'simulated' | 'unavailable';
+  crowdAlertMessage?: string;
   accessibilityNote?: string;
+  accessibleOnly?: boolean;
+  closingTimeCapped?: boolean;
+  unfitMustSees?: UnfitMustSee[];
+  lastReplan?: ReplanSummary;
   startedAt?: string;
   completedAt?: string;
 }
@@ -175,7 +231,7 @@ export interface Quest {
 }
 
 export interface CrowdSnapshot {
-  status: 'live' | 'estimated';
+  status: 'live' | 'estimated' | 'simulated';
   takenAt: string;
   galleries: Record<
     string,
@@ -184,6 +240,29 @@ export interface CrowdSnapshot {
       trend: 'rising' | 'falling' | 'flat';
     }
   >;
+}
+
+export interface DiscoveryHookClientOffer {
+  offerId: string;
+  hookId: string;
+  sourceGalleryId: string;
+  targetSharedGalleryId: string;
+  targetWebGalleryId: string;
+  targetArtifactId: string;
+  targetGalleryName: string;
+  targetGalleryNameAr: string;
+  question: string;
+  questionAr: string;
+  teaserHint: string;
+  historicalConnection: string;
+  arrivalReveal: string;
+  matchedInterests: string[];
+  walkMinutes: number;
+  walkDistanceM: number;
+  durationMinutes: number;
+  stepFreeVerified: boolean;
+  crowdBand: 'Calm' | 'Moderate' | 'Busy';
+  status: 'offered' | 'accepted' | 'declined' | 'completed';
 }
 
 export interface PointsEvent {

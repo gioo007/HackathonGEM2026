@@ -140,7 +140,7 @@ export default function GalleriesPage() {
                           {gal.typicalMinutes} min
                         </span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[12px] font-medium border ${
+                          className={`px-2.5 py-0.5 rounded-pill text-label font-medium border ${
                             band.isBusy
                               ? 'border-warn text-warn bg-bg'
                               : 'border-hairline text-ink bg-bg'
@@ -155,7 +155,7 @@ export default function GalleriesPage() {
                       </h2>
                       <p className="text-label text-ink-muted">{gal.description}</p>
 
-                      <div className="flex items-center justify-between pt-1 text-[12px] text-ink-muted">
+                      <div className="flex items-center justify-between pt-1 text-label text-ink-muted">
                         <span className="inline-flex items-center gap-1">
                           <Wheelchair size={14} weight="regular" aria-hidden="true" />
                           <span>
