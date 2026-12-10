@@ -52,24 +52,24 @@
 }
 
 [data-theme='papyrus'] {
-  --gem-bg: #E9D8B4;
-  --gem-surface: #FBF5E6;
-  --gem-surface-alt: #F2E7CC;
-  --gem-text: #5D4B31;
-  --gem-text-muted: #695538;
+  --gem-bg: #EFE6D5;
+  --gem-surface: #FBF7EE;
+  --gem-surface-alt: #E5DAC6;
+  --gem-text: #433429;
+  --gem-text-muted: #685648;
   --gem-accent: #9C7CFF;
-  --gem-accent-text: #2A1F14;
-  --gem-secondary: #5D4B31;
-  --gem-gold: #DAB567;
-  --gem-gold-ink: #5D4B31;
-  --gem-border: #DAB567;
-  --gem-border-strong: #5D4B31;
-  --gem-warn: #9C7CFF;
-  --gem-map-ground: #E9D8B4;
-  --gem-map-gallery: #FBF5E6;
-  --gem-map-stroke: #5D4B31;
+  --gem-accent-text: #1E1630;
+  --gem-secondary: #5B3FD1;
+  --gem-gold: #D4B26A;
+  --gem-gold-ink: #6A4E1A;
+  --gem-border: #D8C5A0;
+  --gem-border-strong: #6E5B4B;
+  --gem-warn: #6B46E5;
+  --gem-map-ground: #EFE6D5;
+  --gem-map-gallery: #FBF7EE;
+  --gem-map-stroke: #6E5B4B;
   --gem-map-route: #9C7CFF;
-  --gem-map-fog: #5D4B31;
+  --gem-map-fog: #31263D;
   --gem-display-weight: 400;
 }
 
