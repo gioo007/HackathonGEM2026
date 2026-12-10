@@ -24,6 +24,10 @@ import { useJourney } from '@/context/JourneyContext';
 import { SEED_ARTIFACTS, SEED_GALLERIES } from '@/data/seed';
 import { getLevelMeta } from '@/lib/api';
 import { getCrowdBand } from '@/lib/crowd';
+import {
+  getMotionPermissionState,
+  requestMotionAndCompassPermission,
+} from '@/lib/sensors';
 import { STRINGS } from '@/lib/strings';
 
 /**
@@ -48,6 +52,24 @@ export default function RouteRevealPage() {
       ensureRoute();
     }
   }, [ready, route, ensureRoute]);
+
+  // Ask for phone motion & compass permission as soon as the route page opens
+  // (immediately on mount where allowed, and on the very first tap on iOS Safari).
+  useEffect(() => {
+    if (getMotionPermissionState() !== 'idle') return;
+    void requestMotionAndCompassPermission();
+
+    const onFirstTap = () => {
+      if (getMotionPermissionState() === 'idle') {
+        void requestMotionAndCompassPermission();
+      }
+      window.removeEventListener('click', onFirstTap, true);
+    };
+    window.addEventListener('click', onFirstTap, true);
+    return () => {
+      window.removeEventListener('click', onFirstTap, true);
+    };
+  }, []);
 
   const startHref = effectiveHomeMode === 'quests' ? '/visit/quests' : '/visit';
   const levelMeta = getLevelMeta(visitor?.level ?? 'old-kingdom');

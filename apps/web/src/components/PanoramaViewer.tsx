@@ -320,16 +320,15 @@ export function PanoramaViewer({
       role="region"
       aria-label={`360 degree panoramic view of ${panorama.title}`}
     >
-      {/* Close button — ALWAYS FIRST in DOM and keyboard tab order (Section 7) */}
+      {/* Close button — compact circle top-right, ALWAYS FIRST in DOM and keyboard tab order */}
       <button
         ref={closeBtnRef}
         type="button"
         onClick={handleClose}
         aria-label="Close 360 view and return to map"
-        className="fixed top-4 right-4 z-30 min-w-[44px] min-h-[44px] px-3 rounded-full bg-granite/90 border border-gold text-bone text-label font-medium inline-flex items-center justify-center gap-1.5 shadow-soft cursor-pointer"
+        className="fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-granite/75 backdrop-blur-sm border border-gold/70 text-bone flex items-center justify-center shadow-soft cursor-pointer"
       >
-        <X size={18} weight="regular" aria-hidden="true" />
-        <span>Close</span>
+        <X size={18} weight="bold" aria-hidden="true" />
       </button>
 
       {/* Thin top loading progress bar while full panorama streams in */}
@@ -425,41 +424,27 @@ export function PanoramaViewer({
             } ${viewerReady ? 'opacity-100' : 'opacity-0'}`}
           />
 
-          {/* Minimal accessible caption & hotspot jump bar */}
-          <div className="fixed bottom-0 left-0 right-0 z-20 p-4 pb-[max(16px,env(safe-area-inset-bottom))] pointer-events-none">
-            <div className="max-w-[430px] mx-auto rounded-card bg-granite/90 border border-gold/60 p-4 space-y-2.5 pointer-events-auto">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-0.5 min-w-0">
-                  <h1 className="font-display text-subhead text-bone leading-tight">
-                    {panorama.title}
-                  </h1>
-                  <p className="text-label text-bone/85 line-clamp-2">
-                    {panorama.description}
-                  </p>
-                </div>
-              </div>
-
-              {/* Accessible keyboard/touch hotspot shortcuts + plain Back to map */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+          {/* Ultra-compact floating bottom pill so 90%+ of the 360° view stays completely open */}
+          <div className="fixed bottom-3 left-3 right-3 z-20 pb-[env(safe-area-inset-bottom)] pointer-events-none flex flex-col items-center gap-1.5">
+            {panorama.neighbours.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-1.5 pointer-events-auto">
                 {panorama.neighbours.map((n) => (
                   <button
                     key={n.id}
                     type="button"
                     onClick={() => navigateToNeighbour(n.id)}
-                    className="min-h-[44px] px-3.5 rounded-control bg-gold text-granite text-label font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-full bg-gold/95 text-granite text-[12px] font-semibold inline-flex items-center gap-1 shadow-soft cursor-pointer max-w-[210px]"
                   >
-                    <span>{n.label}</span>
-                    <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                    <span className="truncate">{n.label.split('—').pop()?.split(',')[0]?.trim() || n.label}</span>
+                    <ArrowRight size={12} weight="bold" className="shrink-0" aria-hidden="true" />
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="min-h-[44px] px-3.5 rounded-control bg-granite border border-bone/35 text-bone text-label font-medium cursor-pointer"
-                >
-                  Back to map
-                </button>
               </div>
+            )}
+            <div className="pointer-events-auto inline-flex items-center gap-2 max-w-full px-3.5 py-1.5 rounded-full bg-granite/75 backdrop-blur-sm border border-gold/50 text-bone shadow-soft">
+              <span className="text-[12px] font-medium truncate">
+                {panorama.title}
+              </span>
             </div>
           </div>
         </div>

@@ -19,6 +19,11 @@ import { useJourney } from '@/context/JourneyContext';
 import {
   ERA_META,
   GALLERY_POLYGONS,
+  GEM_BUILDING_OUTLINE_SVG,
+  GEM_SITE_GARDENS,
+  GEM_SITE_LANDMARKS,
+  GEM_SITE_PLAZA_SVG,
+  GEM_STAIR_ROOMS,
   MAP_VIEWBOX_H,
   MAP_VIEWBOX_W,
   OFFICIAL_GEM_ZONES,
@@ -456,7 +461,7 @@ export function IndoorFloorplan({
 
           <div className="relative border-y border-hairline bg-[var(--gem-map-ground)] overflow-hidden">
             <div
-              className="w-full h-[305px] sm:h-[340px] touch-none select-none cursor-grab active:cursor-grabbing relative"
+              className="w-full h-[380px] sm:h-[420px] touch-none select-none cursor-grab active:cursor-grabbing relative"
               style={{ overscrollBehavior: 'contain' }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -467,101 +472,93 @@ export function IndoorFloorplan({
                 viewBox={`0 0 ${MAP_VIEWBOX_W} ${MAP_VIEWBOX_H}`}
                 className="w-full h-full block"
                 role="img"
-                aria-label="Official Grand Egyptian Museum Main Galleries interactive floorplan with 12 galleries, 4 caves, and Google Maps navigation"
+                aria-label="Grand Egyptian Museum real building footprint with 12 galleries, 4 caves, and Khufu's Boats Museum"
               >
                 <g
                   transform={`translate(${MAP_VIEWBOX_W / 2 + pan.x}, ${MAP_VIEWBOX_H / 2 + pan.y}) scale(${zoom}) translate(${-MAP_VIEWBOX_W / 2}, ${-MAP_VIEWBOX_H / 2})`}
                 >
-                  {/* Official GEM Wing Labels along bottom edge */}
-                  <text
-                    x="100"
-                    y="406"
-                    textAnchor="middle"
-                    fontSize="11.5"
-                    fontWeight="700"
-                    fill="var(--gem-text-muted)"
-                  >
-                    Atrium
-                  </text>
-                  <text
-                    x="275"
-                    y="406"
-                    textAnchor="middle"
-                    fontSize="12.5"
-                    fontWeight="700"
-                    fill="var(--gem-warn)"
-                  >
-                    Society
-                  </text>
-                  <text
-                    x="385"
-                    y="406"
-                    textAnchor="middle"
-                    fontSize="12.5"
-                    fontWeight="700"
-                    fill="var(--gem-warn)"
-                  >
-                    Kingship
-                  </text>
-                  <text
-                    x="498"
-                    y="406"
-                    textAnchor="middle"
-                    fontSize="12.5"
-                    fontWeight="700"
-                    fill="var(--gem-warn)"
-                  >
-                    Beliefs
-                  </text>
+                  {/* Soft Site Context: Entry Plaza & Gardens */}
+                  <polygon
+                    points={GEM_SITE_PLAZA_SVG}
+                    fill="var(--gem-surface-alt)"
+                    fillOpacity={0.55}
+                    stroke="var(--gem-border)"
+                    strokeWidth="0.8"
+                  />
+                  {GEM_SITE_GARDENS.map((g) => (
+                    <g key={g.id} pointerEvents="none">
+                      <polygon
+                        points={g.svgPoints}
+                        fill="#7FB07A"
+                        fillOpacity={0.28}
+                        stroke="#7FB07A"
+                        strokeOpacity={0.4}
+                        strokeWidth="0.8"
+                      />
+                      <text
+                        x={g.labelX}
+                        y={g.labelY}
+                        textAnchor="middle"
+                        fontSize="8.5"
+                        fontWeight="600"
+                        fill="var(--gem-text-muted)"
+                        opacity={0.75}
+                      >
+                        {g.label}
+                      </text>
+                    </g>
+                  ))}
 
-                  {/* Main Entrance / Exit Callout between Atrium and Gallery 01 */}
-                  <g pointerEvents="none">
-                    <text
-                      x="212"
-                      y="346"
-                      textAnchor="end"
-                      fontSize="9.5"
-                      fill="var(--gem-text-muted)"
-                    >
-                      Exit ←
-                    </text>
-                    <text
-                      x="212"
-                      y="366"
-                      textAnchor="end"
-                      fontSize="10"
-                      fontWeight="700"
-                      fill="var(--gem-text)"
-                    >
-                      Entrance →
-                    </text>
-                  </g>
+                  {GEM_SITE_LANDMARKS.map((lm) => (
+                    <g key={lm.id} transform={`translate(${lm.x}, ${lm.y})`} pointerEvents="none">
+                      {lm.kind === 'parking' ? (
+                        <>
+                          <rect x={-8} y={-8} width={16} height={16} rx={3.5} fill="#2A2D34" fillOpacity={0.72} />
+                          <text y={3} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#FFFFFF">P</text>
+                        </>
+                      ) : (
+                        <>
+                          <circle r={3.5} fill={lm.kind === 'gate' ? '#1E5AB4' : 'var(--gem-text-muted)'} fillOpacity={0.85} />
+                          <text x={7} y={3} fontSize="7.5" fontWeight="600" fill="var(--gem-text-muted)" opacity={0.85}>
+                            {lm.label}
+                          </text>
+                        </>
+                      )}
+                    </g>
+                  ))}
 
-                  {/* Giza Pyramids Horizon indicator along top-left/top */}
+                  {/* Giza Pyramids Direction above Sawtooth Alabaster Facade */}
                   <text
-                    x="300"
-                    y="22"
+                    x="318"
+                    y="46"
                     textAnchor="middle"
-                    fontSize="9.5"
-                    fontWeight="600"
-                    letterSpacing="0.08em"
+                    fontSize="8.5"
+                    fontWeight="700"
+                    letterSpacing="1.8"
                     fill="var(--gem-text-muted)"
                     pointerEvents="none"
                   >
-                    ↑ GIZA PYRAMIDS HORIZON
+                    ↑ GIZA PYRAMIDS
                   </text>
 
-                  {/* Render Official GEM Zones: Atrium, Staircase, 12 Galleries, and 4 Caves */}
-                  {OFFICIAL_GEM_ZONES.map((zone) => {
+                  {/* 60-Point Traced GEM Building Wedge */}
+                  <polygon
+                    points={GEM_BUILDING_OUTLINE_SVG}
+                    fill="#D49556"
+                    fillOpacity={0.74}
+                    stroke="#8F5618"
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Render Real GEM Zones: Grand Hall, Grand Staircase, Khufu Boats, 12 Galleries, 4 Caves */}
+                  {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((zone) => {
                     const era = ERA_META[zone.era];
                     const occ = crowd?.galleries[zone.galleryId]?.occupancy;
                     const band = getCrowdBand(occ);
-                    const isCave = zone.kind === 'cave';
-                    const isFogged =
-                      isCave &&
-                      engagementConfig.showFog &&
-                      !clearedSideAreas.includes(zone.id);
                     const isSelected = selectedZoneId === zone.id;
+                    const isGallery = zone.kind === 'gallery';
+                    const isBuilding = zone.kind === 'building';
                     const dimmedByWing =
                       wingFilter !== 'all' &&
                       zone.wing !== wingFilter &&
@@ -572,11 +569,7 @@ export function IndoorFloorplan({
                         key={zone.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={
-                          isFogged
-                            ? `Fogged alcove ${zone.code}`
-                            : `${zone.name}, ${band.label} crowd`
-                        }
+                        aria-label={`${zone.name}, ${band.label} crowd`}
                         onClick={() => handleZoneTap(zone)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -585,97 +578,115 @@ export function IndoorFloorplan({
                           }
                         }}
                         className="cursor-pointer outline-none"
-                        opacity={dimmedByWing ? 0.35 : 1}
+                        opacity={dimmedByWing ? 0.3 : 1}
                       >
                         <polygon
                           points={zone.svgPoints}
-                          fill={
-                            isFogged
-                              ? 'var(--gem-map-fog)'
-                              : zone.kind === 'atrium'
-                                ? 'var(--gem-map-gallery)'
-                                : era.color
-                          }
-                          fillOpacity={isFogged ? 0.88 : zone.kind === 'atrium' ? 0.95 : 0.86}
-                          stroke={
-                            isSelected
-                              ? '#C09A3E'
-                              : band.isBusy
-                                ? '#B4572A'
-                                : isFogged
-                                  ? '#C09A3E'
-                                  : era.stroke
-                          }
-                          strokeWidth={isSelected ? 3 : band.isBusy ? 2.2 : 1.4}
-                          strokeDasharray={isFogged ? '4 3' : undefined}
+                          fill={isGallery ? '#FBF7EE' : isBuilding ? '#B9B5AC' : '#8A7B6A'}
+                          fillOpacity={isGallery ? (isSelected ? 0.96 : 0.74) : isBuilding ? 0.86 : 0.45}
+                          stroke={isSelected ? '#C09A3E' : band.isBusy ? '#B4572A' : isGallery ? era.color : '#6B5E50'}
+                          strokeWidth={isSelected ? 2.6 : band.isBusy ? 2 : 1.1}
+                          strokeLinejoin="round"
                         />
-
-                        {/* Gallery badge / Cave label / Atrium label */}
-                        {isFogged ? (
+                        {isGallery ? (
                           <g pointerEvents="none">
                             <circle
                               cx={zone.labelX}
                               cy={zone.labelY}
-                              r="10"
-                              fill="#C09A3E"
+                              r="11.5"
+                              fill={isSelected ? '#C09A3E' : era.color}
+                              stroke="#FFFFFF"
+                              strokeWidth="1.5"
                             />
                             <text
                               x={zone.labelX}
-                              y={zone.labelY + 3.5}
+                              y={zone.labelY + 3.6}
                               textAnchor="middle"
-                              fontSize="11"
-                              fontWeight="700"
-                              fill="#16171B"
-                            >
-                              ?
-                            </text>
-                          </g>
-                        ) : zone.kind === 'gallery' ? (
-                          <g pointerEvents="none">
-                            <circle
-                              cx={zone.labelX}
-                              cy={zone.labelY}
-                              r="12"
-                              fill={isSelected ? '#C09A3E' : 'rgba(22, 23, 27, 0.78)'}
-                              stroke="#F4EDDD"
-                              strokeWidth="1.2"
-                            />
-                            <text
-                              x={zone.labelX}
-                              y={zone.labelY + 3.8}
-                              textAnchor="middle"
-                              fontSize="10.5"
-                              fontWeight="700"
-                              fill={isSelected ? '#16171B' : '#F4EDDD'}
+                              fontSize="9.5"
+                              fontWeight="800"
+                              fill={isSelected ? '#16171B' : '#FFFFFF'}
                             >
                               {zone.code}
                             </text>
                           </g>
-                        ) : zone.kind === 'cave' ? (
-                          <text
-                            x={zone.labelX}
-                            y={zone.labelY + 2}
-                            textAnchor="middle"
-                            fontSize="9"
-                            fontWeight="700"
-                            fill="#F4EDDD"
-                            pointerEvents="none"
-                          >
-                            {zone.code}
-                          </text>
                         ) : (
                           <text
                             x={zone.labelX}
                             y={zone.labelY + 3}
                             textAnchor="middle"
-                            fontSize="10"
+                            fontSize="8.5"
                             fontWeight="700"
-                            fill="var(--gem-text)"
+                            fill={isBuilding ? '#1F2329' : '#FFFFFF'}
                             pointerEvents="none"
                           >
                             {zone.code}
                           </text>
                         )}
+                      </g>
+                    );
+                  })}
+
+                  {/* 4 White Staircase Side Rooms */}
+                  {GEM_STAIR_ROOMS.map((room) => (
+                    <g key={room.id} pointerEvents="none">
+                      <polygon
+                        points={room.svgPoints}
+                        fill="#FFFFFF"
+                        fillOpacity={0.95}
+                        stroke="#6E5A46"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={room.side === 'left' ? room.labelX - 24 : room.labelX + 26}
+                        y={room.labelY + 2.5}
+                        textAnchor={room.side === 'left' ? 'end' : 'start'}
+                        fontSize="6.8"
+                        fontWeight="700"
+                        fill="var(--gem-text)"
+                        opacity={0.85}
+                      >
+                        {room.shortLabel}
+                      </text>
+                    </g>
+                  ))}
+
+                  {/* 4 Numbered Diamond Caves */}
+                  {OFFICIAL_GEM_ZONES.filter((z) => z.kind === 'cave').map((zone) => {
+                    const isFogged =
+                      engagementConfig.showFog && !clearedSideAreas.includes(zone.id);
+                    const isSelected = selectedZoneId === zone.id;
+                    return (
+                      <g
+                        key={zone.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={isFogged ? `Fogged cave ${zone.code}` : zone.name}
+                        onClick={() => handleZoneTap(zone)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleZoneTap(zone);
+                          }
+                        }}
+                        className="cursor-pointer outline-none"
+                      >
+                        <polygon
+                          points={zone.svgPoints}
+                          fill={isFogged ? '#16171B' : '#2E8B87'}
+                          stroke={isSelected || isFogged ? '#C09A3E' : '#FFFFFF'}
+                          strokeWidth={isSelected ? 2.4 : 1.5}
+                        />
+                        <text
+                          x={zone.labelX}
+                          y={zone.labelY + 3.2}
+                          textAnchor="middle"
+                          fontSize="9"
+                          fontWeight="800"
+                          fill="#FFFFFF"
+                          pointerEvents="none"
+                        >
+                          {isFogged ? '?' : zone.code}
+                        </text>
                       </g>
                     );
                   })}

@@ -215,8 +215,16 @@ export function togglePinnedProgramme(programmeId: string): string[] {
 }
 
 export const api = {
-  /** POST /api/visitors — First run only (theme, engagement) with defaults applied */
-  async createVisitor(payload: { theme: ThemeId; engagement: Engagement }): Promise<Visitor> {
+  /** POST /api/visitors — Create or update visitor with full onboarding answers */
+  async createVisitor(payload: {
+    theme: ThemeId;
+    engagement: Engagement;
+    timeAvailableMinutes?: number;
+    interests?: string[];
+    groupType?: Visitor['groupType'];
+    isReturning?: boolean;
+    needs?: Visitor['needs'];
+  }): Promise<Visitor> {
     if (!USE_MOCK) {
       return networkJson<Visitor>('/api/visitors', {
         method: 'POST',
@@ -225,21 +233,33 @@ export const api = {
     }
     await mockLatency();
     const db = loadDb();
+    const interests =
+      payload.interests && payload.interests.length > 0 ? payload.interests : ['highlights'];
+    const timeAvailableMinutes = payload.timeAvailableMinutes ?? 120;
+    const needs = payload.needs ?? [];
+
     const existing = db.visitor;
     if (existing) {
       existing.theme = payload.theme;
       existing.engagement = payload.engagement;
+      existing.timeAvailableMinutes = timeAvailableMinutes;
+      existing.interests = interests;
+      if (payload.groupType) existing.groupType = payload.groupType;
+      if (typeof payload.isReturning === 'boolean') existing.isReturning = payload.isReturning;
+      existing.needs = needs;
       saveDb(db);
       return existing;
     }
 
     const visitor: Visitor = {
       id: `vis-${Date.now().toString(36)}`,
-      needs: [],
+      groupType: payload.groupType ?? 'solo',
+      isReturning: payload.isReturning ?? false,
+      needs,
       theme: payload.theme,
       engagement: payload.engagement,
-      interests: ['highlights'],
-      timeAvailableMinutes: 120,
+      interests,
+      timeAvailableMinutes,
       points: 0,
       level: 'old-kingdom',
       profileTasks: DEFAULT_PROFILE_TASKS.map((t) => ({ ...t })),
@@ -258,6 +278,8 @@ export const api = {
         Visitor,
         | 'name'
         | 'ageBand'
+        | 'groupType'
+        | 'isReturning'
         | 'theme'
         | 'engagement'
         | 'homeMode'

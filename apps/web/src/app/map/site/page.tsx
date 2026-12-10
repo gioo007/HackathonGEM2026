@@ -190,7 +190,7 @@ function SiteMapContent() {
           Preview in 360°
         </LinkButton>
         <LinkButton href="/onboarding/theme" variant="tertiary">
-          20-second setup
+          Plan my visit
         </LinkButton>
       </div>
     </div>

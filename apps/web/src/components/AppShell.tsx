@@ -19,6 +19,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  if (pathname === '/visit') {
+    return (
+      <div className="w-screen h-[100dvh] bg-bg text-ink relative overflow-hidden">
+        <DevSwitcher />
+        <main className="w-full h-full flex flex-col min-w-0">{children}</main>
+        <PointsToast toast={lastPointsToast} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[100dvh] w-full bg-bg flex justify-center overflow-x-clip">
       <div className="w-full max-w-[430px] min-w-0 min-h-[100dvh] bg-bg text-ink flex flex-col relative overflow-x-clip md:border-x md:border-hairline">

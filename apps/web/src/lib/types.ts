@@ -3,6 +3,7 @@
 export type ThemeId = 'limestone' | 'lapis' | 'papyrus';
 export type Engagement = 'quiet' | 'curious' | 'playful';
 export type HomeMode = 'map' | 'quests';
+export type GroupType = 'solo' | 'couple' | 'family' | 'group';
 export type Floor = 0 | 1 | 2;
 
 export type AgeBand = 'u12' | '12-17' | '18-24' | '25-44' | '45-64' | '65+';
@@ -46,6 +47,8 @@ export interface Visitor {
   id: string;
   name?: string;
   ageBand?: AgeBand;
+  groupType?: GroupType;
+  isReturning?: boolean;
   needs: VisitorNeed[];
   theme: ThemeId;
   engagement: Engagement;

@@ -87,13 +87,15 @@ export function generateScenicRoute(params: {
   const interests = visitor.interests.length > 0 ? visitor.interests : ['highlights'];
   const isQuietRoute = visitor.needs.includes('lowSensory');
 
-  // Score candidate artifacts
+  // Score candidate artifacts using real visitor answers: interests, group, returning status, needs, and pinned galleries
   const preferredSet = new Set<string>();
   for (const tag of interests) {
     for (const id of INTEREST_ARTIFACT_MAP[tag] ?? []) {
       preferredSet.add(id);
     }
   }
+  const familySet = new Set(INTEREST_ARTIFACT_MAP.family ?? []);
+  const hiddenGemsSet = new Set(INTEREST_ARTIFACT_MAP['quiet-gems'] ?? []);
 
   // Always start with Ramses II (Stop 1 never reordered)
   const ramses = SEED_ARTIFACTS.find((a) => a.id === 'art-ramses-ii')!;
@@ -103,31 +105,39 @@ export function generateScenicRoute(params: {
     return true;
   });
 
-  // Sort by interest match + must-see + quiet preference + pinned galleries
+  // Sort by interest match + group + returning + must-see + quiet preference + pinned galleries
   const pinned = new Set(params.pinnedGalleryIds ?? []);
   const scored = [...others].sort((a, b) => {
     const scoreOf = (art: typeof a) => {
       let s = 0;
-      if (art.mustSee) s += 4;
-      if (preferredSet.has(art.id)) s += 5;
-      if (pinned.has(art.galleryId)) s += 6;
+      if (preferredSet.has(art.id)) s += 8;
+      if (pinned.has(art.galleryId)) s += 7;
+      if (visitor.groupType === 'family' && familySet.has(art.id)) s += 5;
+      if (visitor.isReturning) {
+        if (hiddenGemsSet.has(art.id)) s += 6;
+        if (!art.mustSee) s += 3;
+      } else if (art.mustSee) {
+        s += 4;
+      }
       const gal = SEED_GALLERIES.find((g) => g.id === art.galleryId);
-      if (isQuietRoute && gal?.accessibility.quiet) s += 5;
+      if (isQuietRoute && gal?.accessibility.quiet) s += 6;
       if (isQuietRoute && gal && !gal.accessibility.quiet) s -= 2;
+      if (visitor.needs.includes('avoidStairs') && gal?.accessibility.seating) s += 2;
       return s;
     };
     return scoreOf(b) - scoreOf(a);
   });
 
-  // Pack stops within time budget (aim for 5-8 stops on 120m, 3 stops on 30m)
+  // Pack stops realistically to match the visitor's available time budget
   const chosen = [ramses];
   let minutesUsed = ramses.minutes + 4;
-  const maxStops = budget <= 35 ? 3 : budget <= 60 ? 5 : 7;
+  const maxStops =
+    budget <= 45 ? 3 : budget <= 65 ? 4 : budget <= 95 ? 5 : budget <= 130 ? 6 : 8;
 
   for (const art of scored) {
     if (chosen.length >= maxStops) break;
     const walkMin = 4;
-    if (minutesUsed + art.minutes + walkMin <= budget + 8) {
+    if (minutesUsed + art.minutes + walkMin <= budget + 10) {
       chosen.push(art);
       minutesUsed += art.minutes + walkMin;
     }

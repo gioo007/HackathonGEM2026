@@ -17,6 +17,7 @@ import {
 import type {
   CrowdSnapshot,
   Engagement,
+  GroupType,
   HomeMode,
   PointsEvent,
   ProfileTask,
@@ -26,8 +27,25 @@ import type {
   ThemeId,
   Visitor,
   VisitorLevel,
+  VisitorNeed,
   Voucher,
 } from '@/lib/types';
+
+export interface OnboardingDraft {
+  timeAvailableMinutes: number;
+  groupType: GroupType;
+  isReturning: boolean;
+  needs: VisitorNeed[];
+  interests: string[];
+}
+
+const DEFAULT_ONBOARDING_DRAFT: OnboardingDraft = {
+  timeAvailableMinutes: 120,
+  groupType: 'solo',
+  isReturning: false,
+  needs: [],
+  interests: ['highlights'],
+};
 
 const PREFS_STORAGE_KEY = 'gem_your_way_prefs_v1';
 
@@ -72,6 +90,8 @@ interface JourneyContextValue {
   textScale: TextScale;
   reducedMotion: boolean;
   devFlags: DevFlags;
+  onboardingDraft: OnboardingDraft;
+  updateOnboardingDraft: (patch: Partial<OnboardingDraft>) => void;
 
   offerCardStatus: LocalPrefs['offerCardStatus'];
   shouldShowOfferCard: boolean;
@@ -90,7 +110,11 @@ interface JourneyContextValue {
   setReducedMotion: (enabled: boolean) => void;
   updateDevFlag: (patch: Partial<DevFlags>) => Promise<void>;
 
-  initVisitorAndRoute: (theme: ThemeId, engagement: Engagement) => Promise<{ visitor: Visitor; route: Route }>;
+  initVisitorAndRoute: (
+    theme: ThemeId,
+    engagement: Engagement,
+    overrides?: Partial<OnboardingDraft>,
+  ) => Promise<{ visitor: Visitor; route: Route }>;
   ensureRoute: () => Promise<Route | null>;
   refreshRoute: (opts?: { excludedArtifactIds?: string[] }) => Promise<Route | null>;
   replanWithPrompt: (situation: string) => Promise<{ route: Route; reason: string } | null>;
@@ -139,6 +163,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [prefs, setPrefs] = useState<LocalPrefs>(DEFAULT_PREFS);
+  const [onboardingDraft, setOnboardingDraft] = useState<OnboardingDraft>(DEFAULT_ONBOARDING_DRAFT);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const [route, setRoute] = useState<Route | null>(null);
   const [crowd, setCrowd] = useState<CrowdSnapshot | null>(null);
@@ -175,6 +200,16 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     if (cached.visitor) {
       storedPrefs.theme = cached.visitor.theme;
       storedPrefs.engagement = cached.visitor.engagement;
+      setOnboardingDraft({
+        timeAvailableMinutes: cached.visitor.timeAvailableMinutes ?? 120,
+        groupType: cached.visitor.groupType ?? 'solo',
+        isReturning: Boolean(cached.visitor.isReturning),
+        needs: cached.visitor.needs ?? [],
+        interests:
+          cached.visitor.interests && cached.visitor.interests.length > 0
+            ? cached.visitor.interests
+            : ['highlights'],
+      });
     }
     setPrefs(storedPrefs);
     syncFromMockCache();
@@ -273,18 +308,39 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setPrefs((p) => ({ ...p, reducedMotion }));
   }, []);
 
+  const updateOnboardingDraft = useCallback((patch: Partial<OnboardingDraft>) => {
+    setOnboardingDraft((cur) => ({ ...cur, ...patch }));
+  }, []);
+
   const initVisitorAndRoute = useCallback(
-    async (theme: ThemeId, engagement: Engagement) => {
+    async (
+      theme: ThemeId,
+      engagement: Engagement,
+      overrides?: Partial<OnboardingDraft>,
+    ) => {
       setErrorMessage(null);
       setPrefs((p) => ({ ...p, theme, engagement }));
-      const created = await api.createVisitor({ theme, engagement });
-      const createdRoute = await api.createRoute({ visitorId: created.id });
+      const merged: OnboardingDraft = { ...onboardingDraft, ...overrides };
+      setOnboardingDraft(merged);
+      const created = await api.createVisitor({
+        theme,
+        engagement,
+        timeAvailableMinutes: merged.timeAvailableMinutes,
+        interests: merged.interests,
+        groupType: merged.groupType,
+        isReturning: merged.isReturning,
+        needs: merged.needs,
+      });
+      const createdRoute = await api.createRoute({
+        visitorId: created.id,
+        timeAvailableMinutes: merged.timeAvailableMinutes,
+      });
       const snap = await api.getCrowdSnapshot();
       setCrowd(snap);
       syncFromMockCache();
       return { visitor: created, route: createdRoute };
     },
-    [syncFromMockCache],
+    [onboardingDraft, syncFromMockCache],
   );
 
   const ensureRoute = useCallback(async () => {
@@ -512,6 +568,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const resetDemo = useCallback(() => {
     resetMockSession();
     setPrefs(DEFAULT_PREFS);
+    setOnboardingDraft(DEFAULT_ONBOARDING_DRAFT);
     setDevFlags({
       simulateNetworkFailure: false,
       simulateCongestion: false,
@@ -559,6 +616,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       textScale: prefs.textScale,
       reducedMotion: prefs.reducedMotion,
       devFlags: flags,
+      onboardingDraft,
+      updateOnboardingDraft,
       offerCardStatus: prefs.offerCardStatus,
       shouldShowOfferCard,
       dismissOfferCard,
@@ -589,6 +648,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       ready,
       offline,
       flags,
+      onboardingDraft,
+      updateOnboardingDraft,
       errorMessage,
       visitor,
       route,
