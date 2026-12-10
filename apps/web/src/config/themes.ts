@@ -46,7 +46,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Papyrus',
     description: 'Warm beige and cream with rich brown ink, gold lines, and purple highlights.',
     feelsLike: 'Your custom GEM palette',
-    swatches: ['#E9D8B4', '#DAB567', '#7B2FF7'],
+    swatches: ['#E9D8B4', '#DAB567', '#9C7CFF'],
     previewBg: '#E9D8B4',
     previewInk: '#5D4B31',
     ornament: 'tactile',

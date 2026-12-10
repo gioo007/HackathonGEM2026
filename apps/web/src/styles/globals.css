@@ -57,18 +57,18 @@
   --gem-surface-alt: #F2E7CC;
   --gem-text: #5D4B31;
   --gem-text-muted: #695538;
-  --gem-accent: #7B2FF7;
-  --gem-accent-text: #FBF5E6;
+  --gem-accent: #9C7CFF;
+  --gem-accent-text: #2A1F14;
   --gem-secondary: #5D4B31;
   --gem-gold: #DAB567;
   --gem-gold-ink: #5D4B31;
   --gem-border: #DAB567;
   --gem-border-strong: #5D4B31;
-  --gem-warn: #7B2FF7;
+  --gem-warn: #9C7CFF;
   --gem-map-ground: #E9D8B4;
   --gem-map-gallery: #FBF5E6;
   --gem-map-stroke: #5D4B31;
-  --gem-map-route: #7B2FF7;
+  --gem-map-route: #9C7CFF;
   --gem-map-fog: #5D4B31;
   --gem-display-weight: 400;
 }
