@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,
+  allowedDevOrigins: [
+    '*.ngrok-free.app',
+    '*.ngrok-free.dev',
+    '*.ngrok.io',
+    '*.ngrok.app',
+    'localhost',
+    '127.0.0.1',
+  ],
   images: {
     unoptimized: true,
   },
