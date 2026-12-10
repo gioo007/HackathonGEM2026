@@ -176,7 +176,7 @@ export default function ProfileYouPage() {
 
           {needs.includes('lowSensory') && (
             <p className="rounded-control bg-surface border border-secondary p-3 text-label text-ink">
-              Quiet route enabled: we avoid the loudest halls and busiest peak windows, with shaded benches every 15 minutes.
+              Quiet route enabled: quieter galleries are prioritized and busy optional stops are deferred.
             </p>
           )}
         </div>

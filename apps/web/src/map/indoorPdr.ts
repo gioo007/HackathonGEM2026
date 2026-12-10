@@ -27,8 +27,8 @@ export type RoomScalePreset = 'compact' | 'hall';
 export const BASE_HALL_WIDTH_M = 28;
 export const BASE_HALL_HEIGHT_M = 32.9;
 
-/** Main Entrance / Grand Hall anchor (normalized ~[0.3203, 0.8233]) */
-export const START_ANCHOR_BASE: MeterPoint = { x: 8.97, y: 27.09 };
+/** Main Entrance / Gallery 05–01 spine anchor (matches floorplan.ts) */
+export const START_ANCHOR_BASE: MeterPoint = { x: 14.4, y: 21.8 };
 
 export const ROOM_SCALE_CONFIG: Record<
   RoomScalePreset,

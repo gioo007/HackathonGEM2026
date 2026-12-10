@@ -8,6 +8,7 @@ import {
   Camera,
   Check,
   CrosshairSimple,
+  Fire,
   List,
   MapTrifold,
   Minus,
@@ -18,29 +19,27 @@ import {
 import { useJourney } from '@/context/JourneyContext';
 import {
   ERA_META,
+  GALLERY_AMENITY_ICONS,
+  GALLERY_CONNECTORS,
+  GALLERY_INTERIORS,
+  GALLERY_PERIMETER_LABELS,
   GALLERY_POLYGONS,
-  GEM_BUILDING_OUTLINE_SVG,
-  GEM_SITE_GARDENS,
-  GEM_SITE_LANDMARKS,
-  GEM_SITE_PLAZA_SVG,
-  GEM_STAIR_ROOMS,
+  getHeatmapTone,
+  getZoneHeatLobes,
+  getZoneOccupancy,
   MAP_VIEWBOX_H,
   MAP_VIEWBOX_W,
   OFFICIAL_GEM_ZONES,
   SIDE_AREAS,
   WING_META,
-  type EraId,
   type OfficialMapZone,
   type ThemeWingId,
 } from '@/data/floorplan';
 import { SEED_ARTIFACTS, SEED_FACILITIES, SEED_GALLERIES } from '@/data/seed';
-import { getCrowdBand } from '@/lib/crowd';
 import { loadMapViewportState, saveMapViewportState } from '@/lib/mapState';
 import { buildCorridorWaypoints, getLegDirections } from '@/lib/navigation';
 import { getValidPinnedPanoramas } from '@/lib/panoramas';
 import type { FacilityType, Floor, Route } from '@/lib/types';
-
-const ERA_LEGEND_IDS: EraId[] = ['era_early', 'era_middle', 'era_new', 'era_late'];
 
 /**
  * Official Grand Egyptian Museum Interactive Floorplan (Section 9 + Brochure Layout)
@@ -80,6 +79,7 @@ export function IndoorFloorplan({
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [wingFilter, setWingFilter] = useState<'all' | ThemeWingId>('all');
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [showHeatmap, setShowHeatmap] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
@@ -287,7 +287,7 @@ export function IndoorFloorplan({
               role="tab"
               aria-selected={wingFilter === id}
               onClick={() => focusWing(id)}
-              className={`min-h-[38px] px-2.5 rounded-[9px] text-[12px] font-medium whitespace-nowrap transition-colors duration-quiet cursor-pointer ${
+              className={`min-h-[38px] px-2.5 rounded-control text-label font-medium whitespace-nowrap transition-colors duration-quiet cursor-pointer ${
                 wingFilter === id
                   ? 'bg-accent text-accent-ink'
                   : 'text-ink hover:bg-surface-alt'
@@ -443,25 +443,58 @@ export function IndoorFloorplan({
           </div>
         </div>
       ) : (
-        /* Official GEM Brochure Layout SVG with Google Maps Navigation + Pan/Zoom */
+        /* 12-Gallery Architectural Layout SVG with Crowd Heatmap Underneath */
         <div className="space-y-3">
-          {/* Chronological Era Legend Strip */}
-          <div className="px-gutter flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
-            {ERA_LEGEND_IDS.map((eraId) => (
-              <span key={eraId} className="inline-flex items-center gap-1.5">
+          {/* Heatmap toggle switch + Crowd legend strip */}
+          <div className="px-gutter flex flex-wrap items-center justify-between gap-2 text-label text-ink-muted">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showHeatmap}
+              onClick={() => setShowHeatmap((v) => !v)}
+              className={`min-h-[38px] inline-flex items-center gap-2 px-3 py-1.5 rounded-control border text-label font-semibold cursor-pointer transition-colors duration-quiet ${
+                showHeatmap
+                  ? 'bg-accent text-accent-ink border-accent'
+                  : 'bg-surface text-ink border-hairline-strong'
+              }`}
+            >
+              <Fire size={15} weight={showHeatmap ? 'fill' : 'regular'} aria-hidden="true" />
+              <span>Heatmap</span>
+              <span
+                aria-hidden="true"
+                className={`w-7 h-4 rounded-full p-0.5 flex items-center transition-colors duration-quiet ${
+                  showHeatmap ? 'bg-bg/30 justify-end' : 'bg-surface-alt justify-start'
+                }`}
+              >
                 <span
-                  className="w-2.5 h-2.5 rounded-[3px] shrink-0"
-                  style={{ backgroundColor: ERA_META[eraId].color }}
-                  aria-hidden="true"
+                  className={`w-3 h-3 rounded-full block ${
+                    showHeatmap ? 'bg-accent-ink' : 'bg-ink-muted'
+                  }`}
                 />
-                <span>{ERA_META[eraId].years}</span>
               </span>
-            ))}
+            </button>
+
+            {showHeatmap && (
+              <div className="inline-flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  <span>Quiet</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" aria-hidden="true" />
+                  <span>Moderate</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" aria-hidden="true" />
+                  <span>Busy</span>
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="relative border-y border-hairline bg-[var(--gem-map-ground)] overflow-hidden">
             <div
-              className="w-full h-[380px] sm:h-[420px] touch-none select-none cursor-grab active:cursor-grabbing relative"
+              className="w-full h-[470px] sm:h-[520px] touch-none select-none cursor-grab active:cursor-grabbing relative"
               style={{ overscrollBehavior: 'contain' }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -469,96 +502,174 @@ export function IndoorFloorplan({
               onPointerLeave={handlePointerUp}
             >
               <svg
-                viewBox={`0 0 ${MAP_VIEWBOX_W} ${MAP_VIEWBOX_H}`}
+                viewBox="-8 84 576 510"
                 className="w-full h-full block"
                 role="img"
-                aria-label="Grand Egyptian Museum real building footprint with 12 galleries, 4 caves, and Khufu's Boats Museum"
+                aria-label="Grand Egyptian Museum 12-gallery architectural floorplan with crowd heatmap"
               >
+                <defs>
+                  <filter
+                    id="gem-fp-heatmap-blur"
+                    x="-35%"
+                    y="-35%"
+                    width="170%"
+                    height="170%"
+                  >
+                    <feGaussianBlur stdDeviation="15" />
+                  </filter>
+
+                  <radialGradient id="gem-fp-heat-quiet" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#22C55E" stopOpacity="0.88" />
+                    <stop offset="52%" stopColor="#10B981" stopOpacity="0.54" />
+                    <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
+                  </radialGradient>
+
+                  <radialGradient id="gem-fp-heat-moderate" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.92" />
+                    <stop offset="52%" stopColor="#FB923C" stopOpacity="0.58" />
+                    <stop offset="100%" stopColor="#FBBF24" stopOpacity="0" />
+                  </radialGradient>
+
+                  <radialGradient id="gem-fp-heat-busy" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#EF4444" stopOpacity="0.94" />
+                    <stop offset="52%" stopColor="#EA580C" stopOpacity="0.64" />
+                    <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
+                  </radialGradient>
+
+                  <clipPath id="gem-fp-heat-clip">
+                    {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((z) => (
+                      <polygon key={`fp-clip-${z.id}`} points={z.svgPoints} />
+                    ))}
+                    {GALLERY_CONNECTORS.filter((c) => c.kind !== 'service').map((c) => (
+                      <polygon key={`fp-clip-${c.id}`} points={c.svgPoints} />
+                    ))}
+                  </clipPath>
+                </defs>
+
                 <g
                   transform={`translate(${MAP_VIEWBOX_W / 2 + pan.x}, ${MAP_VIEWBOX_H / 2 + pan.y}) scale(${zoom}) translate(${-MAP_VIEWBOX_W / 2}, ${-MAP_VIEWBOX_H / 2})`}
                 >
-                  {/* Soft Site Context: Entry Plaza & Gardens */}
-                  <polygon
-                    points={GEM_SITE_PLAZA_SVG}
-                    fill="var(--gem-surface-alt)"
-                    fillOpacity={0.55}
-                    stroke="var(--gem-border)"
-                    strokeWidth="0.8"
-                  />
-                  {GEM_SITE_GARDENS.map((g) => (
-                    <g key={g.id} pointerEvents="none">
+                  {/* Base architectural gallery slabs */}
+                  <g pointerEvents="none">
+                    {GALLERY_CONNECTORS.map((conn) => (
                       <polygon
-                        points={g.svgPoints}
-                        fill="#7FB07A"
-                        fillOpacity={0.28}
-                        stroke="#7FB07A"
-                        strokeOpacity={0.4}
-                        strokeWidth="0.8"
+                        key={`fp-base-${conn.id}`}
+                        points={conn.svgPoints}
+                        fill="var(--gem-map-gallery)"
+                        fillOpacity={conn.kind === 'service' ? 0.35 : 0.52}
                       />
-                      <text
-                        x={g.labelX}
-                        y={g.labelY}
-                        textAnchor="middle"
-                        fontSize="8.5"
-                        fontWeight="600"
-                        fill="var(--gem-text-muted)"
-                        opacity={0.75}
-                      >
-                        {g.label}
-                      </text>
-                    </g>
-                  ))}
+                    ))}
+                    {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((zone) => (
+                      <polygon
+                        key={`fp-base-${zone.id}`}
+                        points={zone.svgPoints}
+                        fill="var(--gem-map-gallery)"
+                        fillOpacity={0.55}
+                      />
+                    ))}
+                  </g>
 
-                  {GEM_SITE_LANDMARKS.map((lm) => (
-                    <g key={lm.id} transform={`translate(${lm.x}, ${lm.y})`} pointerEvents="none">
-                      {lm.kind === 'parking' ? (
-                        <>
-                          <rect x={-8} y={-8} width={16} height={16} rx={3.5} fill="#2A2D34" fillOpacity={0.72} />
-                          <text y={3} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#FFFFFF">P</text>
-                        </>
-                      ) : (
-                        <>
-                          <circle r={3.5} fill={lm.kind === 'gate' ? '#1E5AB4' : 'var(--gem-text-muted)'} fillOpacity={0.85} />
-                          <text x={7} y={3} fontSize="7.5" fontWeight="600" fill="var(--gem-text-muted)" opacity={0.85}>
-                            {lm.label}
+                  {/* Thermal Crowd Heatmap rendered UNDERNEATH the architectural floorplan */}
+                  {showHeatmap && (
+                    <g clipPath="url(#gem-fp-heat-clip)" pointerEvents="none">
+                      {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((zone) => {
+                        const occ = getZoneOccupancy(zone, crowd);
+                        const tone = getHeatmapTone(occ);
+                        return (
+                          <polygon
+                            key={`fp-wash-${zone.id}`}
+                            points={zone.svgPoints}
+                            fill={tone.core}
+                            fillOpacity={
+                              tone.band === 'busy' ? 0.48 : tone.band === 'moderate' ? 0.42 : 0.34
+                            }
+                          />
+                        );
+                      })}
+                      <g filter="url(#gem-fp-heatmap-blur)">
+                        {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((zone) => {
+                          const occ = getZoneOccupancy(zone, crowd);
+                          const tone = getHeatmapTone(occ);
+                          return getZoneHeatLobes(zone.id).map((lobe, idx) => (
+                            <circle
+                              key={`fp-heat-${zone.id}-${idx}`}
+                              cx={lobe.cx}
+                              cy={lobe.cy}
+                              r={lobe.r}
+                              fill={`url(#gem-fp-heat-${tone.band})`}
+                            />
+                          ));
+                        })}
+                      </g>
+                    </g>
+                  )}
+
+                  {/* Connecting bridges, service corridors & amenity icons */}
+                  <g pointerEvents="none">
+                    {GALLERY_CONNECTORS.map((conn) => (
+                      <g key={`fp-conn-${conn.id}`}>
+                        <polygon
+                          points={conn.svgPoints}
+                          fill="var(--gem-bg)"
+                          fillOpacity={conn.kind === 'service' ? 0.22 : 0.08}
+                          stroke="var(--gem-map-stroke)"
+                          strokeOpacity={conn.kind === 'service' ? 0.45 : 0.65}
+                          strokeWidth={conn.kind === 'service' ? 0.9 : 1.15}
+                          strokeLinejoin="round"
+                        />
+                        {conn.label && conn.labelPos && (
+                          <text
+                            x={conn.labelPos[0]}
+                            y={conn.labelPos[1]}
+                            textAnchor="middle"
+                            fontSize="10"
+                            fontWeight="700"
+                            fill="var(--gem-text)"
+                            stroke="var(--gem-bg)"
+                            strokeWidth="2.5"
+                            strokeOpacity="0.72"
+                            paintOrder="stroke"
+                          >
+                            {conn.label}
                           </text>
-                        </>
-                      )}
-                    </g>
-                  ))}
+                        )}
+                      </g>
+                    ))}
+                    {GALLERY_AMENITY_ICONS.map((am) => (
+                      <g
+                        key={`fp-${am.id}`}
+                        transform={`translate(${am.x.toFixed(1)}, ${am.y.toFixed(1)})`}
+                        opacity={0.72}
+                      >
+                        <circle
+                          r={7}
+                          fill="var(--gem-bg)"
+                          fillOpacity={0.68}
+                          stroke="var(--gem-map-stroke)"
+                          strokeWidth="0.7"
+                          strokeOpacity={0.5}
+                        />
+                        <text
+                          x={0}
+                          y={2.8}
+                          textAnchor="middle"
+                          fontSize="6.5"
+                          fontWeight="700"
+                          fill="var(--gem-text)"
+                        >
+                          {am.kind === 'wc' ? 'WC' : '♿'}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
 
-                  {/* Giza Pyramids Direction above Sawtooth Alabaster Facade */}
-                  <text
-                    x="318"
-                    y="46"
-                    textAnchor="middle"
-                    fontSize="8.5"
-                    fontWeight="700"
-                    letterSpacing="1.8"
-                    fill="var(--gem-text-muted)"
-                    pointerEvents="none"
-                  >
-                    ↑ GIZA PYRAMIDS
-                  </text>
-
-                  {/* 60-Point Traced GEM Building Wedge */}
-                  <polygon
-                    points={GEM_BUILDING_OUTLINE_SVG}
-                    fill="#D49556"
-                    fillOpacity={0.74}
-                    stroke="#8F5618"
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
-                  />
-
-                  {/* Render Real GEM Zones: Grand Hall, Grand Staircase, Khufu Boats, 12 Galleries, 4 Caves */}
+                  {/* Render 12 Main Galleries + Approach Zones ON TOP of heatmap */}
                   {OFFICIAL_GEM_ZONES.filter((z) => z.kind !== 'cave').map((zone) => {
-                    const era = ERA_META[zone.era];
-                    const occ = crowd?.galleries[zone.galleryId]?.occupancy;
-                    const band = getCrowdBand(occ);
+                    const occ = getZoneOccupancy(zone, crowd);
+                    const tone = getHeatmapTone(occ);
                     const isSelected = selectedZoneId === zone.id;
                     const isGallery = zone.kind === 'gallery';
-                    const isBuilding = zone.kind === 'building';
+                    const interiors = GALLERY_INTERIORS[zone.id] ?? [];
                     const dimmedByWing =
                       wingFilter !== 'all' &&
                       zone.wing !== wingFilter &&
@@ -569,7 +680,7 @@ export function IndoorFloorplan({
                         key={zone.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${zone.name}, ${band.label} crowd`}
+                        aria-label={`${zone.name}, ${tone.label} crowd`}
                         onClick={() => handleZoneTap(zone)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -582,73 +693,153 @@ export function IndoorFloorplan({
                       >
                         <polygon
                           points={zone.svgPoints}
-                          fill={isGallery ? '#FBF7EE' : isBuilding ? '#B9B5AC' : '#8A7B6A'}
-                          fillOpacity={isGallery ? (isSelected ? 0.96 : 0.74) : isBuilding ? 0.86 : 0.45}
-                          stroke={isSelected ? '#C09A3E' : band.isBusy ? '#B4572A' : isGallery ? era.color : '#6B5E50'}
-                          strokeWidth={isSelected ? 2.6 : band.isBusy ? 2 : 1.1}
+                          fill="var(--gem-bg)"
+                          fillOpacity={showHeatmap ? (isSelected ? 0.16 : 0.08) : 0.72}
+                          stroke={isSelected ? 'var(--gem-gold)' : 'var(--gem-map-stroke)'}
+                          strokeOpacity={isSelected ? 1 : 0.82}
+                          strokeWidth={isSelected ? 2.6 : 1.35}
                           strokeLinejoin="round"
                         />
+
+                        {interiors.length > 0 && (
+                          <g
+                            pointerEvents="none"
+                            stroke="var(--gem-map-stroke)"
+                            strokeOpacity={0.44}
+                            strokeWidth="0.85"
+                            fill="var(--gem-bg)"
+                            fillOpacity={0.14}
+                          >
+                            {interiors.map((feat, idx) =>
+                              feat.kind === 'poly' && feat.points ? (
+                                <polygon
+                                  key={`fp-int-${idx}`}
+                                  points={feat.points}
+                                  strokeLinejoin="round"
+                                />
+                              ) : feat.kind === 'line' ? (
+                                <line
+                                  key={`fp-int-${idx}`}
+                                  x1={feat.x1}
+                                  y1={feat.y1}
+                                  x2={feat.x2}
+                                  y2={feat.y2}
+                                />
+                              ) : (
+                                <circle
+                                  key={`fp-int-${idx}`}
+                                  cx={feat.cx}
+                                  cy={feat.cy}
+                                  r={feat.r ?? 3}
+                                />
+                              ),
+                            )}
+                          </g>
+                        )}
+
+                        {isSelected && (
+                          <ellipse
+                            cx={zone.labelX}
+                            cy={zone.labelY}
+                            rx={34}
+                            ry={26}
+                            fill="none"
+                            stroke="var(--gem-gold)"
+                            strokeWidth="2.4"
+                            strokeOpacity="0.95"
+                            pointerEvents="none"
+                          />
+                        )}
+
                         {isGallery ? (
                           <g pointerEvents="none">
-                            <circle
-                              cx={zone.labelX}
-                              cy={zone.labelY}
-                              r="11.5"
-                              fill={isSelected ? '#C09A3E' : era.color}
-                              stroke="#FFFFFF"
-                              strokeWidth="1.5"
+                            <rect
+                              x={zone.labelX - 16}
+                              y={zone.labelY - 12}
+                              width={32}
+                              height={24}
+                              rx={7}
+                              fill="var(--gem-bg)"
+                              fillOpacity={0.92}
+                              stroke={isSelected ? 'var(--gem-gold)' : 'var(--gem-map-stroke)'}
+                              strokeOpacity={isSelected ? 1 : 0.7}
+                              strokeWidth={isSelected ? 1.8 : 1.15}
                             />
                             <text
                               x={zone.labelX}
-                              y={zone.labelY + 3.6}
+                              y={zone.labelY + 5.5}
                               textAnchor="middle"
-                              fontSize="9.5"
+                              fontSize="15"
                               fontWeight="800"
-                              fill={isSelected ? '#16171B' : '#FFFFFF'}
+                              fill="var(--gem-text)"
+                              style={{ fontVariantNumeric: 'tabular-nums' }}
                             >
                               {zone.code}
                             </text>
                           </g>
                         ) : (
-                          <text
-                            x={zone.labelX}
-                            y={zone.labelY + 3}
-                            textAnchor="middle"
-                            fontSize="8.5"
-                            fontWeight="700"
-                            fill={isBuilding ? '#1F2329' : '#FFFFFF'}
-                            pointerEvents="none"
-                          >
-                            {zone.code}
-                          </text>
+                          <g pointerEvents="none">
+                            <rect
+                              x={zone.labelX - Math.max(22, zone.code.length * 3.6 + 6)}
+                              y={zone.labelY - 8.5}
+                              width={Math.max(44, zone.code.length * 7.2 + 12)}
+                              height={17}
+                              rx={5}
+                              fill="var(--gem-bg)"
+                              fillOpacity={0.9}
+                              stroke="var(--gem-map-stroke)"
+                              strokeOpacity={0.55}
+                              strokeWidth="0.9"
+                            />
+                            <text
+                              x={zone.labelX}
+                              y={zone.labelY + 3.2}
+                              textAnchor="middle"
+                              fontSize="9.5"
+                              fontWeight="700"
+                              fill="var(--gem-text)"
+                            >
+                              {zone.code}
+                            </text>
+                          </g>
                         )}
                       </g>
                     );
                   })}
 
-                  {/* 4 White Staircase Side Rooms */}
-                  {GEM_STAIR_ROOMS.map((room) => (
-                    <g key={room.id} pointerEvents="none">
-                      <polygon
-                        points={room.svgPoints}
-                        fill="#FFFFFF"
-                        fillOpacity={0.95}
-                        stroke="#6E5A46"
-                        strokeWidth="1"
-                      />
+                  {/* Perimeter labels */}
+                  <g pointerEvents="none">
+                    {GALLERY_PERIMETER_LABELS.map((lbl) => (
                       <text
-                        x={room.side === 'left' ? room.labelX - 24 : room.labelX + 26}
-                        y={room.labelY + 2.5}
-                        textAnchor={room.side === 'left' ? 'end' : 'start'}
-                        fontSize="6.8"
-                        fontWeight="700"
-                        fill="var(--gem-text)"
-                        opacity={0.85}
+                        key={`fp-${lbl.id}`}
+                        x={lbl.x}
+                        y={lbl.y}
+                        textAnchor={lbl.anchor}
+                        fontSize="11"
+                        fill="var(--gem-text-muted)"
+                        stroke="var(--gem-map-ground)"
+                        strokeWidth="3"
+                        strokeOpacity="0.85"
+                        paintOrder="stroke"
                       >
-                        {room.shortLabel}
+                        {lbl.lines.map((line, i) => (
+                          <tspan
+                            key={line}
+                            x={lbl.x}
+                            dy={i === 0 ? 0 : 13.5}
+                            fontWeight={lbl.emphasizeFirst && i === 0 ? '700' : '500'}
+                            fill={
+                              lbl.emphasizeFirst && i === 0
+                                ? 'var(--gem-text)'
+                                : 'var(--gem-text-muted)'
+                            }
+                          >
+                            {line}
+                          </tspan>
+                        ))}
                       </text>
-                    </g>
-                  ))}
+                    ))}
+                  </g>
 
                   {/* 4 Numbered Diamond Caves */}
                   {OFFICIAL_GEM_ZONES.filter((z) => z.kind === 'cave').map((zone) => {
@@ -1020,7 +1211,7 @@ export function IndoorFloorplan({
             </div>
 
             {/* Quiet Map Legend */}
-            <div className="px-gutter py-2 bg-surface/60 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
+            <div className="px-gutter py-2 bg-surface/60 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-gold" aria-hidden="true" />
                 Next stop
@@ -1052,7 +1243,7 @@ export function IndoorFloorplan({
               <div className="rounded-card bg-surface border border-gold p-4 space-y-2.5 animate-sheet-in">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5">
-                    <p className="text-[12px] uppercase tracking-[0.08em] text-gold-ink font-medium">
+                    <p className="text-micro text-gold-ink">
                       {WING_META[selectedZone.wing]} Wing · {ERA_META[selectedZone.era].years}
                     </p>
                     <h3 className="font-display text-subhead text-ink">
@@ -1068,11 +1259,11 @@ export function IndoorFloorplan({
                   </button>
                 </div>
                 <p className="text-label text-ink-muted">{selectedZone.focus}</p>
-                <p className="text-[12px] text-ink">
+                <p className="text-label text-ink">
                   <strong>Highlights:</strong> {selectedZone.highlights}
                 </p>
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 text-label text-ink-muted">
                     {selectedZone.hasAccessibleWc && (
                       <>
                         <Wheelchair size={14} weight="regular" aria-hidden="true" />

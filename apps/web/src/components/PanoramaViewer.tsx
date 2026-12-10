@@ -326,7 +326,7 @@ export function PanoramaViewer({
         type="button"
         onClick={handleClose}
         aria-label="Close 360 view and return to map"
-        className="fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-granite/75 backdrop-blur-sm border border-gold/70 text-bone flex items-center justify-center shadow-soft cursor-pointer"
+        className="fixed top-3 right-3 z-30 w-10 h-10 rounded-full bg-granite/90 border border-gold/70 text-bone flex items-center justify-center shadow-sheet cursor-pointer"
       >
         <X size={18} weight="bold" aria-hidden="true" />
       </button>
@@ -433,7 +433,7 @@ export function PanoramaViewer({
                     key={n.id}
                     type="button"
                     onClick={() => navigateToNeighbour(n.id)}
-                    className="h-8 px-3 rounded-full bg-gold/95 text-granite text-[12px] font-semibold inline-flex items-center gap-1 shadow-soft cursor-pointer max-w-[210px]"
+                    className="h-8 px-3 rounded-full bg-gold/95 text-granite text-label font-semibold inline-flex items-center gap-1 shadow-sheet cursor-pointer max-w-[210px]"
                   >
                     <span className="truncate">{n.label.split('—').pop()?.split(',')[0]?.trim() || n.label}</span>
                     <ArrowRight size={12} weight="bold" className="shrink-0" aria-hidden="true" />
@@ -441,8 +441,8 @@ export function PanoramaViewer({
                 ))}
               </div>
             )}
-            <div className="pointer-events-auto inline-flex items-center gap-2 max-w-full px-3.5 py-1.5 rounded-full bg-granite/75 backdrop-blur-sm border border-gold/50 text-bone shadow-soft">
-              <span className="text-[12px] font-medium truncate">
+            <div className="pointer-events-auto inline-flex items-center gap-2 max-w-full px-3.5 py-1.5 rounded-full bg-granite/90 border border-gold/50 text-bone shadow-sheet">
+              <span className="text-label font-medium truncate">
                 {panorama.title}
               </span>
             </div>

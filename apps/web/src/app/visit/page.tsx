@@ -9,8 +9,8 @@ import { loadMapViewportState } from '@/lib/mapState';
 import type { FacilityType, Floor } from '@/lib/types';
 
 /**
- * Main Visit Screen (/visit) — Full-screen Pokemon GO + Google Maps live museum experience.
- * Everything happens cleanly on top of the live map with zero stacked card clutter.
+ * Main Visit Screen (/visit) — Full-screen interactive GEM museum map.
+ * Strictly 3 overlays on the map canvas; everything else lives in the sheet.
  */
 export default function VisitMapPage() {
   const { ready, route, ensureRoute } = useJourney();

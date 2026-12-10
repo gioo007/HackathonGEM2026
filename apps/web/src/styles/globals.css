@@ -19,7 +19,7 @@
   --gem-gold: #C09A3E;
   --gem-gold-ink: #725311;
   --gem-border: #CBB894;
-  --gem-border-strong: #9A8762;
+  --gem-border-strong: #8C7955;
   --gem-warn: #9E471E;
   --gem-map-ground: #F4EDDD;
   --gem-map-gallery: #E2D2B4;
@@ -35,7 +35,7 @@
   --gem-surface-alt: #263450;
   --gem-text: #F4EDDD;
   --gem-text-muted: #CBBFA9;
-  --gem-accent: #C09A3E;
+  --gem-accent: #D1AA4B;
   --gem-accent-text: #16171B;
   --gem-secondary: #5EC7C2;
   --gem-gold: #C09A3E;
@@ -52,24 +52,24 @@
 }
 
 [data-theme='papyrus'] {
-  --gem-bg: #F2E5CA;
-  --gem-surface: #E6D4B2;
-  --gem-surface-alt: #DCC69C;
-  --gem-text: #2A2118;
-  --gem-text-muted: #594633;
-  --gem-accent: #9E471E;
-  --gem-accent-text: #FAF3E3;
-  --gem-secondary: #1D6461;
-  --gem-gold: #C09A3E;
-  --gem-gold-ink: #6D4F0F;
-  --gem-border: #C0A87E;
-  --gem-border-strong: #8D754D;
-  --gem-warn: #9E471E;
-  --gem-map-ground: #F2E5CA;
-  --gem-map-gallery: #E2CCA4;
-  --gem-map-stroke: #594633;
-  --gem-map-route: #9E471E;
-  --gem-map-fog: #2A2118;
+  --gem-bg: #EFE6D5;
+  --gem-surface: #FBF7EE;
+  --gem-surface-alt: #E5DAC6;
+  --gem-text: #433429;
+  --gem-text-muted: #685648;
+  --gem-accent: #9C7CFF;
+  --gem-accent-text: #1E1630;
+  --gem-secondary: #5B3FD1;
+  --gem-gold: #D4B26A;
+  --gem-gold-ink: #6A4E1A;
+  --gem-border: #D8C5A0;
+  --gem-border-strong: #6E5B4B;
+  --gem-warn: #6B46E5;
+  --gem-map-ground: #EFE6D5;
+  --gem-map-gallery: #FBF7EE;
+  --gem-map-stroke: #6E5B4B;
+  --gem-map-route: #9C7CFF;
+  --gem-map-fog: #31263D;
   --gem-display-weight: 400;
 }
 
@@ -340,15 +340,15 @@ textarea,
   border: 1px solid var(--gem-border);
   font-size: 11px;
   font-weight: 700;
-  color: var(--gem-ink);
+  color: var(--gem-text);
   pointer-events: none;
 }
 
 .pdr-scale-line {
   display: inline-block;
   height: 4px;
-  border-inline: 2px solid var(--gem-ink);
-  border-bottom: 2px solid var(--gem-ink);
+  border-inline: 2px solid var(--gem-text);
+  border-bottom: 2px solid var(--gem-text);
 }
 
 .pdr-status-chip {
@@ -360,7 +360,7 @@ textarea,
   border-radius: 999px;
   background: var(--gem-surface);
   border: 1px solid var(--gem-border-strong);
-  color: var(--gem-ink);
+  color: var(--gem-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -369,21 +369,21 @@ textarea,
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #C09A3E;
+  background: var(--gem-gold);
   flex-shrink: 0;
 }
 
 .pdr-status-chip[data-state='active'] .pdr-dot {
-  background: #2E8B87;
+  background: var(--gem-secondary);
 }
 
 .pdr-status-chip[data-state='sim'] .pdr-dot {
-  background: #1C3C6E;
+  background: var(--gem-accent);
 }
 
 .pdr-status-chip[data-state='denied'] .pdr-dot,
 .pdr-status-chip[data-state='unsupported'] .pdr-dot {
-  background: #B4572A;
+  background: var(--gem-warn);
 }
 
 .pdr-mode-switch {
@@ -397,7 +397,7 @@ textarea,
 .pdr-mode-switch button {
   border: none;
   background: transparent;
-  color: var(--gem-ink-muted);
+  color: var(--gem-text-muted);
   min-height: 32px;
   padding: 0 10px;
   border-radius: 9px;
@@ -408,7 +408,7 @@ textarea,
 
 .pdr-mode-switch button.active {
   background: var(--gem-accent);
-  color: var(--gem-accent-ink);
+  color: var(--gem-accent-text);
 }
 
 .pdr-radar-strip {
@@ -432,7 +432,7 @@ textarea,
 }
 
 .pdr-radar-chip.in-range {
-  border-color: #2E8B87;
+  border-color: var(--gem-secondary);
 }
 
 .pdr-chip-text {
@@ -444,7 +444,7 @@ textarea,
 .pdr-chip-name {
   font-size: 12px;
   font-weight: 600;
-  color: var(--gem-ink);
+  color: var(--gem-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -452,14 +452,14 @@ textarea,
 
 .pdr-chip-meta {
   font-size: 11px;
-  color: var(--gem-ink-muted);
+  color: var(--gem-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .pdr-chip-meta strong {
-  color: var(--gem-ink);
+  color: var(--gem-text);
 }
 
 .pdr-warn-banner {
@@ -470,8 +470,8 @@ textarea,
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--gem-surface);
-  border: 1px solid #B4572A;
-  color: var(--gem-ink);
+  border: 1px solid var(--gem-warn);
+  color: var(--gem-text);
   font-size: 13px;
 }
 
@@ -480,7 +480,7 @@ textarea,
   border-radius: 8px;
   padding: 6px 10px;
   background: var(--gem-accent);
-  color: var(--gem-accent-ink);
+  color: var(--gem-accent-text);
   font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
@@ -494,18 +494,18 @@ textarea,
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #1C3C6E;
-  color: #F4EDDD;
+  background: var(--gem-accent);
+  color: var(--gem-accent-text);
   font-size: 13px;
   font-weight: 600;
 }
 
 .pdr-placing-banner button {
-  border: 1px solid rgba(244, 237, 221, 0.4);
+  border: 1px solid var(--gem-border);
   border-radius: 8px;
   padding: 6px 10px;
   background: transparent;
-  color: #F4EDDD;
+  color: var(--gem-accent-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -522,7 +522,7 @@ textarea,
   border-radius: 999px;
   background: #16171B;
   color: #F4EDDD;
-  border: 1px solid #C09A3E;
+  border: 1px solid var(--gem-gold);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -547,7 +547,7 @@ textarea,
   border-radius: 10px;
   border: 1px solid var(--gem-border-strong);
   background: var(--gem-bg);
-  color: var(--gem-ink);
+  color: var(--gem-text);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -555,8 +555,8 @@ textarea,
 
 .pdr-fab.active {
   background: var(--gem-accent);
-  color: var(--gem-accent-ink);
-  border-color: #C09A3E;
+  color: var(--gem-accent-text);
+  border-color: var(--gem-gold);
 }
 
 .pdr-dock-btn {
@@ -565,7 +565,7 @@ textarea,
   border-radius: 10px;
   border: 1px solid var(--gem-border-strong);
   background: var(--gem-bg);
-  color: var(--gem-ink);
+  color: var(--gem-text);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -589,11 +589,11 @@ textarea,
   border-radius: 12px;
   border: 1.5px solid var(--gem-accent);
   background: var(--gem-surface);
-  color: var(--gem-ink);
+  color: var(--gem-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--gem-shadow-soft);
+  box-shadow: 0 6px 24px rgba(22, 23, 27, 0.14);
 }
 
 .pdr-motion-bar {
@@ -607,7 +607,7 @@ textarea,
 .pdr-motion-bar > span {
   display: block;
   height: 100%;
-  background: #2E8B87;
+  background: var(--gem-secondary);
   transition: width 0.1s linear;
 }
 
@@ -629,11 +629,11 @@ textarea,
   border-radius: 9px;
   border: 1px solid var(--gem-border-strong);
   background: var(--gem-surface);
-  color: var(--gem-ink);
+  color: var(--gem-text);
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: var(--gem-shadow-soft);
+  box-shadow: 0 6px 24px rgba(22, 23, 27, 0.14);
 }
 
 .pdr-bottom-dock {
@@ -655,7 +655,7 @@ textarea,
   max-width: 100%;
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #C09A3E;
+  border: 1px solid var(--gem-gold);
   border-radius: 999px;
   background: #16171B;
   color: #F4EDDD;
@@ -665,7 +665,7 @@ textarea,
 }
 
 .pdr-compass-pill.detected {
-  background: #2E8B87;
+  background: var(--gem-secondary);
   border-color: #F4EDDD;
 }
 
@@ -673,7 +673,7 @@ textarea,
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #C09A3E;
+  background: var(--gem-gold);
   flex-shrink: 0;
 }
 
@@ -682,14 +682,14 @@ textarea,
   padding: 16px;
   background: var(--gem-surface);
   border: 1px solid var(--gem-border-strong);
-  color: var(--gem-ink);
+  color: var(--gem-text);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .pdr-card.encounter {
-  border-color: #2E8B87;
+  border-color: var(--gem-secondary);
 }
 
 .pdr-slider-row {

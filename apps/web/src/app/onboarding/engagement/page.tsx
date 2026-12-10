@@ -9,7 +9,7 @@ import { useJourney } from '@/context/JourneyContext';
 import { INTEREST_OPTIONS } from '@/data/seed';
 
 /**
- * Onboarding 2 of 3 — Interests selector (tap-only 2-column grid, zero clutter).
+ * Onboarding 2 of 3 — Interests selector (directly feeds route scoring & Beat 5 discovery hooks).
  */
 export default function OnboardingInterestsStepPage() {
   const router = useRouter();
@@ -25,20 +25,20 @@ export default function OnboardingInterestsStepPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col justify-between px-gutter py-4 gap-5">
-      <div className="space-y-5">
+    <div className="flex-1 flex flex-col justify-between px-gutter py-6 gap-6">
+      <div className="space-y-6">
         <OnboardingProgress step={2} backHref="/onboarding/theme" />
 
-        <div>
-          <h1 className="font-display text-[1.6rem] leading-tight text-ink">
+        <div className="space-y-1">
+          <h1 className="font-display text-display text-ink">
             What interests you?
           </h1>
-          <p className="text-[13px] text-ink-muted mt-1">
-            Pick one or more — we’ll prioritize these galleries.
+          <p className="text-body text-ink-muted">
+            Pick one or more — these shape your stops and discovery questions.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Museum interests">
+        <div className="grid grid-cols-2 gap-3" role="group" aria-label="Museum interests">
           {INTEREST_OPTIONS.map((opt) => {
             const active = selected.includes(opt.id);
             return (
@@ -47,7 +47,7 @@ export default function OnboardingInterestsStepPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleInterest(opt.id)}
-                className={`min-h-[54px] px-3.5 py-2.5 rounded-control border text-left text-[13px] font-medium flex items-center justify-between gap-2 cursor-pointer transition-colors duration-quiet ${
+                className={`min-h-[52px] px-3.5 py-2.5 rounded-control border text-left text-label font-medium flex items-center justify-between gap-2 cursor-pointer transition-colors duration-quiet ${
                   active
                     ? 'bg-accent text-accent-ink border-accent'
                     : 'bg-surface text-ink border-hairline hover:bg-surface-alt'

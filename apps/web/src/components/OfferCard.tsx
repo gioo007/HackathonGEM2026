@@ -55,7 +55,7 @@ export function OfferCard() {
         </div>
 
         <div className="gem-double-rule pb-3 space-y-1">
-          <p className="font-display text-[2.5rem] leading-[2.75rem] text-ink tracking-tight">
+          <p className="font-display text-display text-ink tabular-nums">
             +{(remainingPoints || 10000).toLocaleString()}{' '}
             <span className="text-subhead text-gold-ink">points</span>
           </p>

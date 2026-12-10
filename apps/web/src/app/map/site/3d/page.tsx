@@ -17,10 +17,10 @@ export default function Site3DPage() {
       <BackBar href="/" label="Home" />
 
       <div>
-        <h1 className="font-display text-[1.55rem] leading-tight text-ink">
+        <h1 className="font-display text-title text-ink">
           360° Preview
         </h1>
-        <p className="text-[13px] text-ink-muted mt-0.5">
+        <p className="text-label text-ink-muted mt-0.5">
           Tap any hall to look around.
         </p>
       </div>
@@ -45,7 +45,7 @@ export default function Site3DPage() {
                 </span>
               </div>
               <div className="p-2.5">
-                <p className="text-[13px] font-semibold text-ink leading-snug line-clamp-2">
+                <p className="text-label font-semibold text-ink leading-snug line-clamp-2">
                   {pano.title.split('—').pop()?.trim() || pano.title}
                 </p>
               </div>

@@ -1,75 +1,44 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Check } from '@phosphor-icons/react';
 import { OnboardingProgress } from '@/components/OnboardingProgress';
-import { Button, ErrorBanner } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Primitives';
 import { ENGAGEMENT_LIST } from '@/config/engagement';
 import { THEME_LIST } from '@/config/themes';
 import { useJourney } from '@/context/JourneyContext';
-import { requestMotionAndCompassPermission } from '@/lib/sensors';
 
 const SHORT_MODE_DESC: Record<string, string> = {
-  quiet: 'Just the route & map.',
-  curious: 'Route + short stories at each stop.',
-  playful: 'Live map quests, points & hidden caves.',
+  quiet: 'Just the route and map.',
+  curious: 'Route plus short stories at each stop.',
+  playful: 'Map quests, points, and off-route alcoves.',
 };
 
 /**
- * Onboarding 3 of 3 — Compact Style Picker (Theme + Guide Mode) + Build My Route.
+ * Onboarding 3 of 4 — Theme & Engagement Picker.
  */
 export default function OnboardingStyleStepPage() {
   const router = useRouter();
-  const {
-    theme,
-    setTheme,
-    engagement,
-    setEngagement,
-    initVisitorAndRoute,
-  } = useJourney();
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleBuildRoute() {
-    // Request phone motion & compass permission synchronously on this tap (required by iOS Safari)
-    // so live indoor walking is already authorized when the route page and live map open.
-    const sensorPermPromise = requestMotionAndCompassPermission().catch(() => undefined);
-    setSubmitting(true);
-    setError(null);
-    try {
-      await Promise.all([initVisitorAndRoute(theme, engagement), sensorPermPromise]);
-      router.push('/route');
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach the server. Your route is ready locally.',
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  const { theme, setTheme, engagement, setEngagement } = useJourney();
 
   return (
-    <div className="flex-1 flex flex-col justify-between px-gutter py-4 gap-5">
-      <div className="space-y-5">
+    <div className="flex-1 flex flex-col justify-between px-gutter py-6 gap-6">
+      <div className="space-y-6">
         <OnboardingProgress step={3} backHref="/onboarding/engagement" />
 
-        <div>
-          <h1 className="font-display text-[1.6rem] leading-tight text-ink">
+        <div className="space-y-1">
+          <h1 className="font-display text-display text-ink">
             Pick your style
           </h1>
-          <p className="text-[13px] text-ink-muted mt-1">
-            Switch look or mode anytime later.
+          <p className="text-body text-ink-muted">
+            Switch theme or guide depth anytime later.
           </p>
         </div>
 
-        {/* Compact Theme Row */}
-        <section className="space-y-2">
-          <p className="text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
-            Look
-          </p>
+        {/* Theme Row */}
+        <section className="space-y-2.5">
+          <p className="text-label font-semibold text-ink">Look</p>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Visual theme">
             {THEME_LIST.map((item) => {
               const selected = theme === item.id;
@@ -82,8 +51,8 @@ export default function OnboardingStyleStepPage() {
                   onClick={() => setTheme(item.id)}
                   className={`min-h-[56px] px-2.5 py-2 rounded-control border flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors duration-quiet ${
                     selected
-                      ? 'bg-surface border-gold shadow-soft'
-                      : 'bg-surface/60 border-hairline hover:bg-surface'
+                      ? 'bg-surface border-accent text-ink'
+                      : 'bg-surface border-hairline text-ink hover:bg-surface-alt'
                   }`}
                 >
                   <div className="flex items-center gap-1" aria-hidden="true">
@@ -95,18 +64,16 @@ export default function OnboardingStyleStepPage() {
                       />
                     ))}
                   </div>
-                  <span className="text-[13px] font-medium text-ink">{item.name}</span>
+                  <span className="text-label font-medium text-ink">{item.name}</span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* Compact Guide Mode Rows */}
-        <section className="space-y-2">
-          <p className="text-[12px] uppercase tracking-[0.08em] text-ink-muted font-medium">
-            Experience
-          </p>
+        {/* Guide Mode Rows */}
+        <section className="space-y-2.5">
+          <p className="text-label font-semibold text-ink">Experience</p>
           <div className="space-y-2" role="radiogroup" aria-label="Guide style">
             {ENGAGEMENT_LIST.map((item) => {
               const selected = engagement === item.id;
@@ -117,17 +84,17 @@ export default function OnboardingStyleStepPage() {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setEngagement(item.id)}
-                  className={`w-full text-left px-3.5 py-3 rounded-control border flex items-center justify-between gap-3 cursor-pointer transition-colors duration-quiet ${
+                  className={`w-full min-h-[44px] text-left px-3.5 py-3 rounded-control border flex items-center justify-between gap-3 cursor-pointer transition-colors duration-quiet ${
                     selected
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink border-hairline hover:bg-surface-alt'
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="text-[14px] font-semibold leading-tight">{item.name}</p>
+                    <p className="text-body font-semibold leading-tight">{item.name}</p>
                     <p
-                      className={`text-[12px] mt-0.5 ${
-                        selected ? 'opacity-85' : 'text-ink-muted'
+                      className={`text-label mt-0.5 ${
+                        selected ? 'text-accent-ink opacity-90' : 'text-ink-muted'
                       }`}
                     >
                       {SHORT_MODE_DESC[item.id] ?? item.oneLine}
@@ -140,15 +107,10 @@ export default function OnboardingStyleStepPage() {
           </div>
         </section>
 
-        <ErrorBanner
-          message={error}
-          actionLabel="Continue with saved route"
-          onAction={() => router.push('/route')}
-        />
       </div>
 
-      <Button fullWidth onClick={handleBuildRoute} disabled={submitting}>
-        {submitting ? 'Building your route...' : 'Build my route'}
+      <Button fullWidth onClick={() => router.push('/onboarding/persona')}>
+        Continue
       </Button>
     </div>
   );

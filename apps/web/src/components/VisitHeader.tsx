@@ -52,10 +52,10 @@ export function VisitHeader({ activeScreen }: { activeScreen: 'map' | 'quests' }
             <div className="min-w-0">
               {engagementConfig.showPointsHeader ? (
                 <Link href="/rewards" className="block group">
-                  <p className="text-[11px] uppercase tracking-[0.06em] text-gold-ink font-medium leading-tight truncate">
+                  <p className="text-label text-ink-muted font-medium leading-tight truncate">
                     {levelMeta.label}
                   </p>
-                  <p className="font-display text-body text-ink font-medium leading-tight whitespace-nowrap group-hover:underline">
+                  <p className="font-display text-body text-ink font-medium leading-tight whitespace-nowrap tabular-nums group-hover:underline">
                     {(visitor?.points ?? 0).toLocaleString()} pts
                   </p>
                 </Link>
@@ -64,7 +64,7 @@ export function VisitHeader({ activeScreen }: { activeScreen: 'map' | 'quests' }
                   <p className="font-display text-body text-ink leading-tight truncate">
                     Your GEM
                   </p>
-                  <p className="text-[12px] text-ink-muted leading-tight truncate">
+                  <p className="text-label text-ink-muted leading-tight truncate">
                     {engagementConfig.name} mode
                   </p>
                 </div>
@@ -102,11 +102,11 @@ export function VisitHeader({ activeScreen }: { activeScreen: 'map' | 'quests' }
 
             <Link
               href="/visit/ask"
-              aria-label="Ask AI to adjust route"
+              aria-label="Adjust my route"
               className="min-h-[44px] px-2.5 rounded-control bg-surface border border-hairline-strong text-label font-medium text-ink inline-flex items-center gap-1 whitespace-nowrap"
             >
               <ChatCircleText size={16} weight="regular" aria-hidden="true" />
-              <span>Ask AI</span>
+              <span>Adjust route</span>
             </Link>
           </div>
         </div>

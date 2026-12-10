@@ -119,7 +119,7 @@ function SiteMapContent() {
                   className={`absolute -translate-x-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer`}
                 >
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border shadow-soft whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded-pill text-label font-semibold border whitespace-nowrap ${
                       isSelected || isRec
                         ? 'bg-gold text-granite border-granite'
                         : 'bg-lapis text-bone border-bone'

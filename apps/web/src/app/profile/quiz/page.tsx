@@ -150,7 +150,7 @@ export default function ProfileQuizPage() {
                   <p className="font-display text-body text-ink leading-snug">
                     {opt.label}
                   </p>
-                  <p className="text-[12px] text-ink-muted leading-snug">
+                  <p className="text-label text-ink-muted leading-snug">
                     {opt.caption}
                   </p>
                 </div>
